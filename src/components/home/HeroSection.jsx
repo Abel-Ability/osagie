@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { BookOpen, Image, Briefcase, Mail } from 'lucide-react';
 import { motion } from 'framer-motion';
 import StarfieldWarp from '@/components/home/StarfieldWarp';
+import abelPortrait from '@/assets/Abel_Osagie.jpeg';
 
 const titles = [
   "Lecturer",
@@ -129,10 +130,9 @@ export default function HeroSection() {
               <div className="absolute -inset-4 bg-gradient-to-br from-gold/20 to-transparent rounded-full blur-2xl" />
               <div className="relative w-40 h-40 sm:w-48 sm:h-48 md:w-64 md:h-64 rounded-full overflow-hidden border-4 border-gold/30 shadow-2xl">
                 <img
-                  src="https://drive.google.com/thumbnail?id=1kug-_NjMsxNGt4kJJ-pXaTWaukdgDWor&sz=w400"
+                  src={abelPortrait}
                   alt="Dr. Abel U. Osagie"
                   className="w-full h-full object-cover"
-                  referrerPolicy="no-referrer"
                 />
               </div>
 

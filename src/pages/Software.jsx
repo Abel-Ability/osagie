@@ -1,6 +1,6 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { softwareTools, tutorialVideos } from '@/lib/publications-data';
-import { Play, Monitor, X } from 'lucide-react';
+import { Play, Monitor, X, Loader2 } from 'lucide-react';
 import SectionHeading from '@/components/shared/SectionHeading';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
 
@@ -82,12 +82,28 @@ function VideoCard({ video, onSelect }) {
 export default function Software() {
   const [activeTool, setActiveTool] = useState(null);
   const [activeVideo, setActiveVideo] = useState(null);
+  const [toolLoading, setToolLoading] = useState(true);
+  const [videoLoading, setVideoLoading] = useState(true);
   const toolIframeRef = useRef(null);
   const videoIframeRef = useRef(null);
 
   const featuredTools = softwareTools.filter(t => FEATURED_TOOLS.includes(t.name));
 
+  useEffect(() => {
+    if (!activeTool && !activeVideo) return;
+    const onKeyDown = (e) => {
+      if (e.key !== 'Escape') return;
+      if (activeVideo) closeVideoModal();
+      else if (activeTool) closeToolModal();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeTool, activeVideo]);
+
+  useEffect(() => () => { document.body.style.overflow = ""; }, []);
+
   function openToolModal(tool) {
+    setToolLoading(true);
     setActiveTool(tool);
     document.body.style.overflow = "hidden";
   }
@@ -101,6 +117,7 @@ export default function Software() {
   }
 
   function openVideoModal(video) {
+    setVideoLoading(true);
     setActiveVideo(video);
     document.body.style.overflow = "hidden";
   }
@@ -166,12 +183,21 @@ export default function Software() {
                 <X className="w-5 h-5 text-white" />
               </button>
             </div>
-            <iframe
-              ref={toolIframeRef}
-              src={embedUrl}
-              className="flex-1 w-full border-0"
-              title={`${activeTool.name} Form`}
-            />
+            <div className="relative flex-1 w-full">
+              {toolLoading && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-card text-muted-foreground text-sm">
+                  <Loader2 className="w-6 h-6 text-gold animate-spin" />
+                  <span>Loading tool…</span>
+                </div>
+              )}
+              <iframe
+                ref={toolIframeRef}
+                src={embedUrl}
+                onLoad={() => setToolLoading(false)}
+                className="w-full h-full border-0"
+                title={`${activeTool.name} Form`}
+              />
+            </div>
           </div>
         </div>
       )}
@@ -189,14 +215,23 @@ export default function Software() {
                 <X className="w-5 h-5 text-white" />
               </button>
             </div>
-            <iframe
-              ref={videoIframeRef}
-              src={driveEmbedUrl(activeVideo.url)}
-              className="flex-1 w-full border-0"
-              title={activeVideo.title}
-              allow="autoplay; encrypted-media"
-              allowFullScreen={false}
-            />
+            <div className="relative flex-1 w-full">
+              {videoLoading && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-card text-muted-foreground text-sm">
+                  <Loader2 className="w-6 h-6 text-gold animate-spin" />
+                  <span>Loading video…</span>
+                </div>
+              )}
+              <iframe
+                ref={videoIframeRef}
+                src={driveEmbedUrl(activeVideo.url)}
+                onLoad={() => setVideoLoading(false)}
+                className="w-full h-full border-0"
+                title={activeVideo.title}
+                allow="autoplay; encrypted-media"
+                allowFullScreen={false}
+              />
+            </div>
           </div>
         </div>
       )}

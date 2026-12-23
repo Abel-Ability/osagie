@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { publications, researchAreas } from '@/lib/publications-data';
-import { Search, Download, ChevronDown, ChevronUp, BookOpen, Filter } from 'lucide-react';
+import { Search, Download, ChevronDown, ChevronUp, BookOpen, Filter, Copy } from 'lucide-react';
+import { useToast } from '@/components/ui/use-toast';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
@@ -8,7 +9,33 @@ import SectionHeading from '@/components/shared/SectionHeading';
 
 const ITEMS_PER_PAGE = 10;
 
+function formatApaCitation(pub) {
+  const parts = [`${pub.authors} (${pub.year}). ${pub.title}.`];
+  let venue = pub.journal;
+  if (pub.volume) venue += `, ${pub.volume}`;
+  if (pub.pages) venue += `, ${pub.pages}`;
+  parts.push(`${venue}.`);
+  if (pub.doi) parts.push(`https://doi.org/${pub.doi}`);
+  return parts.join(' ');
+}
+
+function formatBibtexCitation(pub) {
+  const firstAuthor = (pub.authors.split(/[,;&]/)[0] || 'author').trim().split(/\s+/).pop().replace(/[^a-zA-Z]/g, '').toLowerCase() || 'ref';
+  const key = `${firstAuthor}${pub.year}_${pub.id}`;
+  const fields = [
+    `  author = {${pub.authors}},`,
+    `  title = {${pub.title}},`,
+    `  journal = {${pub.journal}},`,
+    `  year = {${pub.year}},`,
+  ];
+  if (pub.volume) fields.push(`  volume = {${pub.volume}},`);
+  if (pub.pages) fields.push(`  pages = {${pub.pages}},`);
+  if (pub.doi) fields.push(`  doi = {${pub.doi}},`);
+  return `@article{${key},\n${fields.join('\n')}\n}`;
+}
+
 export default function Publications() {
+  const { toast } = useToast();
   const [search, setSearch] = useState('');
   const [yearFilter, setYearFilter] = useState('All');
   const [areaFilter, setAreaFilter] = useState('All');
@@ -40,6 +67,15 @@ export default function Publications() {
 
   const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE);
   const paginated = filtered.slice((page - 1) * ITEMS_PER_PAGE, page * ITEMS_PER_PAGE);
+
+  const copyCitation = async (text, label) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast({ title: `${label} citation copied`, description: 'Citation copied to clipboard.' });
+    } catch {
+      toast({ title: 'Copy failed', description: 'Could not access clipboard.', variant: 'destructive' });
+    }
+  };
 
   return (
     <div className="py-12 sm:py-20 px-4">
@@ -120,7 +156,7 @@ export default function Publications() {
                 </p>
               )}
 
-              <div>
+              <div className="flex flex-wrap items-center gap-2">
                 <a
                   href={pub.download}
                   target="_blank"
@@ -129,6 +165,20 @@ export default function Publications() {
                 >
                   <Download className="w-4 h-4" /> Download PDF
                 </a>
+                <button
+                  type="button"
+                  onClick={() => copyCitation(formatApaCitation(pub), 'APA')}
+                  className="inline-flex items-center gap-1.5 text-xs px-3 py-2 border border-border rounded-lg text-muted-foreground hover:text-foreground hover:border-gold/40 transition-colors"
+                >
+                  <Copy className="w-3.5 h-3.5" /> APA
+                </button>
+                <button
+                  type="button"
+                  onClick={() => copyCitation(formatBibtexCitation(pub), 'BibTeX')}
+                  className="inline-flex items-center gap-1.5 text-xs px-3 py-2 border border-border rounded-lg text-muted-foreground hover:text-foreground hover:border-gold/40 transition-colors"
+                >
+                  <Copy className="w-3.5 h-3.5" /> BibTeX
+                </button>
               </div>
             </div>
           ))}

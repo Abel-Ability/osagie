@@ -1,5 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { Copy, CheckCircle, CreditCard, Building2, Bitcoin, Upload } from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -62,12 +63,14 @@ function CryptoCard({ crypto }) {
           <Copy className="w-4 h-4 text-gold" />
         </button>
       </div>
-      <div className="w-full h-32 rounded-lg bg-muted/50 border border-border flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-20 h-20 mx-auto bg-foreground/5 rounded-lg border-2 border-dashed border-border flex items-center justify-center">
-            <span className="text-xs text-muted-foreground">QR Code</span>
-          </div>
-        </div>
+      <div className="w-full py-3 rounded-lg bg-white border border-border flex items-center justify-center">
+        <QRCodeSVG
+          value={crypto.address}
+          size={128}
+          level="M"
+          includeMargin
+          aria-label={`${crypto.coin} wallet QR code`}
+        />
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { galleryImages } from '@/lib/publications-data';
 import { X, ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
 import SectionHeading from '@/components/shared/SectionHeading';
@@ -59,6 +59,17 @@ export default function Gallery() {
   const closeLightbox = () => setLightboxIdx(null);
   const prevImage = () => setLightboxIdx((i) => i > 0 ? i - 1 : filtered.length - 1);
   const nextImage = () => setLightboxIdx((i) => i < filtered.length - 1 ? i + 1 : 0);
+
+  useEffect(() => {
+    if (lightboxIdx === null) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setLightboxIdx(null);
+      else if (e.key === 'ArrowLeft') setLightboxIdx((i) => (i > 0 ? i - 1 : filtered.length - 1));
+      else if (e.key === 'ArrowRight') setLightboxIdx((i) => (i < filtered.length - 1 ? i + 1 : 0));
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [lightboxIdx, filtered.length]);
 
   const currentImage = lightboxIdx !== null ? filtered[lightboxIdx] : null;
 

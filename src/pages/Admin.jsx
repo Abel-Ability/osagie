@@ -1,29 +1,396 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Lock, LogOut, ExternalLink, X, ShieldCheck, BarChart3 } from 'lucide-react';
-import { ADMIN_APPS, ADMIN_USERNAME, adminEmbedUrl } from '@/lib/admin-config';
-import { verifyAdmin } from '@/lib/admin-auth';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import {
+  Lock, LogOut, ExternalLink, X, ShieldCheck, BarChart3, Users, KeyRound,
+  UserPlus, RefreshCw, Ban, CheckCircle2
+} from 'lucide-react';
+import { ADMIN_APPS, adminEmbedUrl } from '@/lib/admin-config';
+import {
+  verifyAdmin,
+  listAdminUsers,
+  addAdminUser,
+  setAdminUserActive,
+  resetAdminUserPassword,
+  revokeAdminUserSessions,
+  changeAdminPassword,
+} from '@/lib/admin-auth';
 import { useAdminAuth } from '@/context/AdminAuthContext';
 import SectionHeading from '@/components/shared/SectionHeading';
 
-export default function Admin() {
-  const { isAdmin, session, login, logout } = useAdminAuth();
+function StatusMessage({ status }) {
+  if (!status) return null;
+  return (
+    <div
+      role="alert"
+      className={`rounded-md border px-3 py-2 text-sm ${
+        status.type === 'error'
+          ? 'border-destructive/40 bg-destructive/10 text-destructive'
+          : 'border-primary/40 bg-primary/10 text-foreground'
+      }`}
+    >
+      {status.message}
+    </div>
+  );
+}
+
+function LoginForm({ onSuccess }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [activeApp, setActiveApp] = useState(null);
-  const iframeRef = useRef(null);
 
-  useEffect(() => {
-    if (!session) return;
-    const remaining = session.expiresAt - Date.now();
-    if (remaining <= 0) {
-      logout();
+  const handleSubmit = async event => {
+    event.preventDefault();
+    setError('');
+    setLoading(true);
+    try {
+      const session = await verifyAdmin(username, password);
+      if (!session) {
+        setError('Invalid username or password.');
+        return;
+      }
+      setPassword('');
+      setUsername('');
+      onSuccess(session);
+    } catch (err) {
+      setError(err.message || 'Could not verify credentials. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-20">
+      <div className="w-full max-w-md bg-card border border-border rounded-xl shadow-xl overflow-hidden">
+        <div className="bg-navy px-8 py-8 text-center">
+          <div className="w-12 h-12 mx-auto mb-4 rounded-full bg-gold/15 border border-gold/40 flex items-center justify-center">
+            <Lock className="w-6 h-6 text-gold" />
+          </div>
+          <h1 className="font-heading text-2xl font-bold text-white">Admin Access</h1>
+          <p className="text-sm text-white/70 mt-1">Dr. Abel U. Osagie — Portfolio</p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-8 space-y-5">
+          {error && (
+            <div className="rounded-md border border-destructive/40 bg-destructive/10 text-destructive text-sm px-3 py-2" role="alert">
+              {error}
+            </div>
+          )}
+          <div className="space-y-2">
+            <label htmlFor="admin-username" className="text-sm font-medium text-foreground">Username</label>
+            <input
+              id="admin-username"
+              type="text"
+              value={username}
+              onChange={event => setUsername(event.target.value)}
+              autoComplete="username"
+              placeholder="Username"
+              className="flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold"
+            />
+          </div>
+          <div className="space-y-2">
+            <label htmlFor="admin-password" className="text-sm font-medium text-foreground">Password</label>
+            <input
+              id="admin-password"
+              type="password"
+              value={password}
+              onChange={event => setPassword(event.target.value)}
+              autoComplete="current-password"
+              placeholder="••••••••"
+              className="flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full h-11 rounded-lg bg-gold text-navy font-semibold hover:bg-gold/90 transition-colors disabled:opacity-60"
+          >
+            {loading ? 'Signing in…' : 'Sign In'}
+          </button>
+          <p className="text-xs text-muted-foreground text-center leading-relaxed">
+            Access is restricted to authorised administrators and coordinators.
+          </p>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function UserManagement({ token, onNotice }) {
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [status, setStatus] = useState(null);
+  const [form, setForm] = useState({ username: '', password: '', role: 'coordinator', notes: '' });
+  const [creating, setCreating] = useState(false);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const data = await listAdminUsers(token);
+      if (data?.success) setUsers(data.users || []);
+      else setStatus({ type: 'error', message: data?.message || 'Could not load users.' });
+    } catch (err) {
+      setStatus({ type: 'error', message: err.message });
+    } finally {
+      setLoading(false);
+    }
+  }, [token]);
+
+  useEffect(() => { load(); }, [load]);
+
+  const runAction = async (fn, successMessage) => {
+    setStatus(null);
+    try {
+      const data = await fn();
+      if (!data?.success) {
+        setStatus({ type: 'error', message: data?.message || 'Action failed.' });
+        return;
+      }
+      setStatus({ type: 'success', message: successMessage || data.message || 'Done.' });
+      onNotice?.(data.message || successMessage);
+      await load();
+    } catch (err) {
+      setStatus({ type: 'error', message: err.message });
+    }
+  };
+
+  const handleCreate = async event => {
+    event.preventDefault();
+    setCreating(true);
+    await runAction(
+      () => addAdminUser(token, form),
+      'User created.'
+    );
+    setCreating(false);
+    setForm({ username: '', password: '', role: 'coordinator', notes: '' });
+  };
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h2 className="font-heading text-2xl font-bold mb-1">User Management</h2>
+        <p className="text-sm text-muted-foreground">Create and manage administrator and coordinator accounts.</p>
+      </div>
+      <StatusMessage status={status} />
+
+      <form onSubmit={handleCreate} className="bg-card border border-border rounded-xl p-6 space-y-4">
+        <div className="flex items-center gap-2 font-semibold">
+          <UserPlus className="w-4 h-4 text-gold" />
+          Add User
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <input
+            type="text"
+            required
+            value={form.username}
+            onChange={event => setForm({ ...form, username: event.target.value })}
+            placeholder="Username"
+            className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+          />
+          <input
+            type="password"
+            required
+            minLength={8}
+            value={form.password}
+            onChange={event => setForm({ ...form, password: event.target.value })}
+            placeholder="Password (min 8)"
+            className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+          />
+          <select
+            value={form.role}
+            onChange={event => setForm({ ...form, role: event.target.value })}
+            className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+          >
+            <option value="coordinator">Coordinator</option>
+            <option value="admin">Admin</option>
+          </select>
+          <input
+            type="text"
+            value={form.notes}
+            onChange={event => setForm({ ...form, notes: event.target.value })}
+            placeholder="Notes (optional)"
+            className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+          />
+        </div>
+        <button
+          type="submit"
+          disabled={creating}
+          className="px-5 py-2 bg-gold text-navy font-semibold text-sm rounded-lg hover:bg-gold/90 transition-colors disabled:opacity-60"
+        >
+          {creating ? 'Creating…' : 'Create User'}
+        </button>
+      </form>
+
+      <div className="bg-card border border-border rounded-xl overflow-hidden">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-border">
+          <div className="flex items-center gap-2 font-semibold">
+            <Users className="w-4 h-4 text-gold" />
+            Accounts
+          </div>
+          <button
+            onClick={load}
+            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <RefreshCw className="w-4 h-4" />
+            Refresh
+          </button>
+        </div>
+        {loading ? (
+          <p className="p-6 text-sm text-muted-foreground">Loading users…</p>
+        ) : users.length === 0 ? (
+          <p className="p-6 text-sm text-muted-foreground">No users found.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-border text-left text-muted-foreground">
+                  <th className="px-6 py-3 font-medium">Username</th>
+                  <th className="px-4 py-3 font-medium">Role</th>
+                  <th className="px-4 py-3 font-medium">Status</th>
+                  <th className="px-4 py-3 font-medium">Last Login</th>
+                  <th className="px-4 py-3 font-medium">Notes</th>
+                  <th className="px-6 py-3 font-medium text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {users.map(user => (
+                  <tr key={user.username} className="border-b border-border/60 last:border-0">
+                    <td className="px-6 py-3 font-medium">{user.username}</td>
+                    <td className="px-4 py-3 capitalize">{user.role.replace('_', ' ')}</td>
+                    <td className="px-4 py-3">
+                      <span className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full ${
+                        user.active === 'yes' ? 'bg-primary/10 text-foreground' : 'bg-muted text-muted-foreground'
+                      }`}>
+                        {user.active === 'yes' ? 'Active' : 'Disabled'}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-xs text-muted-foreground">{user.lastLogin || '—'}</td>
+                    <td className="px-4 py-3 text-xs text-muted-foreground max-w-48 truncate">{user.notes || '—'}</td>
+                    <td className="px-6 py-3">
+                      <div className="flex items-center justify-end gap-2">
+                        <button
+                          title={user.active === 'yes' ? 'Deactivate user' : 'Activate user'}
+                          onClick={() => runAction(() => setAdminUserActive(token, user.username, user.active !== 'yes'))}
+                          className="p-1.5 rounded-md border border-border hover:bg-muted transition-colors"
+                        >
+                          {user.active === 'yes' ? <Ban className="w-4 h-4" /> : <CheckCircle2 className="w-4 h-4" />}
+                        </button>
+                        <button
+                          title="Reset password"
+                          onClick={() => {
+                            const pw = prompt(`New password for ${user.username} (min 8 characters):`);
+                            if (pw) runAction(() => resetAdminUserPassword(token, user.username, pw));
+                          }}
+                          className="p-1.5 rounded-md border border-border hover:bg-muted transition-colors"
+                        >
+                          <KeyRound className="w-4 h-4" />
+                        </button>
+                        <button
+                          title="Revoke sessions"
+                          onClick={() => runAction(() => revokeAdminUserSessions(token, user.username))}
+                          className="p-1.5 rounded-md border border-border hover:bg-muted transition-colors"
+                        >
+                          <RefreshCw className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ChangePassword({ token, onChanged }) {
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [status, setStatus] = useState(null);
+  const [saving, setSaving] = useState(false);
+
+  const handleSubmit = async event => {
+    event.preventDefault();
+    setStatus(null);
+    if (newPassword !== confirm) {
+      setStatus({ type: 'error', message: 'New passwords do not match.' });
       return;
     }
-    const timer = setTimeout(logout, remaining);
-    return () => clearTimeout(timer);
-  }, [session, logout]);
+    setSaving(true);
+    try {
+      const data = await changeAdminPassword(token, currentPassword, newPassword);
+      if (!data?.success) {
+        setStatus({ type: 'error', message: data?.message || 'Could not update password.' });
+        return;
+      }
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirm('');
+      setStatus({ type: 'success', message: data.message || 'Password updated. Please sign in again.' });
+      onChanged();
+    } catch (err) {
+      setStatus({ type: 'error', message: err.message });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="max-w-lg space-y-6">
+      <div>
+        <h2 className="font-heading text-2xl font-bold mb-1">Change Password</h2>
+        <p className="text-sm text-muted-foreground">All your other sessions will be signed out.</p>
+      </div>
+      <StatusMessage status={status} />
+      <form onSubmit={handleSubmit} className="bg-card border border-border rounded-xl p-6 space-y-4">
+        <input
+          type="password"
+          required
+          value={currentPassword}
+          onChange={event => setCurrentPassword(event.target.value)}
+          placeholder="Current password"
+          autoComplete="current-password"
+          className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+        />
+        <input
+          type="password"
+          required
+          minLength={8}
+          value={newPassword}
+          onChange={event => setNewPassword(event.target.value)}
+          placeholder="New password (min 8)"
+          autoComplete="new-password"
+          className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+        />
+        <input
+          type="password"
+          required
+          minLength={8}
+          value={confirm}
+          onChange={event => setConfirm(event.target.value)}
+          placeholder="Confirm new password"
+          autoComplete="new-password"
+          className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+        />
+        <button
+          type="submit"
+          disabled={saving}
+          className="px-5 py-2 bg-gold text-navy font-semibold text-sm rounded-lg hover:bg-gold/90 transition-colors disabled:opacity-60"
+        >
+          {saving ? 'Updating…' : 'Update Password'}
+        </button>
+      </form>
+    </div>
+  );
+}
+
+export default function Admin() {
+  const { session, isAdmin, isAuthenticated, login, logout } = useAdminAuth();
+  const [tab, setTab] = useState('apps');
+  const [activeApp, setActiveApp] = useState(null);
+  const iframeRef = useRef(null);
 
   useEffect(() => {
     if (!activeApp) return;
@@ -34,25 +401,7 @@ export default function Admin() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [activeApp]);
 
-  const handleSubmit = async event => {
-    event.preventDefault();
-    setError('');
-    setLoading(true);
-    try {
-      const valid = await verifyAdmin(username, password);
-      if (!valid) {
-        setError('Invalid username or password.');
-        return;
-      }
-      setPassword('');
-      setUsername('');
-      login();
-    } catch {
-      setError('Could not verify credentials. Please try again.');
-    } finally {
-      setLoading(false);
-    }
-  };
+  useEffect(() => () => { document.body.style.overflow = ''; }, []);
 
   const openModal = app => {
     setActiveApp(app);
@@ -65,84 +414,30 @@ export default function Admin() {
     if (iframeRef.current) iframeRef.current.src = 'about:blank';
   };
 
-  useEffect(() => () => { document.body.style.overflow = ''; }, []);
+  if (!isAuthenticated) return <LoginForm onSuccess={login} />;
 
-  if (!isAdmin) {
-    return (
-      <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-20">
-        <div className="w-full max-w-md bg-card border border-border rounded-xl shadow-xl overflow-hidden">
-          <div className="bg-navy px-8 py-8 text-center">
-            <div className="w-12 h-12 mx-auto mb-4 rounded-full bg-gold/15 border border-gold/40 flex items-center justify-center">
-              <Lock className="w-6 h-6 text-gold" />
-            </div>
-            <h1 className="font-heading text-2xl font-bold text-white">Admin Access</h1>
-            <p className="text-sm text-white/70 mt-1">Dr. Abel U. Osagie — Portfolio</p>
-          </div>
-
-          <form onSubmit={handleSubmit} className="p-8 space-y-5">
-            {error && (
-              <div className="rounded-md border border-destructive/40 bg-destructive/10 text-destructive text-sm px-3 py-2" role="alert">
-                {error}
-              </div>
-            )}
-            <div className="space-y-2">
-              <label htmlFor="admin-username" className="text-sm font-medium text-foreground">
-                Username
-              </label>
-              <input
-                id="admin-username"
-                type="text"
-                value={username}
-                onChange={event => setUsername(event.target.value)}
-                autoComplete="username"
-                placeholder="Username"
-                className="flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold"
-              />
-            </div>
-            <div className="space-y-2">
-              <label htmlFor="admin-password" className="text-sm font-medium text-foreground">
-                Password
-              </label>
-              <input
-                id="admin-password"
-                type="password"
-                value={password}
-                onChange={event => setPassword(event.target.value)}
-                autoComplete="current-password"
-                placeholder="••••••••"
-                className="flex h-11 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold"
-              />
-            </div>
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full h-11 rounded-lg bg-gold text-navy font-semibold hover:bg-gold/90 transition-colors disabled:opacity-60"
-            >
-              {loading ? 'Signing in…' : 'Sign In'}
-            </button>
-            <p className="text-xs text-muted-foreground text-center leading-relaxed">
-              Access is restricted to the site administrator.
-            </p>
-          </form>
-        </div>
-      </div>
-    );
-  }
+  const visibleApps = ADMIN_APPS.filter(app => !app.roles || app.roles.includes(session.role));
+  const tabs = [
+    { id: 'apps', label: 'Admin Apps', icon: BarChart3 },
+    ...(isAdmin ? [{ id: 'users', label: 'User Management', icon: Users }] : []),
+    { id: 'password', label: 'Change Password', icon: KeyRound },
+  ];
 
   return (
     <div className="py-20 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-10">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
           <div>
             <SectionHeading
-              title="Admin Dashboard"
-              subtitle="Restricted deployment links for administrative use."
+              title={isAdmin ? 'Admin Dashboard' : 'Coordinator Dashboard'}
+              subtitle="Restricted deployment links for authorised users."
+              align="left"
             />
           </div>
           <div className="flex items-center gap-3">
             <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
               <ShieldCheck className="w-4 h-4 text-gold" />
-              {ADMIN_USERNAME}
+              {session.username} <span className="capitalize">({session.role})</span>
             </span>
             <button
               onClick={logout}
@@ -154,47 +449,69 @@ export default function Admin() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {ADMIN_APPS.map(app => (
-            <div
-              key={app.id}
-              className="bg-card border border-border rounded-xl p-6 flex flex-col hover:border-gold/40 hover:shadow-lg transition-all duration-300"
-            >
-              <div className="w-11 h-11 rounded-lg bg-gold/10 border border-gold/30 flex items-center justify-center mb-4">
-                <BarChart3 className="w-5 h-5 text-gold" />
-              </div>
-              <h2 className="font-heading text-lg font-semibold text-foreground">{app.name}</h2>
-              <p className="text-sm text-muted-foreground mt-2 flex-1">{app.description}</p>
-              <p className="font-mono text-[11px] text-muted-foreground mt-3 truncate" title={app.folder}>
-                {app.folder}
-              </p>
-              <div className="flex items-center gap-2 mt-5">
-                <button
-                  onClick={() => openModal(app)}
-                  className="flex-1 px-4 py-2 bg-gold text-navy font-semibold text-sm rounded-lg hover:bg-gold/90 transition-colors"
-                >
-                  Open Dashboard
-                </button>
-                <a
-                  href={app.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-2 rounded-lg border border-border hover:bg-muted transition-colors"
-                  aria-label={`Open ${app.name} in a new tab`}
-                >
-                  <ExternalLink className="w-4 h-4" />
-                </a>
-              </div>
-            </div>
-          ))}
+        <div className="flex flex-wrap gap-2 mb-8 border-b border-border pb-3">
+          {tabs.map(item => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.id}
+                onClick={() => setTab(item.id)}
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                  tab === item.id ? 'bg-gold text-navy' : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                {item.label}
+              </button>
+            );
+          })}
         </div>
+
+        {tab === 'apps' && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {visibleApps.map(app => (
+              <div
+                key={app.id}
+                className="bg-card border border-border rounded-xl p-6 flex flex-col hover:border-gold/40 hover:shadow-lg transition-all duration-300"
+              >
+                <div className="w-11 h-11 rounded-lg bg-gold/10 border border-gold/30 flex items-center justify-center mb-4">
+                  <BarChart3 className="w-5 h-5 text-gold" />
+                </div>
+                <h2 className="font-heading text-lg font-semibold text-foreground">{app.name}</h2>
+                <p className="text-sm text-muted-foreground mt-2 flex-1">{app.description}</p>
+                <div className="flex items-center gap-2 mt-5">
+                  <button
+                    onClick={() => openModal(app)}
+                    className="flex-1 px-4 py-2 bg-gold text-navy font-semibold text-sm rounded-lg hover:bg-gold/90 transition-colors"
+                  >
+                    Open Dashboard
+                  </button>
+                  <a
+                    href={app.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="p-2 rounded-lg border border-border hover:bg-muted transition-colors"
+                    aria-label={`Open ${app.name} in a new tab`}
+                  >
+                    <ExternalLink className="w-4 h-4" />
+                  </a>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {tab === 'users' && isAdmin && (
+          <UserManagement token={session.token} onNotice={() => {}} />
+        )}
+
+        {tab === 'password' && (
+          <ChangePassword token={session.token} onChanged={logout} />
+        )}
       </div>
 
       {activeApp && (
-        <div
-          className="fixed inset-0 z-[100] bg-black/70 flex items-center justify-center p-4"
-          onClick={closeModal}
-        >
+        <div className="fixed inset-0 z-[100] bg-black/70 flex items-center justify-center p-4" onClick={closeModal}>
           <div
             className="w-full h-full max-w-7xl max-h-[92vh] bg-card border border-border rounded-xl overflow-hidden flex flex-col"
             onClick={event => event.stopPropagation()}

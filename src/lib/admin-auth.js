@@ -1,31 +1,33 @@
 import {
-  ADMIN_USERNAME,
-  ADMIN_PASSWORD_SALT,
-  ADMIN_PASSWORD_HASH,
+  ADMIN_API_URL,
   ADMIN_SESSION_KEY,
   ADMIN_SESSION_DURATION,
 } from './admin-config';
 
-async function digest(text) {
-  const data = new TextEncoder().encode(text);
-  const buffer = await crypto.subtle.digest('SHA-256', data);
-  return Array.from(new Uint8Array(buffer))
-    .map(byte => byte.toString(16).padStart(2, '0'))
-    .join('');
+export async function adminRequest(action, payload = {}) {
+  if (!ADMIN_API_URL) {
+    throw new Error('Admin service URL is not configured.');
+  }
+  const response = await fetch(ADMIN_API_URL, {
+    method: 'POST',
+    redirect: 'follow',
+    credentials: 'omit',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action, ...payload }),
+  });
+  if (!response.ok) throw new Error('Admin service is unavailable.');
+  const data = await response.json();
+  if (data?.error === 'SESSION_INVALID') clearAdminSession();
+  return data;
 }
 
-export async function verifyAdmin(username, password) {
-  const cleanUser = (username || '').trim();
-  if (cleanUser !== ADMIN_USERNAME || !password) return false;
-  const hash = await digest(`${ADMIN_PASSWORD_SALT}:${cleanUser}:${password}`);
-  return hash === ADMIN_PASSWORD_HASH;
-}
-
-export function createAdminSession() {
-  const bytes = new Uint8Array(24);
-  crypto.getRandomValues(bytes);
-  const token = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
-  const session = { token, expiresAt: Date.now() + ADMIN_SESSION_DURATION };
+export function createAdminSession(user) {
+  const session = {
+    token: user.token,
+    username: user.username,
+    role: user.role,
+    expiresAt: Date.now() + ADMIN_SESSION_DURATION,
+  };
   try {
     sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(session));
   } catch {}
@@ -51,4 +53,47 @@ export function clearAdminSession() {
   try {
     sessionStorage.removeItem(ADMIN_SESSION_KEY);
   } catch {}
+}
+
+export async function verifyAdmin(username, password) {
+  const data = await adminRequest('authenticate', { username, password });
+  if (!data?.success) {
+    return { success: false, message: data?.message || 'Invalid username or password.' };
+  }
+  return createAdminSession(data);
+}
+
+export async function validateSession(token) {
+  return adminRequest('validateSession', { token });
+}
+
+export async function logoutAdmin(token) {
+  try {
+    if (token) await adminRequest('logout', { token });
+  } catch {}
+  clearAdminSession();
+}
+
+export async function listAdminUsers(token) {
+  return adminRequest('listUsers', { token });
+}
+
+export async function addAdminUser(token, payload) {
+  return adminRequest('addUser', { token, ...payload });
+}
+
+export async function setAdminUserActive(token, username, active) {
+  return adminRequest('setUserActive', { token, username, active });
+}
+
+export async function resetAdminUserPassword(token, username, newPassword) {
+  return adminRequest('resetUserPassword', { token, username, newPassword });
+}
+
+export async function revokeAdminUserSessions(token, username) {
+  return adminRequest('revokeUserSessions', { token, username });
+}
+
+export async function changeAdminPassword(token, currentPassword, newPassword) {
+  return adminRequest('changePassword', { token, currentPassword, newPassword });
 }

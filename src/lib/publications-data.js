@@ -453,7 +453,7 @@ export const softwareTools = [
   },
   {
     name: "Course Participation (UG)",
-    url: "https://script.google.com/macros/s/AKfycbyhBfexsuADeD9p3l4EH9A2r4GQsG-0u1Zj6cnTb9wYkXl-va4lliGo-SvZKM_YjI3t3w/exec",
+    url: "https://script.google.com/macros/s/AKfycbxrPdXaFH0nGy_tlaT3cNvfCGSSuninq6Gs1-nJpzwvDd-Xz3ov291gsDwIW4IPGev3/exec",
     description: "Tracks and manages undergraduate student participation across course sessions and activities.",
     features: ["Real-time attendance tracking", "Automated participation scoring", "Session management", "Student analytics dashboard"]
   },

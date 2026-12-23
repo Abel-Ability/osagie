@@ -5,7 +5,7 @@ import SectionHeading from '@/components/shared/SectionHeading';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
 
 const GAS_URLS = {
-  "Course Participation (UG)": "https://script.google.com/macros/s/AKfycbyhBfexsuADeD9p3l4EH9A2r4GQsG-0u1Zj6cnTb9wYkXl-va4lliGo-SvZKM_YjI3t3w/exec?embed=true",
+  "Course Participation (UG)": "https://script.google.com/macros/s/AKfycbxrPdXaFH0nGy_tlaT3cNvfCGSSuninq6Gs1-nJpzwvDd-Xz3ov291gsDwIW4IPGev3/exec?embed=true",
   "Course Participation (PG)": "https://script.google.com/macros/s/AKfycbwqdPCES14oSLRDd-XqleLpQ8r-NQQr2JksOYOzuQo0V1mFUcVMxLIeE0C5D0Y6kuCW/exec?embed=true",
   "Course Participation (GDS)": "https://script.google.com/macros/s/AKfycbzyZE6InQRV6yDKnW1s70qjoNR6RiY3I13oqca1Q9qXqSTqZEgcWxDJ7jdN_rV-SRvt/exec?embed=true",
   "Assignment Submission (UG)": "https://script.google.com/macros/s/AKfycbyNhquGrT-HyWlcYsLcTIXFcg-5bdXndu9ALotO06fvVx2BTz1oAXzcM4Rs-DFhbW72Qg/exec?embed=true",

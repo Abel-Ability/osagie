@@ -1,61 +1,8 @@
 import React, { useState, useEffect } from "react";
-
-const SHEET_ID = "1XVtPducoN5a5G3urICKX7v9GocdG1ApcztJOioDyXdw";
-const SHEET_TAB = "Announcements";
-const SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(SHEET_TAB)}`;
-
-// Columns: active | title | body | category | publishedat | link
-// Set active to "no" / "false" / "0" to hide a row without deleting it.
-// Optional "link" column: URL to open when the announcement is clicked.
+import { fetchCmsTab, isActive } from "@/lib/cms-client";
 
 function isDark() {
   return document.documentElement.classList.contains("dark");
-}
-
-function isEnabled(value) {
-  const v = (value || "").trim().toLowerCase();
-  return v === "" || v === "yes" || v === "true" || v === "1";
-}
-
-function parseCsv(text) {
-  const rows = [];
-  let row = [];
-  let field = "";
-  let inQuotes = false;
-
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    if (inQuotes) {
-      if (ch === '"') {
-        if (text[i + 1] === '"') {
-          field += '"';
-          i++;
-        } else {
-          inQuotes = false;
-        }
-      } else {
-        field += ch;
-      }
-    } else {
-      if (ch === '"') {
-        inQuotes = true;
-      } else if (ch === ",") {
-        row.push(field);
-        field = "";
-      } else if (ch === "\n" || ch === "\r") {
-        if (ch === "\r" && text[i + 1] === "\n") i++;
-        row.push(field);
-        field = "";
-        rows.push(row);
-        row = [];
-      } else {
-        field += ch;
-      }
-    }
-  }
-  row.push(field);
-  if (row.some((f) => f.trim() !== "")) rows.push(row);
-  return rows;
 }
 
 function MarqueeItem({ item, dark }) {
@@ -147,33 +94,20 @@ export default function AnnouncementMarquee() {
 
   useEffect(() => {
     let cancelled = false;
-    fetch(SHEET_URL, { cache: "no-store" })
-      .then((res) => (res.ok ? res.text() : null))
-      .then((csv) => {
-        if (cancelled || !csv) return;
-        const rows = parseCsv(csv);
-        if (rows.length < 2) return;
-        const headers = rows[0].map((h) => h.trim().toLowerCase());
-        const activeIdx = headers.indexOf("active");
-        const titleIdx = headers.indexOf("title");
-        const bodyIdx = headers.indexOf("body");
-        const categoryIdx = headers.indexOf("category");
-        const linkIdx = headers.indexOf("link");
-        if (titleIdx === -1) return;
-        const parsed = rows
-          .slice(1)
-          .filter((r) => activeIdx === -1 || isEnabled(r[activeIdx]))
-          .map((r, i) => ({
-            id: `sheet-${i}`,
-            title: r[titleIdx] || "",
-            body: r[bodyIdx] || "",
-            category: r[categoryIdx] || "Announcement",
-            link: linkIdx !== -1 ? (r[linkIdx] || "").trim() : "",
-          }))
-          .filter((item) => item.title.trim() !== "");
-        if (!cancelled) setItems(parsed);
-      })
-      .catch(() => {});
+    fetchCmsTab("Announcements").then((rows) => {
+      if (cancelled) return;
+      const parsed = rows
+        .filter((r) => isActive(r))
+        .map((r, i) => ({
+          id: r.id || `cms-${i}`,
+          title: r.title || "",
+          body: r.content || r.body || "",
+          category: r.category || "Announcement",
+          link: r.url || "",
+        }))
+        .filter((item) => item.title.trim() !== "");
+      setItems(parsed);
+    });
     return () => {
       cancelled = true;
     };

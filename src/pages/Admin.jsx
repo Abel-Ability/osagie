@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   Lock, LogOut, ExternalLink, X, ShieldCheck, BarChart3, Users, KeyRound,
-  UserPlus, RefreshCw, Ban, CheckCircle2, Loader2
+  UserPlus, RefreshCw, Ban, CheckCircle2, Loader2, Mail, Monitor, Play,
+  BookOpen, Image, GraduationCap,
 } from 'lucide-react';
 import { ADMIN_APPS, adminEmbedUrl } from '@/lib/admin-config';
 import {
@@ -15,6 +16,7 @@ import {
 } from '@/lib/admin-auth';
 import { useAdminAuth } from '@/context/AdminAuthContext';
 import SectionHeading from '@/components/shared/SectionHeading';
+import CmsEditor from '@/components/admin/CmsEditor';
 
 function StatusMessage({ status }) {
   if (!status) return null;
@@ -507,9 +509,19 @@ export default function Admin() {
   if (!isAuthenticated) return <LoginForm onSuccess={login} />;
 
   const visibleApps = ADMIN_APPS.filter(app => !app.roles || app.roles.includes(session.role));
+  const cmsTabs = [
+    { id: 'announcements', label: 'Announcements', icon: Mail, tab: 'Announcements' },
+    { id: 'software-tools', label: 'Software Tools', icon: Monitor, tab: 'Software_Tools' },
+    { id: 'tutorial-videos', label: 'Tutorial Videos', icon: Play, tab: 'Tutorial_Videos' },
+    { id: 'publications', label: 'Publications', icon: BookOpen, tab: 'Publications' },
+    { id: 'gallery', label: 'Gallery', icon: Image, tab: 'Gallery' },
+    { id: 'training', label: 'Training', icon: GraduationCap, tab: 'Training' },
+    { id: 'admin-apps', label: 'Admin Apps CMS', icon: BarChart3, tab: 'Admin_Apps' },
+  ];
   const tabs = [
     { id: 'apps', label: 'Admin Apps', icon: BarChart3 },
     ...(isAdmin ? [{ id: 'users', label: 'User Management', icon: Users }] : []),
+    ...(isAdmin ? cmsTabs : []),
     { id: 'password', label: 'Change Password', icon: KeyRound },
   ];
 
@@ -597,6 +609,10 @@ export default function Admin() {
 
         {tab === 'password' && (
           <ChangePassword token={session.token} onChanged={logout} />
+        )}
+
+        {isAdmin && cmsTabs.some(t => t.id === tab) && (
+          <CmsEditor token={session.token} tab={cmsTabs.find(t => t.id === tab).tab} />
         )}
       </div>
 

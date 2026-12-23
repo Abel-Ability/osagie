@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { trainingProgrammes } from '@/lib/publications-data';
+import { fetchCmsTraining } from '@/lib/cms-client';
 import { Clock, Send } from 'lucide-react';
 import SectionHeading from '@/components/shared/SectionHeading';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
@@ -26,13 +27,24 @@ function TrainingCard({ programme }) {
 
 export default function Training() {
   const { open: openServiceModal } = useServiceRequest();
+  const [programmes, setProgrammes] = useState(trainingProgrammes);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetchCmsTraining().then(items => {
+      if (active) setProgrammes(items);
+      setLoaded(true);
+    });
+    return () => { active = false; };
+  }, []);
 
   return (
     <div className="py-12 sm:py-20 px-4">
       <div className="max-w-7xl mx-auto">
         <SectionHeading title="Training Programmes" subtitle="Professional development and capacity building opportunities" />
         <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {trainingProgrammes.map(p => (
+          {programmes.map(p => (
             <TrainingCard key={p.title} programme={p} />
           ))}
         </div>

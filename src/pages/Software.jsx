@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { softwareTools, tutorialVideos } from '@/lib/publications-data';
+import { fetchCmsSoftwareTools, fetchCmsTutorialVideos } from '@/lib/cms-client';
 import { Play, Monitor, X, Loader2 } from 'lucide-react';
 import SectionHeading from '@/components/shared/SectionHeading';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
@@ -84,10 +85,27 @@ export default function Software() {
   const [activeVideo, setActiveVideo] = useState(null);
   const [toolLoading, setToolLoading] = useState(true);
   const [videoLoading, setVideoLoading] = useState(true);
+  const [cmsTools, setCmsTools] = useState(softwareTools);
+  const [cmsVideos, setCmsVideos] = useState(tutorialVideos);
+  const [toolsLoaded, setToolsLoaded] = useState(false);
+  const [videosLoaded, setVideosLoaded] = useState(false);
   const toolIframeRef = useRef(null);
   const videoIframeRef = useRef(null);
 
-  const featuredTools = softwareTools.filter(t => FEATURED_TOOLS.includes(t.name));
+  useEffect(() => {
+    let active = true;
+    fetchCmsSoftwareTools().then(items => {
+      if (active) setCmsTools(items);
+      setToolsLoaded(true);
+    });
+    fetchCmsTutorialVideos().then(items => {
+      if (active) setCmsVideos(items);
+      setVideosLoaded(true);
+    });
+    return () => { active = false; };
+  }, []);
+
+  const featuredTools = cmsTools.filter(t => FEATURED_TOOLS.includes(t.name));
 
   useEffect(() => {
     if (!activeTool && !activeVideo) return;
@@ -164,7 +182,7 @@ export default function Software() {
         {/* Tutorial Videos */}
         <SectionHeading title="Tutorial Videos" subtitle="Step-by-step video guides for educational tools and software" />
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-          {tutorialVideos.map(video => (
+          {cmsVideos.map(video => (
             <VideoCard key={video.title} video={video} onSelect={openVideoModal} />
           ))}
         </div>

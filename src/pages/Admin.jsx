@@ -44,8 +44,8 @@ function LoginForm({ onSuccess }) {
     setLoading(true);
     try {
       const session = await verifyAdmin(username, password);
-      if (!session) {
-        setError('Invalid username or password.');
+      if (!session?.token || session.success === false) {
+        setError(session?.message || 'Invalid username or password.');
         return;
       }
       setPassword('');

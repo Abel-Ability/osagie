@@ -21,12 +21,15 @@ export function AdminAuthProvider({ children }) {
         if (!data?.success) {
           clearAdminSession();
           setSession(null);
-        } else if (data.role !== session.role) {
-          const next = { ...session, role: data.role };
-          try {
-            sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(next));
-          } catch {}
-          setSession(next);
+        } else {
+          setSession(prev => {
+            if (!prev || data.role === prev.role) return prev;
+            const next = { ...prev, role: data.role };
+            try {
+              sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(next));
+            } catch {}
+            return next;
+          });
         }
       })
       .catch(() => {});
@@ -44,7 +47,7 @@ export function AdminAuthProvider({ children }) {
 
   return (
     <AdminAuthContext.Provider
-      value={{ session, isAdmin: session?.role === 'admin', isAuthenticated: Boolean(session), login, logout }}
+      value={{ session, isAdmin: session?.role === 'admin', isAuthenticated: Boolean(session?.token), login, logout }}
     >
       {children}
     </AdminAuthContext.Provider>

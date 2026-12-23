@@ -56,26 +56,6 @@ export default function Footer() {
             Dr. Abel U. Osagie |{' '}
             <Link to="/terms" className="hover:text-gold transition-colors">Terms of Service</Link>
           </p>
-          <div className="flex items-center gap-2 mt-2">
-            <a 
-              href="https://www.dmca.com/Protection/Status.aspx?id=YOUR_DMCA_ID" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              title="DMCA.com Protection Status"
-              className="text-xs text-muted-foreground hover:text-gold transition-colors"
-            >
-              DMCA Protected
-            </a>
-            <span className="text-muted-foreground">|</span>
-            <a 
-              href="https://www.dmca.com" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              className="text-xs text-muted-foreground hover:text-gold transition-colors"
-            >
-              DMCA.com
-            </a>
-          </div>
         </div>
       </div>
     </footer>

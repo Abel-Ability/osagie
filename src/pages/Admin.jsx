@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   Lock, LogOut, ExternalLink, X, ShieldCheck, BarChart3, Users, KeyRound,
-  UserPlus, RefreshCw, Ban, CheckCircle2
+  UserPlus, RefreshCw, Ban, CheckCircle2, Loader2
 } from 'lucide-react';
 import { ADMIN_APPS, adminEmbedUrl } from '@/lib/admin-config';
 import {
@@ -115,12 +115,16 @@ function LoginForm({ onSuccess }) {
   );
 }
 
-function UserManagement({ token, onNotice }) {
+function UserManagement({ token }) {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [status, setStatus] = useState(null);
   const [form, setForm] = useState({ username: '', password: '', role: 'coordinator', notes: '' });
   const [creating, setCreating] = useState(false);
+  const [resetTarget, setResetTarget] = useState(null);
+  const [resetPassword, setResetPassword] = useState('');
+  const [resetConfirm, setResetConfirm] = useState('');
+  const [resetSaving, setResetSaving] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -146,7 +150,6 @@ function UserManagement({ token, onNotice }) {
         return;
       }
       setStatus({ type: 'success', message: successMessage || data.message || 'Done.' });
-      onNotice?.(data.message || successMessage);
       await load();
     } catch (err) {
       setStatus({ type: 'error', message: err.message });
@@ -277,8 +280,9 @@ function UserManagement({ token, onNotice }) {
                         <button
                           title="Reset password"
                           onClick={() => {
-                            const pw = prompt(`New password for ${user.username} (min 8 characters):`);
-                            if (pw) runAction(() => resetAdminUserPassword(token, user.username, pw));
+                            setResetTarget(user.username);
+                            setResetPassword('');
+                            setResetConfirm('');
                           }}
                           className="p-1.5 rounded-md border border-border hover:bg-muted transition-colors"
                         >
@@ -300,6 +304,90 @@ function UserManagement({ token, onNotice }) {
           </div>
         )}
       </div>
+
+      {resetTarget && (
+        <div
+          className="fixed inset-0 z-[100] bg-black/60 flex items-center justify-center p-4"
+          onClick={() => !resetSaving && setResetTarget(null)}
+        >
+          <div
+            className="w-full max-w-md bg-card border border-border rounded-xl shadow-2xl overflow-hidden"
+            onClick={event => event.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-5 py-3 bg-navy">
+              <h3 className="font-heading text-base font-semibold text-gold">
+                Reset Password: {resetTarget}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setResetTarget(null)}
+                disabled={resetSaving}
+                className="p-1.5 rounded-md text-white/80 hover:text-white hover:bg-white/10 transition-colors"
+                aria-label="Close"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <form
+              className="p-5 space-y-4"
+              onSubmit={async event => {
+                event.preventDefault();
+                if (resetPassword !== resetConfirm) {
+                  setStatus({ type: 'error', message: 'New passwords do not match.' });
+                  return;
+                }
+                setResetSaving(true);
+                await runAction(
+                  () => resetAdminUserPassword(token, resetTarget, resetPassword),
+                  `Password reset for ${resetTarget}.`
+                );
+                setResetSaving(false);
+                setResetTarget(null);
+                setResetPassword('');
+                setResetConfirm('');
+              }}
+            >
+              <input
+                type="password"
+                required
+                minLength={8}
+                value={resetPassword}
+                onChange={event => setResetPassword(event.target.value)}
+                placeholder="New password (min 8)"
+                autoComplete="new-password"
+                className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+              />
+              <input
+                type="password"
+                required
+                minLength={8}
+                value={resetConfirm}
+                onChange={event => setResetConfirm(event.target.value)}
+                placeholder="Confirm new password"
+                autoComplete="new-password"
+                className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+              />
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setResetTarget(null)}
+                  disabled={resetSaving}
+                  className="px-4 py-2 rounded-lg border border-border text-sm font-medium hover:bg-muted transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={resetSaving}
+                  className="px-4 py-2 bg-gold text-navy font-semibold text-sm rounded-lg hover:bg-gold/90 transition-colors disabled:opacity-60"
+                >
+                  {resetSaving ? 'Resetting…' : 'Reset Password'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -390,6 +478,7 @@ export default function Admin() {
   const { session, isAdmin, isAuthenticated, login, logout } = useAdminAuth();
   const [tab, setTab] = useState('apps');
   const [activeApp, setActiveApp] = useState(null);
+  const [appLoading, setAppLoading] = useState(true);
   const iframeRef = useRef(null);
 
   useEffect(() => {
@@ -404,6 +493,7 @@ export default function Admin() {
   useEffect(() => () => { document.body.style.overflow = ''; }, []);
 
   const openModal = app => {
+    setAppLoading(true);
     setActiveApp(app);
     document.body.style.overflow = 'hidden';
   };
@@ -502,7 +592,7 @@ export default function Admin() {
         )}
 
         {tab === 'users' && isAdmin && (
-          <UserManagement token={session.token} onNotice={() => {}} />
+          <UserManagement token={session.token} />
         )}
 
         {tab === 'password' && (
@@ -526,12 +616,21 @@ export default function Admin() {
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <iframe
-              ref={iframeRef}
-              src={adminEmbedUrl(activeApp.url)}
-              className="flex-1 w-full border-0"
-              title={`${activeApp.name} Dashboard`}
-            />
+            <div className="relative flex-1 w-full">
+              {appLoading && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-card text-muted-foreground text-sm">
+                  <Loader2 className="w-6 h-6 text-gold animate-spin" />
+                  <span>Loading dashboard…</span>
+                </div>
+              )}
+              <iframe
+                ref={iframeRef}
+                src={adminEmbedUrl(activeApp.url)}
+                onLoad={() => setAppLoading(false)}
+                className="w-full h-full border-0"
+                title={`${activeApp.name} Dashboard`}
+              />
+            </div>
           </div>
         </div>
       )}

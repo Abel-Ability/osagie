@@ -1,10 +1,11 @@
-import React, { useRef, useEffect } from 'react';
-import { X } from 'lucide-react';
+import React, { useRef, useEffect, useState } from 'react';
+import { X, Loader2 } from 'lucide-react';
 
 const GAS_URL = "https://script.google.com/macros/s/AKfycbxgcL7dRlv4jptQOI7vh84IDnOxdBrm9racmGd5ThHLYsrQCxn1e2oPpTwo8mkc1T3f/exec?embed=true";
 
 export default function ServiceRequestModal({ isOpen, onClose }) {
   const iframeRef = useRef(null);
+  const [iframeLoading, setIframeLoading] = useState(true);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -15,6 +16,7 @@ export default function ServiceRequestModal({ isOpen, onClose }) {
 
   useEffect(() => {
     if (isOpen) {
+      setIframeLoading(true);
       document.body.style.overflow = "hidden";
     } else {
       document.body.style.overflow = "";
@@ -36,12 +38,21 @@ export default function ServiceRequestModal({ isOpen, onClose }) {
             <X className="w-5 h-5 text-white" />
           </button>
         </div>
-        <iframe
-          ref={iframeRef}
-          src={GAS_URL}
-          className="flex-1 w-full border-0"
-          title="Service and Training Request Form"
-        />
+        <div className="relative flex-1 w-full">
+          {iframeLoading && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-card text-muted-foreground text-sm">
+              <Loader2 className="w-6 h-6 text-gold animate-spin" />
+              <span>Loading form…</span>
+            </div>
+          )}
+          <iframe
+            ref={iframeRef}
+            src={GAS_URL}
+            onLoad={() => setIframeLoading(false)}
+            className="w-full h-full border-0"
+            title="Service and Training Request Form"
+          />
+        </div>
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { services } from '@/lib/publications-data';
-import { Map, Activity, BarChart3, Briefcase, GraduationCap, Users, FolderKanban, Globe, ChevronDown, ChevronUp, Send, X } from 'lucide-react';
+import { Map, Activity, BarChart3, Briefcase, GraduationCap, Users, FolderKanban, Globe, ChevronDown, ChevronUp, Send, X, Loader2 } from 'lucide-react';
 import SectionHeading from '@/components/shared/SectionHeading';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
 import { useServiceRequest } from '@/context/ServiceRequestContext';
@@ -51,10 +51,21 @@ function ServiceCard({ service }) {
 
 export default function Services() {
   const [qtiModalOpen, setQtiModalOpen] = useState(false);
+  const [qtiLoading, setQtiLoading] = useState(true);
   const iframeRef = useRef(null);
   const { open: openServiceModal } = useServiceRequest();
 
+  useEffect(() => {
+    if (!qtiModalOpen) return;
+    const onKey = (e) => { if (e.key === "Escape") closeQtiModal(); };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [qtiModalOpen]);
+
+  useEffect(() => () => { document.body.style.overflow = ""; }, []);
+
   function openQtiModal() {
+    setQtiLoading(true);
     setQtiModalOpen(true);
     document.body.style.overflow = "hidden";
   }
@@ -120,12 +131,21 @@ export default function Services() {
                 <X className="w-5 h-5 text-white" />
               </button>
             </div>
-            <iframe
-              ref={iframeRef}
-              src={GAS_URL_QTI}
-              className="flex-1 w-full border-0"
-              title="Convert Texts to QTI Form"
-            />
+            <div className="relative flex-1 w-full">
+              {qtiLoading && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-card text-muted-foreground text-sm">
+                  <Loader2 className="w-6 h-6 text-gold animate-spin" />
+                  <span>Loading tool…</span>
+                </div>
+              )}
+              <iframe
+                ref={iframeRef}
+                src={GAS_URL_QTI}
+                onLoad={() => setQtiLoading(false)}
+                className="w-full h-full border-0"
+                title="Convert Texts to QTI Form"
+              />
+            </div>
           </div>
         </div>
       )}

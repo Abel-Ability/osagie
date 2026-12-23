@@ -28,7 +28,7 @@ export default function Training() {
   const { open: openServiceModal } = useServiceRequest();
 
   return (
-    <div className="py-20 px-4">
+    <div className="py-12 sm:py-20 px-4">
       <div className="max-w-7xl mx-auto">
         <SectionHeading title="Training Programmes" subtitle="Professional development and capacity building opportunities" />
         <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">

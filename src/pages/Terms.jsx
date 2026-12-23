@@ -4,7 +4,7 @@ import { Shield, Copyright, AlertTriangle, Ban } from 'lucide-react';
 
 export default function Terms() {
   return (
-    <div className="py-20 px-4">
+    <div className="py-12 sm:py-20 px-4">
       <div className="max-w-4xl mx-auto">
         <SectionHeading 
           title="Terms of Service" 

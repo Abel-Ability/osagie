@@ -63,7 +63,7 @@ export default function Gallery() {
   const currentImage = lightboxIdx !== null ? filtered[lightboxIdx] : null;
 
   return (
-    <div className="py-16 sm:py-20 px-4">
+    <div className="py-12 sm:py-20 px-4">
       <div className="max-w-7xl mx-auto">
         <SectionHeading title="Map Gallery" subtitle="A curated collection of maps produced using ArcGIS, QGIS, Generic Mapping Tools (GMT) and other spatial analysis platforms" />
 
@@ -119,7 +119,7 @@ export default function Gallery() {
           </div>
           <button
           onClick={(e) => {e.stopPropagation();prevImage();}}
-          className="absolute left-4 p-2 rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors"
+          className="absolute left-2 sm:left-4 z-10 p-2.5 sm:p-2 rounded-full bg-black/50 sm:bg-white/10 text-white hover:bg-white/20 transition-colors"
           aria-label="Previous image">
           
             <ChevronLeft className="w-6 h-6" />
@@ -149,7 +149,7 @@ export default function Gallery() {
           </div>
           <button
           onClick={(e) => {e.stopPropagation();nextImage();}}
-          className="absolute right-4 p-2 rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors"
+          className="absolute right-2 sm:right-4 z-10 p-2.5 sm:p-2 rounded-full bg-black/50 sm:bg-white/10 text-white hover:bg-white/20 transition-colors"
           aria-label="Next image">
           
             <ChevronRight className="w-6 h-6" />

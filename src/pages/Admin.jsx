@@ -59,9 +59,9 @@ function LoginForm({ onSuccess }) {
   };
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-20">
+    <div className="min-h-[calc(100dvh-4rem)] flex items-center justify-center px-4 py-12 sm:py-20">
       <div className="w-full max-w-md bg-card border border-border rounded-xl shadow-xl overflow-hidden">
-        <div className="bg-navy px-8 py-8 text-center">
+        <div className="bg-navy px-6 sm:px-8 py-6 sm:py-8 text-center">
           <div className="w-12 h-12 mx-auto mb-4 rounded-full bg-gold/15 border border-gold/40 flex items-center justify-center">
             <Lock className="w-6 h-6 text-gold" />
           </div>
@@ -69,7 +69,7 @@ function LoginForm({ onSuccess }) {
           <p className="text-sm text-white/70 mt-1">Dr. Abel U. Osagie — Portfolio</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-8 space-y-5">
+        <form onSubmit={handleSubmit} className="p-6 sm:p-8 space-y-5">
           {error && (
             <div className="rounded-md border border-destructive/40 bg-destructive/10 text-destructive text-sm px-3 py-2" role="alert">
               {error}
@@ -424,7 +424,7 @@ export default function Admin() {
   ];
 
   return (
-    <div className="py-20 px-4 sm:px-6 lg:px-8">
+    <div className="py-12 sm:py-20 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
           <div>
@@ -434,7 +434,7 @@ export default function Admin() {
               align="left"
             />
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
               <ShieldCheck className="w-4 h-4 text-gold" />
               {session.username} <span className="capitalize">({session.role})</span>
@@ -513,7 +513,7 @@ export default function Admin() {
       {activeApp && (
         <div className="fixed inset-0 z-[100] bg-black/70 flex items-center justify-center p-4" onClick={closeModal}>
           <div
-            className="w-full h-full max-w-7xl max-h-[92vh] bg-card border border-border rounded-xl overflow-hidden flex flex-col"
+            className="w-full h-full max-w-7xl max-h-[92dvh] bg-card border border-border rounded-xl overflow-hidden flex flex-col"
             onClick={event => event.stopPropagation()}
           >
             <div className="flex items-center justify-between px-5 py-3 bg-navy">

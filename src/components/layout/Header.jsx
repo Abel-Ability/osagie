@@ -50,8 +50,8 @@ export default function Header({ isDark, toggleTheme, onHireMe }) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             {/* Logo */}
-            <Link to="/" className="flex items-center gap-2 shrink-0">
-              <span className="font-heading text-lg sm:text-xl font-bold tracking-tight">
+            <Link to="/" className="flex items-center gap-2 shrink-0 min-w-0">
+              <span className="font-heading text-base sm:text-xl font-bold tracking-tight whitespace-nowrap">
                 Dr. Abel U. <span className="text-gold">OSAGIE</span>
               </span>
             </Link>
@@ -111,7 +111,7 @@ export default function Header({ isDark, toggleTheme, onHireMe }) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-40 bg-background flex flex-col justify-center px-10"
+            className="fixed inset-0 z-40 bg-background flex flex-col justify-center overflow-y-auto pt-20 pb-8 px-6 sm:px-10"
             role="dialog"
             aria-modal="true"
             aria-label="Mobile navigation"
@@ -126,7 +126,7 @@ export default function Header({ isDark, toggleTheme, onHireMe }) {
                 >
                   <Link
                     to={link.path}
-                    className={`block py-3 text-3xl font-heading font-bold transition-colors focus-visible:outline-none focus-visible:text-gold ${
+                    className={`block py-2 sm:py-3 text-2xl sm:text-3xl font-heading font-bold transition-colors focus-visible:outline-none focus-visible:text-gold ${
                       location.pathname === link.path
                         ? 'text-gold'
                         : 'text-foreground hover:text-gold'
@@ -143,11 +143,11 @@ export default function Header({ isDark, toggleTheme, onHireMe }) {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: navLinks.length * 0.05 + 0.1 }}
-              className="mt-8"
+              className="mt-6 sm:mt-8"
             >
               <button
                 onClick={() => { setMobileOpen(false); onHireMe(); }}
-                className="flex items-center justify-center gap-2 w-full px-6 py-4 bg-gold text-navy font-semibold text-lg rounded-xl"
+                className="flex items-center justify-center gap-2 w-full px-6 py-3.5 sm:py-4 bg-gold text-navy font-semibold text-base sm:text-lg rounded-xl"
               >
                 <Sparkles className="w-5 h-5" />
                 Contact Me

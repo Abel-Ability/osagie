@@ -128,7 +128,7 @@ export default function Payment() {
   };
 
   return (
-    <div className="py-20 px-4">
+    <div className="py-12 sm:py-20 px-4">
       <div className="max-w-5xl mx-auto">
         <SectionHeading title="Payment Options" subtitle="Convenient payment methods for services and training programmes" />
 
@@ -140,16 +140,16 @@ export default function Payment() {
             </div>
             <h3 className="font-heading text-xl font-semibold">Bank Transfer</h3>
           </div>
-          <div className="bg-muted/50 rounded-lg p-5 space-y-3">
-            <div className="flex justify-between">
+          <div className="bg-muted/50 rounded-lg p-4 sm:p-5 space-y-3">
+            <div className="flex flex-col gap-0.5 sm:flex-row sm:justify-between">
               <span className="text-sm text-muted-foreground">Bank Name</span>
               <span className="font-medium text-sm">Opay</span>
             </div>
-            <div className="flex justify-between">
+            <div className="flex flex-col gap-0.5 sm:flex-row sm:justify-between">
               <span className="text-sm text-muted-foreground">Account Name</span>
               <span className="font-medium text-sm">Abel U. Osagie</span>
             </div>
-            <div className="flex justify-between">
+            <div className="flex flex-col gap-0.5 sm:flex-row sm:justify-between">
               <span className="text-sm text-muted-foreground">Account Number</span>
               <span className="font-mono font-medium text-sm">8122100528</span>
             </div>
@@ -243,10 +243,10 @@ export default function Payment() {
               </div>
               <div>
                 <Label>Upload Payment Evidence</Label>
-                <div className="flex items-center gap-3">
-                  <label className="flex items-center gap-2 px-4 py-2.5 border border-border rounded-lg cursor-pointer hover:bg-muted transition-colors text-sm font-medium">
-                    <Upload className="w-4 h-4 text-gold" />
-                    {paymentFile ? paymentFile.name : 'Choose file'}
+                <div className="flex flex-wrap items-center gap-3">
+                  <label className="inline-flex items-center gap-2 px-4 py-2.5 border border-border rounded-lg cursor-pointer hover:bg-muted transition-colors text-sm font-medium max-w-full">
+                    <Upload className="w-4 h-4 text-gold shrink-0" />
+                    <span className="truncate">{paymentFile ? paymentFile.name : 'Choose file'}</span>
                     <input
                       type="file"
                       accept="image/*,.pdf"

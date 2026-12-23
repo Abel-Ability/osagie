@@ -84,7 +84,7 @@ function RevealDiv({ children, className = "", delay = 0 }) {
 export default function About() {
   const [openInterest, setOpenInterest] = useState(null);
   return (
-    <div className="py-20 px-4">
+    <div className="py-12 sm:py-20 px-4">
       <div className="max-w-5xl mx-auto">
         <SectionHeading title="About Me" subtitle="Academic background, research interests, and professional journey" />
 

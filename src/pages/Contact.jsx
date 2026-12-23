@@ -75,7 +75,7 @@ export default function Contact() {
   };
 
   return (
-    <div className="py-20 px-4">
+    <div className="py-12 sm:py-20 px-4">
       <div className="max-w-6xl mx-auto">
         <SectionHeading title="Register Interest" subtitle="I welcome collaborations, research partnerships, and professional engagements" />
 
@@ -196,9 +196,9 @@ export default function Contact() {
                   <div className="w-10 h-10 rounded-lg bg-gold/10 flex items-center justify-center shrink-0">
                     <Mail className="w-5 h-5 text-gold" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-sm font-medium">Email</p>
-                    <p className="text-sm text-muted-foreground group-hover:text-gold transition-colors">abel.osagie@uniabuja.edu.ng</p>
+                    <p className="text-sm text-muted-foreground group-hover:text-gold transition-colors break-all">abel.osagie@uniabuja.edu.ng</p>
                   </div>
                 </a>
                 <a href="https://wa.me/2348122100528" target="_blank" rel="noopener noreferrer" className="flex items-start gap-3 group">

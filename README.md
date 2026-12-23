@@ -54,5 +54,13 @@ npx wrangler deploy
 
 ## Admin Access
 
-`/admin` provides a username/password login and dashboard for administrative Google Apps Script links. The link registry is `src/lib/admin-config.js` (`ADMIN_APPS`); add future admin-only deployments there. The login gate is client-side only — protect sensitive Apps Scripts inside the Apps Script itself as well.
+`/admin` provides a username/password login, restricted Apps Script dashboard, user management (admin), and password change. The link registry is `src/lib/admin-config.js` (`ADMIN_APPS`, with `roles: ['admin', 'coordinator']`); add future admin-only deployments there.
+
+### Setup
+
+1. In the credentials Sheet (`1JGIBmQpX9rauJZipAf81g2AkwxhWP2wpQBzkUtwLQck`), create an Apps Script project and paste `admin-auth/Code.gs` into `Code.gs`.
+2. Run `setupFirstAdmin()` once from the Apps Script editor. It creates the `Dashboard_Users` tab with a salted SHA-256 hash of the existing credentials and clears the legacy plaintext cells.
+3. Deploy as a Web App (**Execute as: Me**, **Who has access: Anyone**) and copy the `/exec` URL.
+4. Restrict the Sheet's sharing to yourself only.
+5. Set `VITE_ADMIN_API_URL` to the `/exec` URL as a GitHub Actions secret for Pages and in the Cloudflare project's build environment variables if Cloudflare Git integration does not read GitHub Actions secrets; for local development, put it in `.env`.
 

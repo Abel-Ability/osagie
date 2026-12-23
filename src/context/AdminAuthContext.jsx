@@ -1,24 +1,51 @@
-import React, { createContext, useContext, useState, useCallback } from 'react';
-import { createAdminSession, getAdminSession, clearAdminSession } from '@/lib/admin-auth';
+import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
+import {
+  getAdminSession,
+  clearAdminSession,
+  validateSession,
+  logoutAdmin,
+} from '@/lib/admin-auth';
+import { ADMIN_SESSION_KEY } from '@/lib/admin-config';
 
 const AdminAuthContext = createContext(null);
 
 export function AdminAuthProvider({ children }) {
   const [session, setSession] = useState(() => getAdminSession());
 
-  const login = useCallback(() => {
-    const next = createAdminSession();
-    setSession(next);
-    return next;
+  useEffect(() => {
+    if (!session?.token) return;
+    let active = true;
+    validateSession(session.token)
+      .then(data => {
+        if (!active) return;
+        if (!data?.success) {
+          clearAdminSession();
+          setSession(null);
+        } else if (data.role !== session.role) {
+          const next = { ...session, role: data.role };
+          try {
+            sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(next));
+          } catch {}
+          setSession(next);
+        }
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [session?.token]);
+
+  const login = useCallback(userSession => {
+    setSession(userSession);
   }, []);
 
   const logout = useCallback(() => {
-    clearAdminSession();
+    logoutAdmin(session?.token);
     setSession(null);
-  }, []);
+  }, [session?.token]);
 
   return (
-    <AdminAuthContext.Provider value={{ session, isAdmin: Boolean(session), login, logout }}>
+    <AdminAuthContext.Provider
+      value={{ session, isAdmin: session?.role === 'admin', isAuthenticated: Boolean(session), login, logout }}
+    >
       {children}
     </AdminAuthContext.Provider>
   );

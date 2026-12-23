@@ -1,0 +1,301 @@
+const SHEET_ID = '1JGIBmQpX9rauJZipAf81g2AkwxhWP2wpQBzkUtwLQck';
+const USERS_SHEET_NAME = 'Dashboard_Users';
+const USER_HEADERS = ['Username', 'Salt', 'Hash', 'Role', 'Active', 'SessionVersion', 'CreatedAt', 'LastLogin', 'Notes'];
+const DASH_ROLES = ['admin', 'coordinator'];
+const SESSION_TTL_SEC = 6 * 60 * 60;
+const MAX_FAILED_LOGINS = 5;
+const LOCKOUT_SEC = 15 * 60;
+const HASH_ROUNDS = 1000;
+const SESS_PREFIX = 'osagie_sess_';
+const FAIL_PREFIX = 'osagie_fail_';
+const ERR_SESSION = { success: false, error: 'SESSION_INVALID', message: 'Your session has expired. Please sign in again.' };
+const ERR_FORBIDDEN = { success: false, error: 'FORBIDDEN', message: 'You do not have access to this resource.' };
+
+function doGet() {
+  return output_({ success: true, service: 'osagie-admin-auth' });
+}
+
+function doPost(e) {
+  try {
+    const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    const action = String(body.action || '');
+    switch (action) {
+      case 'authenticate': return output_(authenticateUser(body.username, body.password));
+      case 'validateSession': return output_(validateSession(body.token));
+      case 'logout': return output_(logoutSession(body.token));
+      case 'changePassword': return output_(changeOwnPassword(body.token, body.currentPassword, body.newPassword));
+      case 'listUsers': return output_(listUsers(body.token));
+      case 'addUser': return output_(addUser(body.token, body));
+      case 'setUserActive': return output_(setUserActive(body.token, body.username, body.active));
+      case 'resetUserPassword': return output_(resetUserPassword(body.token, body.username, body.newPassword));
+      case 'revokeUserSessions': return output_(revokeUserSessions(body.token, body.username));
+      default: return output_({ success: false, message: 'Unknown action.' });
+    }
+  } catch (err) {
+    return output_({ success: false, message: 'Request could not be processed.' });
+  }
+}
+
+function output_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function spreadsheet_() {
+  return SpreadsheetApp.openById(SHEET_ID);
+}
+
+function usersSheet_() {
+  const ss = spreadsheet_();
+  let sh = ss.getSheetByName(USERS_SHEET_NAME);
+  if (!sh) {
+    sh = ss.insertSheet(USERS_SHEET_NAME);
+    sh.appendRow(USER_HEADERS);
+    sh.getRange(1, 1, 1, USER_HEADERS.length).setFontWeight('bold').setBackground('#e3dfaf');
+    sh.setFrozenRows(1);
+    sh.getRange(2, 1, sh.getMaxRows() - 1, 3).setNumberFormat('@');
+  }
+  return sh;
+}
+
+function normUsername_(u) {
+  return String(u || '').trim().toLowerCase();
+}
+
+function dashReadUsers_() {
+  const sh = usersSheet_();
+  const last = sh.getLastRow();
+  if (last < 2) return [];
+  const vals = sh.getRange(2, 1, last - 1, USER_HEADERS.length).getValues();
+  return vals.map(function (r, i) {
+    return {
+      row: i + 2,
+      username: normUsername_(r[0]),
+      salt: String(r[1]),
+      hash: String(r[2]),
+      role: String(r[3]).trim().toLowerCase(),
+      active: r[4] === true || String(r[4]).trim().toLowerCase() === 'yes',
+      ver: parseInt(r[5], 10) || 1,
+      createdAt: String(r[6] || ''),
+      lastLogin: String(r[7] || ''),
+      notes: String(r[8] || '')
+    };
+  }).filter(function (u) { return u.username; });
+}
+
+function dashFindUser_(username) {
+  const needle = normUsername_(username);
+  const users = dashReadUsers_();
+  for (let i = 0; i < users.length; i++) if (users[i].username === needle) return users[i];
+  return null;
+}
+
+function dashHash_(password, salt) {
+  const saltBytes = Utilities.newBlob(String(salt)).getBytes();
+  let cur = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.newBlob(String(password) + salt).getBytes());
+  for (let i = 0; i < HASH_ROUNDS; i++) {
+    cur = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, cur.concat(saltBytes));
+  }
+  return Utilities.base64Encode(cur);
+}
+
+function dashSafeEq_(a, b) {
+  a = String(a); b = String(b);
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+function dashNewSalt_() {
+  return Utilities.getUuid().replace(/-/g, '');
+}
+
+function dashStamp_() {
+  return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm:ss');
+}
+
+function dashCreateUser_(username, password, role, notes) {
+  username = normUsername_(username);
+  if (!/^[a-z0-9._-]{3,40}$/.test(username)) throw new Error('Username must be 3-40 characters (letters, numbers, dot, underscore, hyphen).');
+  if (String(password || '').length < 8) throw new Error('Password must be at least 8 characters.');
+  if (DASH_ROLES.indexOf(role) < 0) throw new Error('Invalid role.');
+  if (dashFindUser_(username)) throw new Error('A user with this username already exists.');
+  const salt = dashNewSalt_();
+  const sh = usersSheet_();
+  const r = sh.getLastRow() + 1;
+  sh.getRange(r, 1, 1, 3).setNumberFormat('@');
+  sh.getRange(r, 1, 1, USER_HEADERS.length).setValues([[
+    username, salt, dashHash_(password, salt), role, 'yes', 1, dashStamp_(), '', String(notes || '').slice(0, 200)
+  ]]);
+}
+
+function setupFirstAdmin() {
+  const ss = spreadsheet_();
+  const sh = ss.getSheets()[0];
+  const rows = sh.getRange(1, 1, Math.max(sh.getLastRow(), 1), Math.max(sh.getLastColumn(), 2)).getValues();
+  let legacyUser = '';
+  let legacyPass = '';
+  let legacyUserRow = -1;
+  let legacyPassRow = -1;
+  for (let i = 0; i < rows.length; i++) {
+    const key = String(rows[i][0] || '').trim().toLowerCase();
+    const val = String(rows[i][1] || '').trim();
+    if (/^u?ername$|^user$/.test(key) && val) { legacyUser = val; legacyUserRow = i + 1; }
+    if (key === 'password' && val) { legacyPass = val; legacyPassRow = i + 1; }
+  }
+  if (!legacyUser || !legacyPass) throw new Error('Could not find the existing Uername/Password cells on the first sheet.');
+  if (dashFindUser_(legacyUser)) throw new Error('Admin already exists in ' + USERS_SHEET_NAME + '.');
+  dashCreateUser_(legacyUser, legacyPass, 'admin', 'Initial administrator (migrated from legacy credentials)');
+  if (legacyUserRow > 0) sh.getRange(legacyUserRow, 2).clearContent();
+  if (legacyPassRow > 0) sh.getRange(legacyPassRow, 2).clearContent();
+  Logger.log('Admin created: ' + normUsername_(legacyUser) + '. Legacy plaintext cells cleared. Restrict Sheet sharing to yourself only.');
+}
+
+function authenticateUser(username, password) {
+  try {
+    username = normUsername_(username);
+    password = String(password || '');
+    if (!username || !password) return { success: false, message: 'Username and password are required.' };
+
+    const cache = CacheService.getScriptCache();
+    const failKey = FAIL_PREFIX + username;
+    const fails = parseInt(cache.get(failKey) || '0', 10);
+    if (fails >= MAX_FAILED_LOGINS) {
+      return { success: false, message: 'Too many failed attempts. Please try again in 15 minutes.' };
+    }
+
+    const user = dashFindUser_(username);
+    let ok = false;
+    if (user) {
+      ok = user.active && dashSafeEq_(dashHash_(password, user.salt), user.hash);
+    } else {
+      dashHash_(password, 'dummy-salt');
+    }
+    if (!ok) {
+      cache.put(failKey, String(fails + 1), LOCKOUT_SEC);
+      return { success: false, message: 'Invalid username or password.' };
+    }
+    cache.remove(failKey);
+
+    const token = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
+    cache.put(SESS_PREFIX + token, JSON.stringify({ username: user.username, role: user.role, ver: user.ver }), SESSION_TTL_SEC);
+    usersSheet_().getRange(user.row, 8).setValue(dashStamp_());
+    return { success: true, token: token, username: user.username, role: user.role };
+  } catch (err) {
+    Logger.log('authenticateUser error: ' + err);
+    return { success: false, message: 'Sign-in is temporarily unavailable.' };
+  }
+}
+
+function dashSession_(token) {
+  if (!token) return null;
+  const raw = CacheService.getScriptCache().get(SESS_PREFIX + token);
+  if (!raw) return null;
+  let s;
+  try { s = JSON.parse(raw); } catch (err) { return null; }
+  if (!s || !s.username) return null;
+  const u = dashFindUser_(s.username);
+  if (!u || !u.active || u.ver !== s.ver || u.role !== s.role) return null;
+  return s;
+}
+
+function dashAuth_(token, roles) {
+  const s = dashSession_(token);
+  if (!s) return { error: ERR_SESSION };
+  if (roles && roles.indexOf(s.role) < 0) return { error: ERR_FORBIDDEN };
+  return { session: s };
+}
+
+function validateSession(token) {
+  const a = dashAuth_(token);
+  if (a.error) return a.error;
+  return { success: true, username: a.session.username, role: a.session.role };
+}
+
+function logoutSession(token) {
+  if (token) CacheService.getScriptCache().remove(SESS_PREFIX + token);
+  return { success: true };
+}
+
+function changeOwnPassword(token, currentPw, newPw) {
+  const a = dashAuth_(token);
+  if (a.error) return a.error;
+  const u = dashFindUser_(a.session.username);
+  if (!dashSafeEq_(dashHash_(currentPw || '', u.salt), u.hash)) return { success: false, message: 'Current password is incorrect.' };
+  if (String(newPw || '').length < 8) return { success: false, message: 'New password must be at least 8 characters.' };
+  const salt = dashNewSalt_();
+  const sh = usersSheet_();
+  sh.getRange(u.row, 2, 1, 2).setNumberFormat('@').setValues([[salt, dashHash_(newPw, salt)]]);
+  sh.getRange(u.row, 6).setValue(u.ver + 1);
+  CacheService.getScriptCache().remove(FAIL_PREFIX + u.username);
+  return { success: true, message: 'Password updated. Please sign in again.' };
+}
+
+function listUsers(token) {
+  const a = dashAuth_(token, ['admin']);
+  if (a.error) return a.error;
+  return {
+    success: true,
+    users: dashReadUsers_().map(function (u) {
+      return {
+        username: u.username,
+        role: u.role,
+        active: u.active ? 'yes' : 'no',
+        createdAt: u.createdAt,
+        lastLogin: u.lastLogin,
+        notes: u.notes
+      };
+    })
+  };
+}
+
+function addUser(token, p) {
+  const a = dashAuth_(token, ['admin']);
+  if (a.error) return a.error;
+  try {
+    p = p || {};
+    dashCreateUser_(p.username, p.password, String(p.role || '').toLowerCase(), String(p.notes || '').slice(0, 200));
+    return { success: true, message: 'User created.' };
+  } catch (e) {
+    return { success: false, message: e.message };
+  }
+}
+
+function dashAdminCount_() {
+  return dashReadUsers_().filter(function (u) { return u.role === 'admin' && u.active; }).length;
+}
+
+function setUserActive(token, username, active) {
+  const a = dashAuth_(token, ['admin']);
+  if (a.error) return a.error;
+  const u = dashFindUser_(username);
+  if (!u) return { success: false, message: 'User not found.' };
+  if (!active && u.role === 'admin' && dashAdminCount_() <= 1) return { success: false, message: 'You cannot deactivate the last administrator.' };
+  const sh = usersSheet_();
+  sh.getRange(u.row, 5).setValue(active ? 'yes' : 'no');
+  sh.getRange(u.row, 6).setValue(u.ver + 1);
+  return { success: true, message: active ? 'User activated.' : 'User deactivated.' };
+}
+
+function resetUserPassword(token, username, newPw) {
+  const a = dashAuth_(token, ['admin']);
+  if (a.error) return a.error;
+  const u = dashFindUser_(username);
+  if (!u) return { success: false, message: 'User not found.' };
+  if (String(newPw || '').length < 8) return { success: false, message: 'Password must be at least 8 characters.' };
+  const salt = dashNewSalt_();
+  const sh = usersSheet_();
+  sh.getRange(u.row, 2, 1, 2).setNumberFormat('@').setValues([[salt, dashHash_(newPw, salt)]]);
+  sh.getRange(u.row, 6).setValue(u.ver + 1);
+  CacheService.getScriptCache().remove(FAIL_PREFIX + u.username);
+  return { success: true, message: 'Password reset; sessions revoked.' };
+}
+
+function revokeUserSessions(token, username) {
+  const a = dashAuth_(token, ['admin']);
+  if (a.error) return a.error;
+  const u = dashFindUser_(username);
+  if (!u) return { success: false, message: 'User not found.' };
+  usersSheet_().getRange(u.row, 6).setValue(u.ver + 1);
+  return { success: true, message: 'All sessions revoked.' };
+}

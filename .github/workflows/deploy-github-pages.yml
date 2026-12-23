@@ -33,6 +33,7 @@ jobs:
         env:
           VITE_BASE_PATH: /osagie/
           VITE_WEB3FORMS_KEY: a5a368e0-c831-4fe8-9351-e3d27c746b2b
+          VITE_ADMIN_API_URL: ${{ secrets.VITE_ADMIN_API_URL }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

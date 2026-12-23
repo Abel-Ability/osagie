@@ -455,7 +455,8 @@ export const softwareTools = [
     name: "Course Participation (UG)",
     url: "https://script.google.com/macros/s/AKfycbxrPdXaFH0nGy_tlaT3cNvfCGSSuninq6Gs1-nJpzwvDd-Xz3ov291gsDwIW4IPGev3/exec",
     description: "Tracks and manages undergraduate student participation across course sessions and activities.",
-    features: ["Real-time attendance tracking", "Automated participation scoring", "Session management", "Student analytics dashboard"]
+    features: ["Real-time attendance tracking", "Automated participation scoring", "Session management", "Student analytics dashboard"],
+    videoUrl: ""
   },
   {
     name: "Course Participation (PG)",
@@ -473,7 +474,8 @@ export const softwareTools = [
     name: "Assignment Submission (UG)",
     url: "https://script.google.com/macros/s/AKfycbyNhquGrT-HyWlcYsLcTIXFcg-5bdXndu9ALotO06fvVx2BTz1oAXzcM4Rs-DFhbW72Qg/exec",
     description: "Digital submission portal for undergraduate assignments with automated receipt and tracking.",
-    features: ["File upload support", "Submission deadline enforcement", "Automated acknowledgements", "Plagiarism check integration"]
+    features: ["File upload support", "Submission deadline enforcement", "Automated acknowledgements", "Plagiarism check integration"],
+    videoUrl: "https://drive.google.com/file/d/1mMW5766HZANpAojWT3jkafbnR6nWNqT-/view?usp=sharing"
   },
   {
     name: "Assignment Submission (PG)",
@@ -482,10 +484,11 @@ export const softwareTools = [
     features: ["Large file support", "Version tracking", "Supervisor feedback", "Progress milestones"]
   },
   {
-    name: "FYP Submission System",
+    name: "FYP Submission",
     url: "https://script.google.com/macros/s/AKfycbz1i45u4lPgEdOOI_hZPMKzYQ63Lqs2Vyx4fP1-9h3_YMEkGJOlQXRrvY3gsxtrDPhP/exec",
     description: "Final Year Project submission and management system with supervisor assignment and progress tracking.",
-    features: ["Project proposal submission", "Supervisor matching", "Milestone tracking", "Final submission portal", "Grading integration"]
+    features: ["Project proposal submission", "Supervisor matching", "Milestone tracking", "Final submission portal", "Grading integration"],
+    videoUrl: "https://drive.google.com/file/d/1WEpz8h5tAiO7NHb4rM1muHtClXtSdyzo/view?usp=sharing"
   },
   {
     name: "Pre-Workshop Assessment (Canvas)",
@@ -504,9 +507,7 @@ export const softwareTools = [
 export const tutorialVideos = [
   { title: "Navigating Virtual Classroom (Canvas)", url: "https://drive.google.com/file/d/1rzyexHmVS89tR3tnr4bwO_vzqBSDjNlb/view?usp=sharing" },
   { title: "Navigating Virtual Classroom (Moodle)", url: "https://drive.google.com/file/d/1_4cPCbV7EJQkrePtOIB7KizOIKsG1T9X/view?usp=sharing" },
-  { title: "Assignment Submission (Undergraduate) Tutorial", url: "https://drive.google.com/file/d/1mMW5766HZANpAojWT3jkafbnR6nWNqT-/view?usp=sharing" },
   { title: "Departmental Registration & Viewer (Undergraduate) Tutorial", url: "https://drive.google.com/file/d/1df-ZkiXgrcnAFlT_mmMiTnZRX7XE25ym/view?usp=sharing" },
-  { title: "Final Year Project (FYP) Submission & View Tutorial", url: "https://drive.google.com/file/d/1WEpz8h5tAiO7NHb4rM1muHtClXtSdyzo/view?usp=sharing" },
   { title: "Installing ONLYOFFICE", url: "https://drive.google.com/file/d/1nWx7XL5SbhIT-BfQDsDe-tAm1lDB9sem/view?usp=sharing" },
   { title: "Installing EndNote 20", url: "https://drive.google.com/file/d/1obcq1sfwo7YBGZSLluxXobg_SVKiuXaU/view?usp=sharing" },
   { title: "Using EndNote 20 – Part 1", url: "https://drive.google.com/file/d/1o6j_5MosfeeV8iRAONdbDCi4udyMZlLN/view?usp=sharing" },

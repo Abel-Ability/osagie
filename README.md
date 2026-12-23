@@ -45,12 +45,22 @@ Pushing to `main` on `https://github.com/Abel-Ability/osagie` automatically depl
 - **Cloudflare Workers Assets** (`abel.osagie.workers.dev`), configured in `wrangler.jsonc` (project `abel`, serves `./dist`).
 - **GitHub Pages** via `.github/workflows/deploy-github-pages.yml` (builds with `VITE_BASE_PATH=/osagie/`).
 
+If GitHub Pages fails transiently on `actions/deploy-pages@v4` with `No artifacts named "github-pages" were found` (while Cloudflare succeeds), re-run the failed workflow job on GitHub or push an empty commit to re-trigger it.
+
 Manual Cloudflare deploy (requires `npx wrangler login` or `CLOUDFLARE_API_TOKEN`):
 
 ```bash
 npm run build
 npx wrangler deploy
 ```
+
+## Student Tools & Tutorial Videos
+
+Student Tools cards on `/software` are defined in `softwareTools` inside `src/lib/publications-data.js`:
+
+- Add a Google Drive `videoUrl` to a tool entry (`Assignment Submission (UG)`, `FYP Submission`, etc.) to show a compact Play button bar at the bottom of that card.
+- Leave `videoUrl: ""` to keep the Play button hidden until a video is available (currently set as a placeholder on `Course Participation (UG)`).
+- Other standalone tutorial videos remain in `tutorialVideos` in the same file.
 
 ## Admin Access
 

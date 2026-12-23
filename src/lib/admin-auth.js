@@ -57,7 +57,7 @@ export function clearAdminSession() {
 
 export async function verifyAdmin(username, password) {
   const data = await adminRequest('authenticate', { username, password });
-  if (!data?.success) {
+  if (!data?.success || !data?.token) {
     return { success: false, message: data?.message || 'Invalid username or password.' };
   }
   return createAdminSession(data);

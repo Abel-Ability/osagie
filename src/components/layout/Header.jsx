@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Sparkles } from 'lucide-react';
+import { Menu, X, Sparkles, Lock } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import ThemeToggle from './ThemeToggle';
 
@@ -83,6 +83,13 @@ export default function Header({ isDark, toggleTheme, onHireMe }) {
                 <Sparkles className="w-4 h-4" />
                 Contact Me
               </button>
+              <Link
+                to="/admin"
+                className="hidden sm:flex items-center gap-1.5 px-3 py-2 border border-border text-foreground font-medium text-sm rounded-lg hover:border-gold/40 hover:text-gold transition-all duration-200"
+              >
+                <Lock className="w-4 h-4" />
+                Admin Login
+              </Link>
               <button
                 onClick={() => setMobileOpen(!mobileOpen)}
                 className="lg:hidden p-2 rounded-md hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
@@ -145,6 +152,13 @@ export default function Header({ isDark, toggleTheme, onHireMe }) {
                 <Sparkles className="w-5 h-5" />
                 Contact Me
               </button>
+              <Link
+                to="/admin"
+                className="flex items-center justify-center gap-2 w-full mt-3 px-6 py-3 border border-border text-foreground font-medium text-base rounded-xl hover:border-gold/40 hover:text-gold transition-colors"
+              >
+                <Lock className="w-5 h-5" />
+                Admin Login
+              </Link>
             </motion.div>
           </motion.div>
         )}

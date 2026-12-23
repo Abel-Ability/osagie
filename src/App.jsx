@@ -9,6 +9,7 @@ import { ThemeProvider } from '@/lib/ThemeProvider';
 import { useAntiClone } from '@/hooks/useAntiClone';
 import { AudioProvider } from './components/audio/AudioProvider';
 import MuteButton from './components/audio/MuteButton';
+import { AdminAuthProvider } from '@/context/AdminAuthContext';
 
 import SiteLayout from '@/components/layout/SiteLayout';
 import Home from '@/pages/Home';
@@ -21,6 +22,7 @@ import Training from '@/pages/Training';
 import Payment from '@/pages/Payment';
 import Contact from '@/pages/Contact';
 import Terms from '@/pages/Terms';
+import Admin from '@/pages/Admin';
 
 function App() {
   useAntiClone();
@@ -28,27 +30,30 @@ function App() {
   return (
     <ThemeProvider>
       <QueryClientProvider client={queryClientInstance}>
-        <Router basename={basename}>
-          <ScrollToTop />
-          <Routes>
-            <Route element={<SiteLayout />}>
-              <Route path="/" element={<Home />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/publications" element={<Publications />} />
-              <Route path="/gallery" element={<Gallery />} />
-              <Route path="/software" element={<Software />} />
-              <Route path="/services" element={<Services />} />
-              <Route path="/training" element={<Training />} />
-              <Route path="/payment" element={<Payment />} />
-              <Route path="/contact" element={<Contact />} />
-              <Route path="/terms" element={<Terms />} />
-            </Route>
-          </Routes>
-          <AudioProvider>
-            <MuteButton />
-          </AudioProvider>
-        </Router>
-        <Toaster />
+        <AdminAuthProvider>
+          <Router basename={basename}>
+            <ScrollToTop />
+            <Routes>
+              <Route element={<SiteLayout />}>
+                <Route path="/" element={<Home />} />
+                <Route path="/about" element={<About />} />
+                <Route path="/publications" element={<Publications />} />
+                <Route path="/gallery" element={<Gallery />} />
+                <Route path="/software" element={<Software />} />
+                <Route path="/services" element={<Services />} />
+                <Route path="/training" element={<Training />} />
+                <Route path="/payment" element={<Payment />} />
+                <Route path="/contact" element={<Contact />} />
+                <Route path="/terms" element={<Terms />} />
+                <Route path="/admin" element={<Admin />} />
+              </Route>
+            </Routes>
+            <AudioProvider>
+              <MuteButton />
+            </AudioProvider>
+          </Router>
+          <Toaster />
+        </AdminAuthProvider>
       </QueryClientProvider>
     </ThemeProvider>
   )

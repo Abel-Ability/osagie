@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { galleryImages } from '@/lib/publications-data';
+import { fetchCmsGallery } from '@/lib/cms-client';
 import { X, ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
 import SectionHeading from '@/components/shared/SectionHeading';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
@@ -44,10 +45,21 @@ function GalleryCard({ img, onClick }) {
 export default function Gallery() {
   const [activeCategory, setActiveCategory] = useState("All");
   const [lightboxIdx, setLightboxIdx] = useState(null);
+  const [images, setImages] = useState(galleryImages);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetchCmsGallery().then(items => {
+      if (active) setImages(items);
+      setLoaded(true);
+    });
+    return () => { active = false; };
+  }, []);
 
   const filtered = useMemo(() => {
-    if (activeCategory === "All") return galleryImages;
-    return galleryImages.filter((img) =>
+    if (activeCategory === "All") return images;
+    return images.filter((img) =>
     img.category === activeCategory ||
     img.subcategory === activeCategory ||
     img.category.includes(activeCategory) ||

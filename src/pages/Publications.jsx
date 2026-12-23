@@ -1,5 +1,6 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { publications, researchAreas } from '@/lib/publications-data';
+import { fetchCmsPublications } from '@/lib/cms-client';
 import { Search, Download, ChevronDown, ChevronUp, BookOpen, Filter, Copy } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import { Input } from '@/components/ui/input';
@@ -42,14 +43,23 @@ export default function Publications() {
   const [sortBy, setSortBy] = useState('newest');
   const [page, setPage] = useState(1);
   const [expandedId, setExpandedId] = useState(null);
+  const [pubs, setPubs] = useState(publications);
 
-  const years = useMemo(() => {
-    const y = [...new Set(publications.map(p => p.year))].sort((a, b) => b - a);
-    return ['All', ...y.map(String)];
+  useEffect(() => {
+    let active = true;
+    fetchCmsPublications().then(items => {
+      if (active) setPubs(items);
+    });
+    return () => { active = false; };
   }, []);
 
+  const years = useMemo(() => {
+    const y = [...new Set(pubs.map(p => p.year))].sort((a, b) => b - a);
+    return ['All', ...y.map(String)];
+  }, [pubs]);
+
   const filtered = useMemo(() => {
-    let result = [...publications];
+    let result = [...pubs];
     if (search) {
       const q = search.toLowerCase();
       result = result.filter(p =>

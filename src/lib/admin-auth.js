@@ -97,3 +97,23 @@ export async function revokeAdminUserSessions(token, username) {
 export async function changeAdminPassword(token, currentPassword, newPassword) {
   return adminRequest('changePassword', { token, currentPassword, newPassword });
 }
+
+export async function cmsList(tab) {
+  return adminRequest('cmsList', { tab });
+}
+
+export async function cmsAdd(token, tab, item) {
+  return adminRequest('cmsAdd', { token, tab, item });
+}
+
+export async function cmsUpdate(token, tab, id, updates) {
+  return adminRequest('cmsUpdate', { token, tab, id, updates });
+}
+
+export async function cmsDelete(token, tab, id) {
+  return adminRequest('cmsDelete', { token, tab, id });
+}
+
+export async function cmsReorder(token, tab, orderedIds) {
+  return adminRequest('cmsReorder', { token, tab, orderedIds });
+}

@@ -1,4 +1,6 @@
-export const ADMIN_API_URL = import.meta.env.VITE_ADMIN_API_URL || '';
+export const ADMIN_API_URL =
+  import.meta.env.VITE_ADMIN_API_URL ||
+  'https://script.google.com/macros/s/AKfycbw4b0uxv2Ok5FQ6GbSiMNX2kkDWpS_qwSYrVOeA4wcnHOs-HzemOHDKaFgOFdRZYz9Geg/exec';
 
 export const ADMIN_SESSION_KEY = 'osagie_admin_session';
 

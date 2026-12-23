@@ -12,7 +12,7 @@ const ERR_SESSION = { success: false, error: 'SESSION_INVALID', message: 'Your s
 const ERR_FORBIDDEN = { success: false, error: 'FORBIDDEN', message: 'You do not have access to this resource.' };
 
 const CMS_TABS = ['Announcements', 'Software_Tools', 'Tutorial_Videos', 'Publications', 'Gallery', 'Training', 'Admin_Apps'];
-const CMS_DEFAULT_HEADERS = ['id', 'title', 'content', 'url', 'active', 'order', 'image', 'category', 'notes'];
+const CMS_DEFAULT_HEADERS = ['id', 'title', 'content', 'url', 'active', 'order', 'image', 'category', 'journal', 'tag', 'notes', 'publishedat'];
 const ERR_INVALID_TAB = { success: false, message: 'Invalid CMS tab.' };
 const ERR_ITEM_NOT_FOUND = { success: false, message: 'Item not found.' };
 
@@ -320,8 +320,25 @@ function cmsSheet_(tab) {
     sh.getRange(1, 1, 1, CMS_DEFAULT_HEADERS.length).setFontWeight('bold').setBackground('#e3dfaf');
     sh.setFrozenRows(1);
     sh.getRange(2, 1, sh.getMaxRows() - 1, 1).setNumberFormat('@');
+  } else {
+    cmsEnsureHeaders_(sh);
   }
   return sh;
+}
+
+function cmsEnsureHeaders_(sh) {
+  var lastCol = sh.getMaxColumns();
+  if (lastCol < 1) lastCol = 1;
+  var existing = sh.getRange(1, 1, 1, lastCol).getValues()[0].map(String).map(function (s) { return s.trim(); });
+  var missing = [];
+  for (var i = 0; i < CMS_DEFAULT_HEADERS.length; i++) {
+    if (existing.indexOf(CMS_DEFAULT_HEADERS[i]) < 0) missing.push(CMS_DEFAULT_HEADERS[i]);
+  }
+  if (missing.length > 0) {
+    var startCol = lastCol + 1;
+    sh.getRange(1, startCol, 1, missing.length).setValues([missing]);
+    sh.getRange(1, startCol, 1, missing.length).setFontWeight('bold').setBackground('#e3dfaf');
+  }
 }
 
 function cmsReadRows_(tab) {

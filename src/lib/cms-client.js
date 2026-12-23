@@ -138,13 +138,13 @@ export function normalizePublication(item) {
     id: item.id || String(item.title || '').replace(/\s+/g, '-').toLowerCase(),
     title: item.title || item.name || '',
     authors: item.notes || '',
-    journal: item.category || '',
+    journal: item.journal || item.category || '',
     volume: '',
     pages: '',
     year: parseInt(item.order, 10) || new Date().getFullYear(),
     doi: '',
     download: item.url || '',
-    tag: item.category || 'Other',
+    tag: item.tag || item.category || 'Other',
     abstract: item.content || item.description || '',
   };
 }

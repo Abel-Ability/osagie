@@ -30,7 +30,8 @@ const TAB_ICONS = {
 
 const DEFAULT_FORM = {
   title: '', content: '', url: '', image: '', category: '',
-  active: true, order: '', notes: '',
+  journal: '', tag: '', notes: '', publishedat: '',
+  active: true, order: '',
 };
 
 function StatusMessage({ status }) {
@@ -209,20 +210,59 @@ export default function CmsEditor({ tab, token }) {
           <input
             value={form.content}
             onChange={e => setForm({ ...form, content: e.target.value })}
-            placeholder="Content / Description"
+            placeholder="Content / Abstract / Description"
             className="h-10 rounded-md border border-input bg-background px-3 text-sm"
           />
           <input
             value={form.url}
             onChange={e => setForm({ ...form, url: e.target.value })}
-            placeholder="URL / Link (optional)"
+            placeholder="URL / Download Link / Video URL (optional)"
             className="h-10 rounded-md border border-input bg-background px-3 text-sm"
           />
           <input
             value={form.category}
             onChange={e => setForm({ ...form, category: e.target.value })}
-            placeholder="Category (optional)"
+            placeholder="Category / Research Area (optional)"
             className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+          />
+          {tab === 'Publications' && (
+            <>
+              <input
+                value={form.journal}
+                onChange={e => setForm({ ...form, journal: e.target.value })}
+                placeholder="Journal Name (optional)"
+                className="h-10 rounded-md border border-input bg-background px-3 text-sm col-span-1 sm:col-span-2 lg:col-span-4"
+              />
+              <input
+                value={form.tag}
+                onChange={e => setForm({ ...form, tag: e.target.value })}
+                placeholder="Tag / Area (optional)"
+                className="h-10 rounded-md border border-input bg-background px-3 text-sm col-span-1 sm:col-span-2 lg:col-span-4"
+              />
+            </>
+          )}
+          {tab === 'Announcements' && (
+            <>
+              <input
+                type="text"
+                value={form.publishedat}
+                onChange={e => setForm({ ...form, publishedat: e.target.value })}
+                placeholder="Published Date e.g. 2025-06-01 (optional)"
+                className="h-10 rounded-md border border-input bg-background px-3 text-sm col-span-1 sm:col-span-2 lg:col-span-4"
+              />
+            </>
+          )}
+          <input
+            value={form.notes}
+            onChange={e => setForm({ ...form, notes: e.target.value })}
+            placeholder="Authors / Features / Subcategory / Duration / Roles / Notes (optional)"
+            className="h-10 rounded-md border border-input bg-background px-3 text-sm col-span-1 sm:col-span-2 lg:col-span-4"
+          />
+          <input
+            value={form.image}
+            onChange={e => setForm({ ...form, image: e.target.value })}
+            placeholder="Image URL / Video URL (optional)"
+            className="h-10 rounded-md border border-input bg-background px-3 text-sm col-span-1 sm:col-span-2 lg:col-span-4"
           />
           <div className="col-span-1 sm:col-span-2 lg:col-span-4 flex items-center gap-2">
             <input
@@ -338,9 +378,12 @@ export default function CmsEditor({ tab, token }) {
                                     url: item.url || '',
                                     image: item.image || '',
                                     category: item.category || '',
+                                    journal: item.journal || '',
+                                    tag: item.tag || '',
+                                    notes: item.notes || '',
+                                    publishedat: item.publishedat || '',
                                     active: item.active === 'yes' || item.active === true,
                                     order: item.order || '',
-                                    notes: item.notes || '',
                                   });
                                 }}
                                 title="Edit item"

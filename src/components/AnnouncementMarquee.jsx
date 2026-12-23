@@ -71,6 +71,19 @@ function MarqueeItem({ item, dark }) {
       >
         {item.body}
       </span>
+      {item.date && (
+        <span
+          style={{
+            fontSize: "11px",
+            fontWeight: 600,
+            color: navyMuted,
+            marginLeft: "0.5rem",
+            whiteSpace: "nowrap",
+          }}
+        >
+          • {item.date}
+        </span>
+      )}
       {item.link && (
         <span
           style={{
@@ -104,6 +117,7 @@ export default function AnnouncementMarquee() {
           body: r.content || r.body || "",
           category: r.category || "Announcement",
           link: r.url || "",
+          date: r.publishedat || "",
         }))
         .filter((item) => item.title.trim() !== "");
       setItems(parsed);

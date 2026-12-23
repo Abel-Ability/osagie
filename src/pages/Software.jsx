@@ -10,13 +10,13 @@ const GAS_URLS = {
   "Course Participation (GDS)": "https://script.google.com/macros/s/AKfycbzyZE6InQRV6yDKnW1s70qjoNR6RiY3I13oqca1Q9qXqSTqZEgcWxDJ7jdN_rV-SRvt/exec?embed=true",
   "Assignment Submission (UG)": "https://script.google.com/macros/s/AKfycbyNhquGrT-HyWlcYsLcTIXFcg-5bdXndu9ALotO06fvVx2BTz1oAXzcM4Rs-DFhbW72Qg/exec?embed=true",
   "Assignment Submission (PG)": "https://script.google.com/macros/s/AKfycbx52mXfYz6SMVqnGqWBeyooC_fuPShLO-BPD4dJsCjKnpQ94bj-x-4P9LWcyuzHwgsflw/exec?embed=true",
-  "FYP Submission System": "https://script.google.com/macros/s/AKfycbz1i45u4lPgEdOOI_hZPMKzYQ63Lqs2Vyx4fP1-9h3_YMEkGJOlQXRrvY3gsxtrDPhP/exec?embed=true",
+  "FYP Submission": "https://script.google.com/macros/s/AKfycbz1i45u4lPgEdOOI_hZPMKzYQ63Lqs2Vyx4fP1-9h3_YMEkGJOlQXRrvY3gsxtrDPhP/exec?embed=true",
   "Pre-Workshop Assessment (Canvas)": "https://script.google.com/macros/s/AKfycbwhacsOtW7nu1M9HZ0sthQfjRlmSvgR6ZwfVrPAUmKuknhixnkSMpHYWocNQWEpExix/exec?embed=true",
   "Post-Workshop Assessment (Canvas)": "https://script.google.com/macros/s/AKfycbyCU7N9Pqd5NvMDopiQeTBApWzUoV11fxm7N0w83LLXXy1HDMezgDyLkXu9u3Oip5zR/exec?embed=true",
 };
 
 const FEATURED_TOOLS = [
-  "FYP Submission System",
+  "FYP Submission",
   "Course Participation (UG)",
   "Course Participation (PG)",
   "Course Participation (GDS)",
@@ -29,18 +29,34 @@ function driveEmbedUrl(url) {
   return match ? `https://drive.google.com/file/d/${match[1]}/preview` : url;
 }
 
-function FeaturedToolCard({ tool, onSelect }) {
+function FeaturedToolCard({ tool, onSelect, onPlayVideo }) {
   const { ref, isVisible } = useScrollReveal();
   return (
     <div
       ref={ref}
       onClick={() => onSelect(tool)}
-      className={`bg-card border border-border rounded-xl p-6 hover:border-gold/40 hover:shadow-lg transition-all duration-500 cursor-pointer ${
+      className={`bg-card border border-border rounded-xl p-6 hover:border-gold/40 hover:shadow-lg transition-all duration-500 cursor-pointer flex flex-col ${
         isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
       }`}
     >
-      <h3 className="font-heading font-semibold text-xl mb-2">{tool.name}</h3>
-      <p className="text-sm text-muted-foreground">{tool.description}</p>
+      <div className="flex-1">
+        <h3 className="font-heading font-semibold text-xl mb-2">{tool.name}</h3>
+        <p className="text-sm text-muted-foreground">{tool.description}</p>
+      </div>
+      {tool.videoUrl && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onPlayVideo({ title: tool.name, url: tool.videoUrl });
+          }}
+          aria-label={`Play ${tool.name} tutorial video`}
+          title={`Play ${tool.name} tutorial video`}
+          className="mt-4 w-full h-11 rounded-lg bg-gradient-to-br from-red-500/10 to-red-500/5 hover:from-red-500/20 hover:to-red-500/10 flex items-center justify-center border border-border/50 hover:border-red-500/40 transition-colors"
+        >
+          <Play className="w-5 h-5 text-red-500" />
+        </button>
+      )}
     </div>
   );
 }
@@ -118,7 +134,12 @@ export default function Software() {
           <h2 className="font-heading text-2xl font-bold mb-6">Student Tools (University of Abuja)</h2>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {featuredTools.map(tool => (
-              <FeaturedToolCard key={tool.name} tool={tool} onSelect={openToolModal} />
+              <FeaturedToolCard
+                key={tool.name}
+                tool={tool}
+                onSelect={openToolModal}
+                onPlayVideo={openVideoModal}
+              />
             ))}
           </div>
         </div>

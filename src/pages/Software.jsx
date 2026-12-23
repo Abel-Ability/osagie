@@ -67,14 +67,14 @@ function VideoCard({ video, onSelect }) {
     <div
       ref={ref}
       onClick={() => onSelect(video)}
-      className={`bg-card border border-border rounded-xl p-5 hover:border-gold/40 transition-all duration-500 cursor-pointer ${
+      className={`bg-card border border-border rounded-xl p-3.5 sm:p-5 hover:border-gold/40 transition-all duration-500 cursor-pointer ${
         isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
       }`}
     >
-      <div className="w-full h-24 rounded-lg bg-gradient-to-br from-red-500/10 to-red-500/5 flex items-center justify-center mb-4 border border-border/50">
-        <Play className="w-8 h-8 text-red-500" />
+      <div className="w-full h-20 sm:h-24 rounded-lg bg-gradient-to-br from-red-500/10 to-red-500/5 flex items-center justify-center mb-3 sm:mb-4 border border-border/50">
+        <Play className="w-7 h-7 sm:w-8 sm:h-8 text-red-500" />
       </div>
-      <h4 className="font-semibold text-sm">{video.title}</h4>
+      <h4 className="font-semibold text-xs sm:text-sm leading-snug">{video.title}</h4>
     </div>
   );
 }
@@ -116,7 +116,7 @@ export default function Software() {
   const embedUrl = activeTool ? GAS_URLS[activeTool.name] : "";
 
   return (
-    <div className="py-20 px-4">
+    <div className="py-12 sm:py-20 px-4">
       <div className="max-w-7xl mx-auto">
         <SectionHeading title="Software Solutions" subtitle="Custom tools built to support academic administration, student engagement, and educational assessment" />
 
@@ -146,7 +146,7 @@ export default function Software() {
 
         {/* Tutorial Videos */}
         <SectionHeading title="Tutorial Videos" subtitle="Step-by-step video guides for educational tools and software" />
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
           {tutorialVideos.map(video => (
             <VideoCard key={video.title} video={video} onSelect={openVideoModal} />
           ))}
@@ -157,12 +157,12 @@ export default function Software() {
       {activeTool && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-4">
           <div className="absolute inset-0 bg-black/60" onClick={closeToolModal} />
-          <div className="relative bg-card w-full max-w-5xl rounded-2xl shadow-2xl flex flex-col overflow-hidden h-[85vh] max-md:h-[95vh]">
+          <div className="relative bg-card w-full max-w-5xl rounded-2xl shadow-2xl flex flex-col overflow-hidden h-[90dvh] sm:h-[85vh]">
             <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-navy">
-              <h3 className="font-heading font-bold text-base md:text-lg text-gold">
+              <h3 className="font-heading font-bold text-base md:text-lg text-gold truncate pr-2">
                 {activeTool.name}
               </h3>
-              <button onClick={closeToolModal} className="p-1 rounded-lg hover:bg-white/10 transition-colors">
+              <button onClick={closeToolModal} className="p-2 rounded-lg hover:bg-white/10 transition-colors shrink-0" aria-label="Close">
                 <X className="w-5 h-5 text-white" />
               </button>
             </div>
@@ -180,12 +180,12 @@ export default function Software() {
       {activeVideo && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-4">
           <div className="absolute inset-0 bg-black/60" onClick={closeVideoModal} />
-          <div className="relative bg-card w-full max-w-5xl rounded-2xl shadow-2xl flex flex-col overflow-hidden h-[85vh] max-md:h-[95vh]">
+          <div className="relative bg-card w-full max-w-5xl rounded-2xl shadow-2xl flex flex-col overflow-hidden h-[90dvh] sm:h-[85vh]">
             <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-navy">
-              <h3 className="font-heading font-bold text-base md:text-lg text-gold">
+              <h3 className="font-heading font-bold text-base md:text-lg text-gold truncate pr-2">
                 {activeVideo.title}
               </h3>
-              <button onClick={closeVideoModal} className="p-1 rounded-lg hover:bg-white/10 transition-colors">
+              <button onClick={closeVideoModal} className="p-2 rounded-lg hover:bg-white/10 transition-colors shrink-0" aria-label="Close">
                 <X className="w-5 h-5 text-white" />
               </button>
             </div>

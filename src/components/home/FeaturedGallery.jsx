@@ -43,10 +43,10 @@ function GalleryThumb({ img }) {
         referrerPolicy="no-referrer"
         loading="lazy"
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-3">
+      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300 flex items-end p-2.5 sm:p-3">
         <div>
-          <p className="text-white text-sm font-semibold">{img.title}</p>
-          <span className="text-xs text-gold">{img.category}</span>
+          <p className="text-white text-xs sm:text-sm font-semibold leading-snug">{img.title}</p>
+          <span className="text-[11px] sm:text-xs text-gold">{img.category}</span>
         </div>
       </div>
     </div>

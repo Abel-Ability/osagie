@@ -68,7 +68,7 @@ export default function Services() {
   }
 
   return (
-    <div className="py-20 px-4">
+    <div className="py-12 sm:py-20 px-4">
       <div className="max-w-7xl mx-auto">
         {/* Free Services */}
         <SectionHeading title="Free Services" subtitle="Tools available to everyone at no cost" />
@@ -111,12 +111,12 @@ export default function Services() {
       {qtiModalOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-4">
           <div className="absolute inset-0 bg-black/60" onClick={closeQtiModal} />
-          <div className="relative bg-card w-full max-w-5xl rounded-2xl shadow-2xl flex flex-col overflow-hidden h-[85vh] max-md:h-[95vh]">
+          <div className="relative bg-card w-full max-w-5xl rounded-2xl shadow-2xl flex flex-col overflow-hidden h-[90dvh] sm:h-[85vh]">
             <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-navy">
-              <h3 className="font-heading font-bold text-base md:text-lg text-gold">
+              <h3 className="font-heading font-bold text-base md:text-lg text-gold truncate pr-2">
                 Convert Texts to QTI
               </h3>
-              <button onClick={closeQtiModal} className="p-1 rounded-lg hover:bg-white/10 transition-colors">
+              <button onClick={closeQtiModal} className="p-2 rounded-lg hover:bg-white/10 transition-colors shrink-0" aria-label="Close">
                 <X className="w-5 h-5 text-white" />
               </button>
             </div>

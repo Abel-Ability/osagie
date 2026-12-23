@@ -42,7 +42,7 @@ export default function Publications() {
   const paginated = filtered.slice((page - 1) * ITEMS_PER_PAGE, page * ITEMS_PER_PAGE);
 
   return (
-    <div className="py-16 sm:py-20 px-4">
+    <div className="py-12 sm:py-20 px-4">
       <div className="max-w-5xl mx-auto">
         <SectionHeading title="Publications" subtitle="Peer-reviewed research across geophysics, GIS, and educational technology" />
 
@@ -101,7 +101,7 @@ export default function Publications() {
                 {pub.pages ? `, pp. ${pub.pages}` : ''}
               </p>
               {pub.doi && (
-                <a href={`https://doi.org/${pub.doi}`} target="_blank" rel="noopener noreferrer" className="text-sm text-gold hover:underline block mb-3">
+                <a href={`https://doi.org/${pub.doi}`} target="_blank" rel="noopener noreferrer" className="text-sm text-gold hover:underline block mb-3 break-all">
                   DOI: {pub.doi}
                 </a>
               )}
@@ -143,7 +143,7 @@ export default function Publications() {
 
         {/* Pagination */}
         {totalPages > 1 && (
-          <div className="flex items-center justify-center gap-2 mt-8">
+          <div className="flex flex-wrap items-center justify-center gap-2 mt-8">
             <Button
               variant="outline"
               size="sm"

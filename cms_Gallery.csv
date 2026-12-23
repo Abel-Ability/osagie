@@ -1,0 +1,39 @@
+id,title,content,url,active,order,image,category,notes
+1,Geology of Africa,,,yes,1,https://drive.google.com/thumbnail?id=1XaLMK4HOrp1ZmHOf348tOb3khh4bNX0w&sz=w800,Africa,Geology
+2,Geologic Provinces of Africa,,,yes,2,https://drive.google.com/thumbnail?id=1qnxjBJiWWcD6IJVrbfa0S1e__chMocCA&sz=w800,Africa,Geology
+3,Geology of Peninsular Malaysia,,,yes,3,https://drive.google.com/thumbnail?id=1670tBQ96rIcviOI7Gsz5KOqg8_MbP9Gs&sz=w800,Malaysia,Geology
+4,Tectonics of West Africa,,,yes,4,https://drive.google.com/thumbnail?id=1-H46p7Is2byzwJLJmBcYCE1fcI62rehH&sz=w800,Africa,Tectonics
+5,Seismicity of West Africa,,,yes,5,https://drive.google.com/thumbnail?id=1-uEy-JrzPilCwc3SYpsl2hxVqlQo9B_w&sz=w800,Africa,Seismology
+6,Geology of Libya,,,yes,6,https://drive.google.com/thumbnail?id=143wRk8X-lMrVI5oBhkKNqa1h4Md4wfWE&sz=w800,Libya,Geology
+7,"Geology of Ondo State, Nigeria",,,yes,7,https://drive.google.com/thumbnail?id=1_JBY8B-izgshpR9M2ZaYR37qTPxGswMw&sz=w800,Nigeria,Geology
+8,Geology of Nigeria,,,yes,8,https://drive.google.com/thumbnail?id=1AmwYLwocSrwym9o4aE_g2ZiJkSa3f5uG&sz=w800,Nigeria,Geology
+9,Ages of Rocks in Peninsular Malaysia,,,yes,9,https://drive.google.com/thumbnail?id=1fGCtVjEBI008wb5zFASIZDjdZFc_eA9Q&sz=w800,Malaysia,Geology
+10,Seismic Raypaths to Stations in Peninsular Malaysia,,,yes,10,https://drive.google.com/thumbnail?id=1MQ0J0IJKweHu22wDd4gq01MgxqA0COL6&sz=w800,Malaysia,Seismology
+11,Digital Elevation Model of Nigeria,,,yes,11,https://drive.google.com/thumbnail?id=1XiKk61KCOwfabNLVSQe235-XYyXF3V31&sz=w800,Nigeria,DEM
+12,Bouguer Anomaly Map of Nigeria,,,yes,12,https://drive.google.com/thumbnail?id=1MTfEc0iEO9Vmsu2Xd_XQF9_xKxTGIVWm&sz=w800,Nigeria,Potential Field
+13,Magnetic Anomaly Map of Nigeria,,,yes,13,https://drive.google.com/thumbnail?id=1yLt9bDy_HNtMbmecX12knG7SUe48xFMd&sz=w800,Nigeria,Potential Field
+14,Drainage Network of Nigeria,,,yes,14,https://drive.google.com/thumbnail?id=1Tj-FD--6QF2elc0J6DnlkbkchDE5Lc1t&sz=w800,Nigeria,Drainage
+15,"Drainage Network of the FCT, Abuja, Nigeria",,,yes,15,https://drive.google.com/thumbnail?id=1eZOKMbz3dEj5pH719v-HgVNl-VLzxi9l&sz=w800,FCT/Abuja,Drainage
+16,"Land Use/Land Cover of the FCT, Abuja, Nigeria",,,yes,16,https://drive.google.com/thumbnail?id=1Sp-ZeP6UwsgcRoRP9hTQG0f7eNTEU8ec&sz=w800,FCT/Abuja,Land Use
+17,"Land Use/Land Cover Change Detection of the FCT, Abuja, Nigeria",,,yes,17,https://drive.google.com/thumbnail?id=17xEcMuupMWY18uhrsRHYdD9uCtBTP4iG&sz=w800,FCT/Abuja,Land Use
+18,"Magnetic Intensity Variation within the FCT, Abuja, Nigeria",,,yes,18,https://drive.google.com/thumbnail?id=172zJGI-eGdRLLuB2gGW9Dep8zsbWzifp&sz=w800,FCT/Abuja,Potential Field
+19,"Bauchi State, Nigeria",,,yes,19,https://drive.google.com/thumbnail?id=11WyuMnV7zlQVU9wFUW47GAVVGgSCUMm5&sz=w800,Nigeria,Other
+20,Campus Map,,,yes,20,https://drive.google.com/thumbnail?id=1lDbMf0eK1RwfvlceR9Y5UGpeseiNw4RY&sz=w800,Other,Other
+21,Global Earth Relief,,,yes,21,https://drive.google.com/thumbnail?id=1kVEjWA4HU2HviMx0R89_OqVNrfHiXpQl&sz=w800,Global,Relief
+22,Global Magnetic Anomaly Map (EMAG),,,yes,22,https://drive.google.com/thumbnail?id=1w96zKc7foqRY8YQXAXxUdP2WD42uYVnE&sz=w800,Global,Potential Field
+23,Global Bouguer Anomaly Map,,,yes,23,https://drive.google.com/thumbnail?id=1B9MYad951ZgFM7Fb11gjdDOTAK2kOrk5&sz=w800,Global,Potential Field
+24,Curie Depth Point Estimates across Nigeria,,,yes,24,https://drive.google.com/thumbnail?id=194codd06ckJKYA_UC3UgV7-0zVACudAc&sz=w800,Nigeria,Potential Field
+25,Topography and Moho Depth of Afar Region,,,yes,25,https://drive.google.com/thumbnail?id=1NgT8pFPRGdwr2BpkAxEfrG66qUZSyIO1&sz=w800,Africa,Geology
+26,Seismic Tomographic Depth Slices Beneath the Afar Region,,,yes,26,https://drive.google.com/thumbnail?id=1ihnCglMlHPsARYGI_3OrDxGz9PHrhAfI&sz=w800,Africa,Seismology
+27,"Temperature at Depths Beneath Nigeria (Sobh et al.,2020)",,,yes,27,https://drive.google.com/thumbnail?id=1yp96pBE5jriScxzy3iZkKXbIpLqHGHE_&sz=w800,Nigeria,Potential Field
+28,"Pressure at Depths Beneath Nigeria (Sobh et al.,2020)",,,yes,28,https://drive.google.com/thumbnail?id=1wTvYRMdATgti1w_YbtFKkyRnPJMaT_4b&sz=w800,Nigeria,Potential Field
+29,Regional Magnetic Anomaly Beneath Nigeria,,,yes,29,https://drive.google.com/thumbnail?id=1i1Ced3ZBoPjj2RUSpioPeYpS9vE0ZCtb&sz=w800,Nigeria,Potential Field
+30,Sedimentary Thickness Beneath Nigeria,,,yes,30,https://drive.google.com/thumbnail?id=1H_BqlOEnX8ZCMSJZ0JNjqb_F2DErGolx&sz=w800,Nigeria,Geology
+31,Curie Depth Point Estimates across Nigeria: Li et al. (2017) vs Gard and Hasterok (2021),,,yes,31,https://drive.google.com/thumbnail?id=1CGAlAuyXJjmXMfozfEr6GwbbFUtSrHPQ&sz=w800,Nigeria,Potential Field
+32,Magnetic Data Analysis across Nigeria,,,yes,32,https://drive.google.com/thumbnail?id=1bKug81nHkzCrtQyYSxuBAMi9WkO4eQlK&sz=w800,Nigeria,Potential Field
+33,Nigeria's Topography and Depth to Bottom of Crust,,,yes,33,https://drive.google.com/thumbnail?id=1El-Eu_ztOHBBuTte6OohwHm7FYfhKbiS&sz=w800,Nigeria,Geology
+34,Hotspots Around the Mid-Atlantic Ridge,,,yes,34,https://drive.google.com/thumbnail?id=1OIQHrjGyfA52IW0255vVLOc9E0Af3mmh&sz=w800,Global,Tectonics
+35,Seafloor Spreading from the Mid-Atlantic Ridge,,,yes,35,https://drive.google.com/thumbnail?id=1Bu7mtTjEZQXXkrycJq0fFSmWM0pXFy1n&sz=w800,Global,Tectonics
+36,Age of Oceanic Lithosphere,,,yes,36,https://drive.google.com/thumbnail?id=1WjsJi_Che523h6Zr6eqsC8Lm_GPNbKfL&sz=w800,Global,Geology
+37,"Locate the University of Abuja, Nigeria",,,yes,37,https://drive.google.com/thumbnail?id=1z2_5FN4ZYxVl7UAvl6EjOvtdlp97cvg4&sz=w800,FCT/Abuja,Other
+38,Nigeria's States and Local Governments,,,yes,38,https://drive.google.com/thumbnail?id=1wbuOdxl9EI69W1g79XnKWS5is5dd2a_p&sz=w800,Nigeria,Other

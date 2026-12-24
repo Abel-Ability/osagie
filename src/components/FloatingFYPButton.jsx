@@ -11,8 +11,8 @@ export default function FloatingFYPButton() {
 
   return (
     <div
-      className="z-50 fixed bottom-5 right-4 sm:bottom-auto sm:top-1/2 sm:right-4 sm:-translate-y-1/2 flex flex-col items-end gap-2 sm:gap-2.5"
-      style={{ maxWidth: "calc(100vw - 1.5rem)" }}
+      className="z-[60] fixed bottom-5 right-4 sm:bottom-auto sm:top-1/2 sm:right-4 sm:-translate-y-1/2 flex flex-col items-end gap-2 sm:gap-2.5"
+      style={{ maxWidth: "calc(100vw - 1.5rem)", pointerEvents: "auto" }}
     >
       <Link to="/software" className={buttonClass} aria-label="Uniabuja Student Tools" title="Uniabuja Student Tools">
         <GraduationCap className="w-5 h-5 shrink-0" />

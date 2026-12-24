@@ -373,7 +373,12 @@ function cmsReadRows_(tab) {
     var obj = { row: i + 2 };
     for (var j = 0; j < headers.length; j++) obj[headers[j]] = r[j];
     return obj;
-  }).filter(function (r) { return r.Id || r.title || r.content || r.url || r.Title || r.Content || r.URL; });
+  }).filter(function (r) { 
+    for (var k in r) {
+      if (k !== 'row' && String(r[k] || '').trim() !== '') return true;
+    }
+    return false;
+  });
   return { headers: headers, rows: rows };
 }
 

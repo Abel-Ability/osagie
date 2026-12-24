@@ -39,12 +39,15 @@ export default function FloatingFYPButton() {
     };
 
     measure();
-    const settleTimer = setTimeout(measure, 300);
+    const settleTimers = [setTimeout(measure, 300), setTimeout(measure, 1000)];
+    const observer = new ResizeObserver(measure);
+    observer.observe(document.body);
     document.fonts?.ready.then(measure);
     window.addEventListener('resize', measure);
     window.addEventListener('load', measure);
     return () => {
-      clearTimeout(settleTimer);
+      settleTimers.forEach(clearTimeout);
+      observer.disconnect();
       window.removeEventListener('resize', measure);
       window.removeEventListener('load', measure);
     };

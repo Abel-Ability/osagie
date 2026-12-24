@@ -242,7 +242,7 @@ html, body {
 }
 .page-enter-active {
   opacity: 1;
-  transform: translateY(0);
+  transform: none;
   transition: opacity 0.4s ease, transform 0.4s ease;
 }
 

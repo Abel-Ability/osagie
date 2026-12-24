@@ -14,6 +14,13 @@ export const ADMIN_APPS = [
     description: 'Analytics dashboard for undergraduate course participation data.',
     roles: ['admin', 'coordinator'],
   },
+  {
+    id: 'course-participation-pg-analysis',
+    name: 'Analysis of Course Participation (PG)',
+    url: 'https://script.google.com/macros/s/AKfycbykHq0_qIVYJfLsP6dypUmN3s7uG8om8QJaLmtOcvyvIzbBksPYdkbmN_Gf38gP-UWP/exec',
+    description: 'Analytics dashboard for postgraduate course participation data.',
+    roles: ['admin', 'coordinator'],
+  },
 ];
 
 export function adminEmbedUrl(url) {

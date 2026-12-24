@@ -9,7 +9,7 @@ export default function PageTransition({ children }) {
   }, []);
 
   return (
-    <div className={`page-enter ${entering ? 'page-enter-active' : ''}`}>
+    <div className={`page-enter ${entering ? '' : 'page-enter-active'}`}>
       {children}
     </div>
   );

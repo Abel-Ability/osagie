@@ -115,7 +115,11 @@ export async function fetchAllCms() {
 }
 
 export function isActive(item) {
-  return item.Active === 'yes' || item.active === 'yes' || item.Active === true || item.active === true || item.Active === undefined || item.active === undefined;
+  const value = item.Active !== undefined ? item.Active : item.active;
+  if (value === undefined || value === null || value === '') return true;
+  if (typeof value === 'boolean') return value;
+  const text = String(value).trim().toLowerCase();
+  return text === 'yes' || text === 'true' || text === '1';
 }
 
 export function normalizeSoftwareTool(item) {

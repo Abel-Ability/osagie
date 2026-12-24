@@ -44,7 +44,7 @@ function LayoutInner() {
   return (
     <div className="min-h-screen flex flex-col">
       <Header isDark={dark} toggleTheme={toggle} onHireMe={() => openHireMe()} />
-      <FloatingFYPButton />
+      {location.pathname === '/' && <FloatingFYPButton />}
       <main className="flex-1 pt-16">
         <Outlet context={{ openHireMe }} />
       </main>

@@ -7,7 +7,7 @@ export default function FloatingFYPButton() {
   const { open } = useServiceRequest();
 
   const buttonClass =
-    "bg-gold text-navy inline-flex items-center justify-center gap-2 p-2.5 sm:px-4 sm:py-2.5 text-sm font-semibold rounded-full shadow-lg hover:shadow-xl opacity-90 sm:opacity-80 hover:opacity-100 transition-all whitespace-nowrap cursor-pointer";
+    "bg-gold text-navy inline-flex items-center justify-center gap-2 p-2.5 sm:px-4 sm:py-2.5 text-sm font-semibold rounded-full shadow-lg hover:shadow-xl opacity-[0.35] hover:opacity-100 focus:opacity-100 focus-visible:opacity-100 transition-all whitespace-nowrap cursor-pointer";
 
   return (
     <div

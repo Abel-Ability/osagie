@@ -31,3 +31,8 @@ dist-ssr
 .vite
 .wrangler
 node_modules/wrangler/config-schema.json
+
+# Reference documents (do not commit)
+Personal website features.txt
+Prompt-GAS ServiceTrainingForm.txt
+cms_*.csv

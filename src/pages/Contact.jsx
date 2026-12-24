@@ -91,7 +91,9 @@ export default function Contact() {
         <SectionHeading title={heading} subtitle={subtitle} />
 
         <div className="grid lg:grid-cols-5 gap-8">
-          <div className="lg:col-span-3 bg-card border border-border rounded-2xl p-6 sm:p-8">
+          <div
+            className="lg:col-span-3 bg-card border border-border rounded-2xl p-6 sm:p-8"
+          >
             {submitted ? (
               <div className="flex flex-col items-center py-16 gap-4">
                 <CheckCircle className="w-16 h-16 text-green-500" />

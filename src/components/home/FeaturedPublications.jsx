@@ -9,8 +9,8 @@ export default function FeaturedPublications() {
   const latest = [...publications].sort((a, b) => b.year - a.year).slice(0, 3);
 
   return (
-    <section className="py-20 px-4">
-      <div className="max-w-7xl mx-auto">
+    <section className="py-20 px-4 section-py">
+      <div className="max-w-7xl mx-auto section-px">
         <SectionHeading title="Latest Publications" subtitle="Recent peer-reviewed research contributions" />
         <div className="grid md:grid-cols-3 gap-6">
           {latest.map(pub => (
@@ -18,7 +18,7 @@ export default function FeaturedPublications() {
           ))}
         </div>
         <div className="text-center mt-10">
-          <Link to="/publications" className="inline-flex items-center gap-2 text-gold hover:underline font-medium">
+          <Link to="/publications" className="inline-flex items-center gap-2 text-gold hover:underline font-medium hover-scale">
             View All Publications <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
@@ -32,21 +32,21 @@ function PubCard({ pub }) {
   return (
     <div
       ref={ref}
-      className={`bg-card border border-border rounded-xl p-6 hover:border-gold/40 hover:shadow-lg transition-all duration-500 ${
+      className={`card-clean p-6 hover-lift ${
         isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-      }`}
+      } transition-all duration-700`}
     >
       <div className="flex items-start gap-3 mb-3">
         <BookOpen className="w-5 h-5 text-gold shrink-0 mt-0.5" />
         <span className="text-xs px-2 py-0.5 rounded-full bg-gold/10 text-gold font-medium">{pub.tag}</span>
       </div>
-      <h3 className="font-heading font-semibold text-sm leading-snug mb-2 line-clamp-3">{pub.title}</h3>
+      <h3 className="text-display-sm font-semibold leading-snug mb-2 line-clamp-3">{pub.title}</h3>
       <p className="text-xs text-muted-foreground mb-1">{pub.authors}</p>
       <p className="text-xs text-muted-foreground italic mb-3">
         {pub.journal}{pub.volume ? `, ${pub.volume}` : ''}{pub.pages ? `, pp. ${pub.pages}` : ''} ({pub.year})
       </p>
       {pub.doi && (
-        <a href={`https://doi.org/${pub.doi}`} target="_blank" rel="noopener noreferrer" className="text-xs text-gold hover:underline block mb-3">
+        <a href={`https://doi.org/${pub.doi}`} target="_blank" rel="noopener noreferrer" className="text-xs text-gold hover:underline block mb-3 hover-scale">
           DOI: {pub.doi}
         </a>
       )}
@@ -54,7 +54,7 @@ function PubCard({ pub }) {
         href={pub.download}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 bg-gold/10 text-gold rounded-md hover:bg-gold/20 transition-colors"
+        className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 bg-gold/10 text-gold rounded-md hover:bg-gold/20 transition-colors hover-scale"
       >
         <Download className="w-3.5 h-3.5" /> Download PDF
       </a>

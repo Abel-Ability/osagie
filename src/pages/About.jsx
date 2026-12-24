@@ -36,18 +36,18 @@ export default function About() {
   const teachingDescription = aboutContent.teachingDescription || DEFAULT_ABOUT.teachingDescription;
 
   return (
-    <div className="py-12 sm:py-20 px-4">
-      <div className="max-w-5xl mx-auto">
+    <div className="py-12 sm:py-20 px-4 section-py">
+      <div className="max-w-5xl mx-auto section-px">
         <SectionHeading title="About Me" subtitle="Academic background, research interests, and professional journey" />
 
         {/* Biography */}
         <RevealDiv className="mb-16">
-          <div className="bg-card border border-border rounded-2xl p-6 sm:p-10 space-y-5">
+          <div className="card-clean p-6 sm:p-10 space-y-5 rounded-2xl">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-10 h-10 rounded-lg bg-gold/10 flex items-center justify-center">
                 <BookOpen className="w-5 h-5 text-gold" />
               </div>
-              <h3 className="font-heading text-xl font-semibold">Biography</h3>
+              <h3 className="text-display-sm font-semibold">{bioPara1 ? 'Biography' : ''}</h3>
             </div>
             <p className="text-muted-foreground leading-relaxed" dangerouslySetInnerHTML={{ __html: bioPara1 }} />
             <p className="text-muted-foreground leading-relaxed" dangerouslySetInnerHTML={{ __html: bioPara2 }} />
@@ -56,12 +56,12 @@ export default function About() {
 
         {/* Academic Qualifications */}
         <RevealDiv className="mb-16" delay={100}>
-          <div className="bg-card border border-border rounded-2xl p-6 sm:p-10">
+          <div className="card-clean p-6 sm:p-10 rounded-2xl">
             <div className="flex items-center gap-3 mb-6">
               <div className="w-10 h-10 rounded-lg bg-gold/10 flex items-center justify-center">
                 <GraduationCap className="w-5 h-5 text-gold" />
               </div>
-              <h3 className="font-heading text-xl font-semibold">Academic Qualifications</h3>
+              <h3 className="text-display-sm font-semibold">Academic Qualifications</h3>
             </div>
             <div className="space-y-4">
               {qualifications.map((q, i) => (
@@ -80,15 +80,15 @@ export default function About() {
 
         {/* Teaching Experience */}
         <RevealDiv className="mb-16" delay={150}>
-          <div className="bg-card border border-border rounded-2xl p-6 sm:p-10">
+          <div className="card-clean p-6 sm:p-10 rounded-2xl">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-10 h-10 rounded-lg bg-gold/10 flex items-center justify-center">
                 <Users className="w-5 h-5 text-gold" />
               </div>
-              <h3 className="font-heading text-xl font-semibold">Teaching Experience</h3>
+              <h3 className="text-display-sm font-semibold">Teaching Experience</h3>
             </div>
             <div className="flex items-center gap-4 mb-3">
-              <span className="font-heading text-4xl font-bold text-gold">{teachingYears}</span>
+              <span className="text-display-lg font-bold text-gold">{teachingYears}</span>
               <span className="text-lg font-medium">Years of University-Level Teaching</span>
             </div>
             <p className="text-muted-foreground">{teachingDescription}</p>
@@ -97,12 +97,12 @@ export default function About() {
 
         {/* Professional Associations */}
         <RevealDiv className="mb-16" delay={200}>
-          <div className="bg-card border border-border rounded-2xl p-6 sm:p-10">
+          <div className="card-clean p-6 sm:p-10 rounded-2xl">
             <div className="flex items-center gap-3 mb-6">
               <div className="w-10 h-10 rounded-lg bg-gold/10 flex items-center justify-center">
                 <Award className="w-5 h-5 text-gold" />
               </div>
-              <h3 className="font-heading text-xl font-semibold">Professional Associations</h3>
+              <h3 className="text-display-sm font-semibold">Professional Associations</h3>
             </div>
             <ul className="space-y-3">
               {associations.map((a, i) => (
@@ -117,8 +117,8 @@ export default function About() {
 
         {/* Research Interests */}
         <RevealDiv className="mb-16" delay={250}>
-          <div className="bg-card border border-border rounded-2xl p-6 sm:p-10">
-            <h3 className="font-heading text-xl font-semibold mb-6">Research Interests</h3>
+          <div className="card-clean p-6 sm:p-10 rounded-2xl">
+            <h3 className="text-display-sm font-semibold mb-6">Research Interests</h3>
             <div className="flex flex-wrap gap-2 mb-6">
               {researchInterests.map((interest) => {
                 const isOpen = openInterest === interest.name;
@@ -156,8 +156,8 @@ export default function About() {
 
         {/* Academic Profiles */}
         <RevealDiv delay={300}>
-          <div className="bg-card border border-border rounded-2xl p-6 sm:p-10">
-            <h3 className="font-heading text-xl font-semibold mb-6">Academic Profiles</h3>
+          <div className="card-clean p-6 sm:p-10 rounded-2xl">
+            <h3 className="text-display-sm font-semibold mb-6">Academic Profiles</h3>
             <AcademicProfileLinks />
           </div>
         </RevealDiv>

@@ -14,6 +14,7 @@ export function ThemeProvider({ children }) {
 
   useEffect(() => {
     const root = document.documentElement;
+    root.setAttribute("data-theme", dark ? "dark" : "light");
     if (dark) {
       root.classList.add("dark");
     } else {

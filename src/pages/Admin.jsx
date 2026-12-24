@@ -749,7 +749,7 @@ function AdminAppCard({ app, delay, openModal }) {
       <div className="w-8 h-8 rounded bg-gold/10 border border-gold/30 flex items-center justify-center mb-2">
         <BarChart3 className="w-4 h-4 text-gold" />
       </div>
-      <h3 className="font-heading text-base font-semibold text-foreground mb-1">{app.name}</h3>
+      <h3 className="text-display-sm font-semibold mb-1">{app.name}</h3>
       <p className="text-xs text-muted-foreground mb-3 flex-1">{app.description}</p>
       <div className="flex items-center gap-1 mt-auto">
         <button
@@ -832,7 +832,7 @@ export default function Admin() {
   ];
 
   return (
-    <div className="py-12 sm:py-20 px-4 sm:px-6 lg:px-8">
+    <div className="py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
           <div>

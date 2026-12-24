@@ -86,8 +86,8 @@ export default function Contact() {
   };
 
   return (
-    <div className="py-12 sm:py-20 px-4">
-      <div className="max-w-6xl mx-auto">
+    <div className="py-12 sm:py-20 px-4 section-py">
+      <div className="max-w-6xl mx-auto section-px">
         <SectionHeading title={heading} subtitle={subtitle} />
 
         <div className="grid lg:grid-cols-5 gap-8">

@@ -444,6 +444,21 @@ export const galleryImages = [
 
 export const galleryCategories = ["All", "Africa", "Nigeria", "Malaysia", "Libya", "FCT/Abuja", "Global", "Seismology", "Geology", "Drainage", "Other"];
 
+export const courseCodes = [
+  { id: 1, level: "Undergraduate", code: "PHY101", title: "Mechanics and Properties of Matter", url: "https://canvaslite.instructure.com/courses/18797" },
+  { id: 2, level: "Undergraduate", code: "PHY102", title: "Introductory Heat and Thermodynamics", url: "" },
+  { id: 3, level: "Undergraduate", code: "PHY103", title: "Vibration Waves, Sound and Optics", url: "https://canvaslite.instructure.com/courses/18859" },
+  { id: 4, level: "Undergraduate", code: "PHY209", title: "Introduction to Space Science", url: "" },
+  { id: 5, level: "Undergraduate", code: "PHY317", title: "Physics of Solid Earth", url: "" },
+  { id: 6, level: "Undergraduate", code: "PHY412", title: "Computational Physics", url: "" },
+  { id: 7, level: "Undergraduate", code: "PHY417", title: "Applied Geophysics", url: "" },
+  { id: 8, level: "Undergraduate", code: "PHY425", title: "Research Methodology", url: "" },
+  { id: 9, level: "Postgraduate", code: "PHY851", title: "Potential Theory", url: "" },
+  { id: 10, level: "Postgraduate", code: "PHY852", title: "Seismology", url: "" },
+  { id: 11, level: "Postgraduate", code: "PHY855", title: "Geophysical Data Analysis", url: "" },
+  { id: 12, level: "Postgraduate", code: "PHY857", title: "Physics of Solid Earth", url: "" }
+];
+
 export const softwareTools = [
   {
     name: "Convert Texts to QTI",

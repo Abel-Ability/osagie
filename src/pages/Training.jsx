@@ -50,7 +50,7 @@ export default function Training() {
         </div>
         <div className="mt-10 text-center">
           <button
-            onClick={openServiceModal}
+            onClick={() => openServiceModal('Interest')}
             className="inline-flex items-center gap-2 px-8 py-3 bg-gold text-navy font-bold rounded-lg hover:bg-gold/90 transition-all hover:shadow-lg hover:shadow-gold/20"
           >
             <Send className="w-4 h-4" /> Register Interest

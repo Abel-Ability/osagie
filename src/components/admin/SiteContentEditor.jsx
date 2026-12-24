@@ -8,6 +8,7 @@ import {
   DEFAULT_STATS,
   DEFAULT_ABOUT,
   DEFAULT_SERVICES_TEXT,
+  DEFAULT_SOFTWARE_TEXT,
   DEFAULT_CONTACT,
   DEFAULT_FOOTER,
 } from '@/lib/site-content-defaults';
@@ -82,6 +83,16 @@ const GROUPS = [
       simpleField(DEFAULT_SERVICES_TEXT, 'proSubtitle', 'Professional services subtitle'),
     ],
     note: 'The service cards are edited in the Services tab.',
+  },
+  {
+    title: 'Software Page',
+    page: 'software',
+    section: '',
+    fields: [
+      simpleField(DEFAULT_SOFTWARE_TEXT, 'moodleButtonLabel', 'Moodle button label'),
+      simpleField(DEFAULT_SOFTWARE_TEXT, 'moodleUrl', 'Moodle courses URL'),
+    ],
+    note: 'The course code buttons are edited in the Course Codes tab.',
   },
   {
     title: 'Contact Page',

@@ -147,3 +147,15 @@ export async function trackWebsiteVisit() {
 export async function getVisitStats(token) {
   return adminRequest('getVisitStats', { token });
 }
+
+export async function submitServiceRequest(payload) {
+  return adminRequest('submitRequest', payload);
+}
+
+export async function listServiceRequests(token) {
+  return adminRequest('listRequests', { token });
+}
+
+export async function updateServiceRequestStatus(token, id, status) {
+  return adminRequest('updateRequestStatus', { token, id, status });
+}

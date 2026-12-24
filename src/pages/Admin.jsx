@@ -768,7 +768,9 @@ export default function Admin() {
 
   if (!isAuthenticated) return <LoginForm onSuccess={login} />;
 
-  const visibleApps = ADMIN_APPS.filter(app => !app.roles || app.roles.includes(session.role));
+  const visibleApps = ADMIN_APPS
+    .filter(app => !app.roles || app.roles.includes(session.role))
+    .sort((a, b) => a.name.localeCompare(b.name));
   const cmsTabs = [
     { id: 'announcements', label: 'Announcements', icon: Mail, tab: 'Announcements' },
     { id: 'software-tools', label: 'Software Tools', icon: Monitor, tab: 'Software_Tools' },
@@ -838,21 +840,21 @@ export default function Admin() {
         </div>
 
         {tab === 'apps' && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
             {visibleApps.map(app => (
               <div
                 key={app.id}
-                className="bg-card border border-border rounded-xl p-6 flex flex-col hover:border-gold/40 hover:shadow-lg transition-all duration-300"
+                className="bg-card border border-border rounded-lg p-3 flex flex-col hover:border-gold/40 hover:shadow-md transition-all duration-200"
               >
-                <div className="w-11 h-11 rounded-lg bg-gold/10 border border-gold/30 flex items-center justify-center mb-4">
-                  <BarChart3 className="w-5 h-5 text-gold" />
+                <div className="w-8 h-8 rounded bg-gold/10 border border-gold/30 flex items-center justify-center mb-2">
+                  <BarChart3 className="w-4 h-4 text-gold" />
                 </div>
-                <h2 className="font-heading text-lg font-semibold text-foreground">{app.name}</h2>
-                <p className="text-sm text-muted-foreground mt-2 flex-1">{app.description}</p>
-                <div className="flex items-center gap-2 mt-5">
+                <h3 className="font-heading text-base font-semibold text-foreground mb-1">{app.name}</h3>
+                <p className="text-xs text-muted-foreground mb-3 flex-1">{app.description}</p>
+                <div className="flex items-center gap-1 mt-auto">
                   <button
                     onClick={() => openModal(app)}
-                    className="flex-1 px-4 py-2 bg-gold text-navy font-semibold text-sm rounded-lg hover:bg-gold/90 transition-colors"
+                    className="flex-1 px-3 py-1.5 bg-gold text-navy font-semibold text-xs rounded hover:bg-gold/90 transition-colors"
                   >
                     Open Dashboard
                   </button>
@@ -860,10 +862,10 @@ export default function Admin() {
                     href={app.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="p-2 rounded-lg border border-border hover:bg-muted transition-colors"
+                    className="p-1.5 rounded border border-border hover:bg-muted transition-colors"
                     aria-label={`Open ${app.name} in a new tab`}
                   >
-                    <ExternalLink className="w-4 h-4" />
+                    <ExternalLink className="w-3 h-3" />
                   </a>
                 </div>
               </div>

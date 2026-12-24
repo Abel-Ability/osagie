@@ -148,6 +148,7 @@ export default function CmsEditor({ tab, token }) {
       setStatus({ type: 'success', message: successMessage || data.message || 'Done.' });
       toast({ title: 'Done', description: successMessage || data.message || 'Done.' });
       if (refresh) await load();
+      setTimeout(() => setStatus(null), 5000);
       return true;
     } catch (err) {
       setStatus({ type: 'error', message: err.message });

@@ -149,12 +149,15 @@ function UserManagement({ token }) {
       const data = await fn();
       if (!data?.success) {
         setStatus({ type: 'error', message: data?.message || 'Action failed.' });
+        setTimeout(() => setStatus(null), 5000);
         return;
       }
       setStatus({ type: 'success', message: successMessage || data.message || 'Done.' });
       await load();
+      setTimeout(() => setStatus(null), 5000);
     } catch (err) {
       setStatus({ type: 'error', message: err.message });
+      setTimeout(() => setStatus(null), 5000);
     }
   };
 

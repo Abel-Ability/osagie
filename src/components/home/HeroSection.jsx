@@ -156,7 +156,7 @@ export default function HeroSection() {
               <span className="w-2 h-2 rounded-full bg-gold animate-pulse" />
               {institution}
             </div>
-            <p className="text-muted-foreground leading-relaxed text-sm sm:text-base max-w-lg mx-auto">
+            <p className="text-muted-foreground leading-relaxed text-lg sm:text-xl max-w-lg mx-auto">
               {openingMessage}
             </p>
             <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center gap-3 pt-2 w-full">

@@ -4,32 +4,73 @@ import { GraduationCap, Send, ClipboardList } from "lucide-react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useServiceRequest } from "@/context/ServiceRequestContext";
 
+const ACTION_BASE_CLASS =
+  "inline-flex items-center justify-center gap-1.5 font-semibold rounded-full shadow-lg hover:shadow-xl opacity-75 hover:opacity-100 focus:opacity-100 focus-visible:opacity-100 transition-all whitespace-nowrap cursor-pointer " +
+  "text-[10px] px-2 py-1.5 sm:text-xs sm:px-2.5 sm:py-2 md:text-sm lg:text-base md:px-4 md:py-2.5 lg:px-5 lg:py-3";
+
 export default function FloatingFYPButton() {
   const { open } = useServiceRequest();
 
   const { scrollYProgress } = useScroll();
-  const y = useTransform(scrollYProgress, [0, 0.8], [0, 160]);
+  const y = useTransform(scrollYProgress, [0, 0.9], [0, 120]);
 
-  const buttonClass =
-    "bg-gold text-navy inline-flex items-center justify-center gap-2 p-2.5 sm:px-4 sm:py-2.5 text-sm font-semibold rounded-full shadow-lg hover:shadow-xl opacity-75 hover:opacity-100 focus:opacity-100 focus-visible:opacity-100 transition-all whitespace-nowrap cursor-pointer";
+  const actions = [
+    {
+      label: "Uniabuja Student Tools",
+      mobileLabel: "Tools",
+      href: "/software",
+      color: "bg-green-700 text-white hover:bg-green-800",
+      icon: GraduationCap,
+    },
+    {
+      label: "Request a Service",
+      mobileLabel: "Service",
+      onClick: () => open('Service'),
+      color: "bg-gold text-navy hover:bg-gold/90",
+      icon: Send,
+    },
+    {
+      label: "Register Interest",
+      mobileLabel: "Interest",
+      onClick: () => open('Interest'),
+      color: "bg-blue-800 text-white hover:bg-blue-900",
+      icon: ClipboardList,
+    },
+  ];
 
   return (
-    <motion.div
-      style={{ top: "25%", y, maxWidth: "calc(100vw - 1.5rem)", pointerEvents: "auto" }}
-      className="fixed right-4 z-[60] flex flex-col items-end gap-2 sm:gap-2.5"
+    <div
+      className="fixed right-1.5 sm:right-3 md:right-4 top-1/2 -translate-y-1/2 z-[60] max-w-[calc(100vw-1.5rem)] pointer-events-auto"
     >
-      <Link to="/software" className={buttonClass} aria-label="Uniabuja Student Tools" title="Uniabuja Student Tools">
-        <GraduationCap className="w-5 h-5 shrink-0" />
-        <span className="hidden sm:inline">Uniabuja Student Tools</span>
-      </Link>
-      <button type="button" onClick={() => open('Service')} className={buttonClass} aria-label="Request a Service" title="Request a Service">
-        <Send className="w-5 h-5 shrink-0" />
-        <span className="hidden sm:inline">Request a Service</span>
-      </button>
-      <button type="button" onClick={() => open('Interest')} className={buttonClass} aria-label="Register Interest" title="Register Interest">
-        <ClipboardList className="w-5 h-5 shrink-0" />
-        <span className="hidden sm:inline">Register Interest</span>
-      </button>
-    </motion.div>
+      <motion.div style={{ y }} className="flex flex-col items-end gap-1 md:gap-2">
+        {actions.map((a) => {
+          const content = (
+            <>
+              <a.icon className="w-3 h-3 sm:w-3.5 sm:h-3.5 md:w-4 md:h-4 shrink-0" />
+              <span className="hidden md:inline">{a.label}</span>
+              <span className="md:hidden">{a.mobileLabel}</span>
+            </>
+          );
+          const className = `${a.color} ${ACTION_BASE_CLASS}`;
+
+          return a.href ? (
+            <Link key={a.label} to={a.href} className={className} aria-label={a.label} title={a.label}>
+              {content}
+            </Link>
+          ) : (
+            <button
+              key={a.label}
+              type="button"
+              onClick={a.onClick}
+              className={className}
+              aria-label={a.label}
+              title={a.label}
+            >
+              {content}
+            </button>
+          );
+        })}
+      </motion.div>
+    </div>
   );
 }

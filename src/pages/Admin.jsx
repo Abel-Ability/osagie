@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   Lock, LogOut, ExternalLink, X, ShieldCheck, BarChart3, Users, KeyRound,
   UserPlus, RefreshCw, Ban, CheckCircle2, Loader2, Mail, Monitor, Play,
-  BookOpen, Image, GraduationCap, Layout,
+  BookOpen, Image, GraduationCap, Layout, Award, Briefcase,
 } from 'lucide-react';
 import { ADMIN_APPS, adminEmbedUrl } from '@/lib/admin-config';
 import {
@@ -522,6 +522,10 @@ export default function Admin() {
     { id: 'training', label: 'Training', icon: GraduationCap, tab: 'Training' },
     { id: 'admin-apps', label: 'Admin Apps CMS', icon: BarChart3, tab: 'Admin_Apps' },
     { id: 'site-content', label: 'Site Content', icon: Layout, tab: 'Site_Content' },
+    { id: 'services', label: 'Service Cards', icon: Briefcase, tab: 'Services' },
+    { id: 'about-qualifications', label: 'Qualifications', icon: GraduationCap, tab: 'About_Qualifications' },
+    { id: 'about-interests', label: 'Research Interests', icon: BookOpen, tab: 'About_Interests' },
+    { id: 'about-associations', label: 'Associations', icon: Award, tab: 'About_Associations' },
   ];
   const tabs = [
     { id: 'apps', label: 'Admin Apps', icon: BarChart3 },
@@ -621,7 +625,7 @@ export default function Admin() {
         )}
 
         {isAdmin && cmsTabs.some(t => t.id === tab) && tab !== 'site-content' && (
-          <CmsEditor token={session.token} tab={cmsTabs.find(t => t.id === tab).tab} />
+          <CmsEditor key={tab} token={session.token} tab={cmsTabs.find(t => t.id === tab).tab} />
         )}
       </div>
 

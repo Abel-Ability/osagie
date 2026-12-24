@@ -5,16 +5,7 @@ import { motion } from 'framer-motion';
 import StarfieldWarp from '@/components/home/StarfieldWarp';
 import abelPortrait from '@/assets/Abel_Osagie.jpeg';
 import { useSiteContent } from '@/lib/cms-client';
-
-const DEFAULT_TITLES = [
-  "Lecturer",
-  "Geophysicist",
-  "GIS Specialist",
-  "Researcher",
-  "Consultant",
-  "Software Developer",
-  "Trainer"
-];
+import { DEFAULT_HERO } from '@/lib/site-content-defaults';
 
 function TypewriterText({ titles }) {
   const [titleIdx, setTitleIdx] = useState(0);
@@ -84,13 +75,13 @@ export default function HeroSection() {
     });
   }, []);
 
-  const { data: heroContent, loaded: heroLoaded } = useSiteContent('home', 'hero');
+  const { data: heroContent } = useSiteContent('home', 'hero');
 
-  const siteName = heroContent.siteName || 'Dr. Abel U. OSAGIE';
-  const institution = heroContent.institution || 'University of Abuja, Nigeria';
-  const titlesCsv = heroContent.titles || DEFAULT_TITLES.join(';');
+  const siteName = heroContent.siteName || DEFAULT_HERO.siteName;
+  const institution = heroContent.institution || DEFAULT_HERO.institution;
+  const titlesCsv = heroContent.titles || DEFAULT_HERO.titles;
   const titles = titlesCsv.split(';').map(t => t.trim()).filter(Boolean);
-  const openingMessage = heroContent.openingMessage || 'Welcome to my personal academic and professional website. I am passionate about advancing knowledge through teaching, research, innovation, and professional consultancy. My work spans Geophysics, Geographic Information Systems (GIS), Remote Sensing, Data Analytics, Educational Technology, Scientific Programming, and Digital Solutions Development. This platform provides access to my publications, research projects, maps, software solutions, training opportunities, and professional services. I welcome collaborations, consultancy engagements, research partnerships, and capacity-building opportunities.';
+  const openingMessage = heroContent.openingMessage || DEFAULT_HERO.openingMessage;
 
   return (
     <section className="relative min-h-[90vh] flex items-center overflow-hidden">

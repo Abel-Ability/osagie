@@ -12,6 +12,7 @@ import MuteButton from './components/audio/MuteButton';
 import { AdminAuthProvider } from '@/context/AdminAuthContext';
 
 import SiteLayout from '@/components/layout/SiteLayout';
+import PageTransition from '@/components/layout/PageTransition';
 import Home from '@/pages/Home';
 import About from '@/pages/About';
 import Publications from '@/pages/Publications';
@@ -33,21 +34,23 @@ function App() {
         <AdminAuthProvider>
           <Router basename={basename}>
             <ScrollToTop />
-            <Routes>
-              <Route element={<SiteLayout />}>
-                <Route path="/" element={<Home />} />
-                <Route path="/about" element={<About />} />
-                <Route path="/publications" element={<Publications />} />
-                <Route path="/gallery" element={<Gallery />} />
-                <Route path="/software" element={<Software />} />
-                <Route path="/services" element={<Services />} />
-                <Route path="/training" element={<Training />} />
-                <Route path="/payment" element={<Payment />} />
-                <Route path="/contact" element={<Contact />} />
-                <Route path="/terms" element={<Terms />} />
-                <Route path="/admin" element={<Admin />} />
-              </Route>
-            </Routes>
+            <PageTransition>
+              <Routes>
+                <Route element={<SiteLayout />}>
+                  <Route path="/" element={<Home />} />
+                  <Route path="/about" element={<About />} />
+                  <Route path="/publications" element={<Publications />} />
+                  <Route path="/gallery" element={<Gallery />} />
+                  <Route path="/software" element={<Software />} />
+                  <Route path="/services" element={<Services />} />
+                  <Route path="/training" element={<Training />} />
+                  <Route path="/payment" element={<Payment />} />
+                  <Route path="/contact" element={<Contact />} />
+                  <Route path="/terms" element={<Terms />} />
+                  <Route path="/admin" element={<Admin />} />
+                </Route>
+              </Routes>
+            </PageTransition>
             <AudioProvider>
               <MuteButton />
             </AudioProvider>

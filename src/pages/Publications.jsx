@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import SectionHeading from '@/components/shared/SectionHeading';
+import { useScrollReveal } from '@/hooks/useScrollReveal';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -133,64 +134,7 @@ export default function Publications() {
         {/* Publication Cards */}
         <div className="space-y-4">
           {paginated.map(pub => (
-            <div key={pub.id} className="bg-card border border-border rounded-xl p-5 sm:p-6 hover:border-gold/30 transition-colors">
-              <div className="flex flex-wrap items-start gap-3 mb-2">
-                <BookOpen className="w-5 h-5 text-gold shrink-0 mt-0.5" />
-                <span className="text-xs px-2.5 py-0.5 rounded-full bg-gold/10 text-gold font-medium">{pub.tag}</span>
-                <span className="text-xs text-muted-foreground ml-auto font-mono">{pub.year}</span>
-              </div>
-              <h3 className="font-heading font-semibold text-base sm:text-lg leading-snug mb-2">{pub.title}</h3>
-              <p className="text-sm text-muted-foreground mb-1">{pub.authors}</p>
-              <p className="text-sm text-muted-foreground italic mb-3">
-                {pub.journal}
-                {pub.volume ? `, ${pub.volume}` : ''}
-                {pub.pages ? `, pp. ${pub.pages}` : ''}
-              </p>
-              {pub.doi && (
-                <a href={`https://doi.org/${pub.doi}`} target="_blank" rel="noopener noreferrer" className="text-sm text-gold hover:underline block mb-3 break-all">
-                  DOI: {pub.doi}
-                </a>
-              )}
-              
-              {/* Abstract toggle */}
-              <button
-                onClick={() => setExpandedId(expandedId === pub.id ? null : pub.id)}
-                className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1 mb-3"
-              >
-                {expandedId === pub.id ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                {expandedId === pub.id ? 'Hide Abstract' : 'Show Abstract'}
-              </button>
-              {expandedId === pub.id && (
-                <p className="text-sm text-muted-foreground bg-muted/50 p-4 rounded-lg mb-3">
-                  {pub.abstract}
-                </p>
-              )}
-
-              <div className="flex flex-wrap items-center gap-2">
-                <a
-                  href={pub.download}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-sm px-4 py-2 bg-gold/10 text-gold rounded-lg hover:bg-gold/20 transition-colors font-medium"
-                >
-                  <Download className="w-4 h-4" /> Download PDF
-                </a>
-                <button
-                  type="button"
-                  onClick={() => copyCitation(formatApaCitation(pub), 'APA')}
-                  className="inline-flex items-center gap-1.5 text-xs px-3 py-2 border border-border rounded-lg text-muted-foreground hover:text-foreground hover:border-gold/40 transition-colors"
-                >
-                  <Copy className="w-3.5 h-3.5" /> APA
-                </button>
-                <button
-                  type="button"
-                  onClick={() => copyCitation(formatBibtexCitation(pub), 'BibTeX')}
-                  className="inline-flex items-center gap-1.5 text-xs px-3 py-2 border border-border rounded-lg text-muted-foreground hover:text-foreground hover:border-gold/40 transition-colors"
-                >
-                  <Copy className="w-3.5 h-3.5" /> BibTeX
-                </button>
-              </div>
-            </div>
+            <PublicationCard key={pub.id} pub={pub} expandedId={expandedId} setExpandedId={setExpandedId} />
           ))}
         </div>
 
@@ -225,6 +169,75 @@ export default function Publications() {
             </Button>
           </div>
         )}
+      </div>
+    </div>
+  );
+}
+
+function PublicationCard({ pub, expandedId, setExpandedId }) {
+  const { ref, isVisible } = useScrollReveal();
+  return (
+    <div
+      ref={ref}
+      className={`bg-card border border-border rounded-xl p-5 sm:p-6 hover:border-gold/30 transition-colors ${
+        isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+      }`}
+    >
+      <div className="flex flex-wrap items-start gap-3 mb-2">
+        <BookOpen className="w-5 h-5 text-gold shrink-0 mt-0.5" />
+        <span className="text-xs px-2.5 py-0.5 rounded-full bg-gold/10 text-gold font-medium">{pub.tag}</span>
+        <span className="text-xs text-muted-foreground ml-auto font-mono">{pub.year}</span>
+      </div>
+      <h3 className="font-heading font-semibold text-base sm:text-lg leading-snug mb-2">{pub.title}</h3>
+      <p className="text-sm text-muted-foreground mb-1">{pub.authors}</p>
+      <p className="text-sm text-muted-foreground italic mb-3">
+        {pub.journal}
+        {pub.volume ? `, ${pub.volume}` : ''}
+        {pub.pages ? `, pp. ${pub.pages}` : ''}
+      </p>
+      {pub.doi && (
+        <a href={`https://doi.org/${pub.doi}`} target="_blank" rel="noopener noreferrer" className="text-sm text-gold hover:underline block mb-3 break-all">
+          DOI: {pub.doi}
+        </a>
+      )}
+      
+      {/* Abstract toggle */}
+      <button
+        onClick={() => setExpandedId(expandedId === pub.id ? null : pub.id)}
+        className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1 mb-3"
+      >
+        {expandedId === pub.id ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+        {expandedId === pub.id ? 'Hide Abstract' : 'Show Abstract'}
+      </button>
+      {expandedId === pub.id && (
+        <p className="text-sm text-muted-foreground bg-muted/50 p-4 rounded-lg mb-3">
+          {pub.abstract}
+        </p>
+      )}
+
+      <div className="flex flex-wrap items-center gap-2">
+        <a
+          href={pub.download}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 text-sm px-4 py-2 bg-gold/10 text-gold rounded-lg hover:bg-gold/20 transition-colors font-medium"
+        >
+          <Download className="w-4 h-4" /> Download PDF
+        </a>
+        <button
+          type="button"
+          onClick={() => copyCitation(formatApaCitation(pub), 'APA')}
+          className="inline-flex items-center gap-1.5 text-xs px-3 py-2 border border-border rounded-lg text-muted-foreground hover:text-foreground hover:border-gold/40 transition-colors"
+        >
+          <Copy className="w-3.5 h-3.5" /> APA
+        </button>
+        <button
+          type="button"
+          onClick={() => copyCitation(formatBibtexCitation(pub), 'BibTeX')}
+          className="inline-flex items-center gap-1.5 text-xs px-3 py-2 border border-border rounded-lg text-muted-foreground hover:text-foreground hover:border-gold/40 transition-colors"
+        >
+          <Copy className="w-3.5 h-3.5" /> BibTeX
+        </button>
       </div>
     </div>
   );

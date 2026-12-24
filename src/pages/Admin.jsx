@@ -21,6 +21,7 @@ import { useAdminAuth } from '@/context/AdminAuthContext';
 import SectionHeading from '@/components/shared/SectionHeading';
 import CmsEditor from '@/components/admin/CmsEditor';
 import SiteContentEditor from '@/components/admin/SiteContentEditor';
+import { useScrollReveal } from '@/hooks/useScrollReveal';
 
 function PasswordInput({ className = '', ...props }) {
   const [visible, setVisible] = useState(false);
@@ -736,6 +737,41 @@ function ServiceRequests({ token }) {
   );
 }
 
+function AdminAppCard({ app, delay, openModal }) {
+  const { ref, isVisible } = useScrollReveal(0.15, delay);
+  return (
+    <div
+      ref={ref}
+      className={`bg-card border border-border rounded-lg p-3 flex flex-col hover:border-gold/40 hover:shadow-md transition-all duration-300 ${
+        isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+      }`}
+    >
+      <div className="w-8 h-8 rounded bg-gold/10 border border-gold/30 flex items-center justify-center mb-2">
+        <BarChart3 className="w-4 h-4 text-gold" />
+      </div>
+      <h3 className="font-heading text-base font-semibold text-foreground mb-1">{app.name}</h3>
+      <p className="text-xs text-muted-foreground mb-3 flex-1">{app.description}</p>
+      <div className="flex items-center gap-1 mt-auto">
+        <button
+          onClick={() => openModal(app)}
+          className="flex-1 px-3 py-1.5 bg-gold text-navy font-semibold text-xs rounded hover:bg-gold/90 transition-colors"
+        >
+          Open Dashboard
+        </button>
+        <a
+          href={app.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="p-1.5 rounded border border-border hover:bg-muted transition-colors"
+          aria-label={`Open ${app.name} in a new tab`}
+        >
+          <ExternalLink className="w-3 h-3" />
+        </a>
+      </div>
+    </div>
+  );
+}
+
 export default function Admin() {
   const { session, isAdmin, isAuthenticated, login, logout } = useAdminAuth();
   const [tab, setTab] = useState('apps');
@@ -841,34 +877,8 @@ export default function Admin() {
 
         {tab === 'apps' && (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-            {visibleApps.map(app => (
-              <div
-                key={app.id}
-                className="bg-card border border-border rounded-lg p-3 flex flex-col hover:border-gold/40 hover:shadow-md transition-all duration-200"
-              >
-                <div className="w-8 h-8 rounded bg-gold/10 border border-gold/30 flex items-center justify-center mb-2">
-                  <BarChart3 className="w-4 h-4 text-gold" />
-                </div>
-                <h3 className="font-heading text-base font-semibold text-foreground mb-1">{app.name}</h3>
-                <p className="text-xs text-muted-foreground mb-3 flex-1">{app.description}</p>
-                <div className="flex items-center gap-1 mt-auto">
-                  <button
-                    onClick={() => openModal(app)}
-                    className="flex-1 px-3 py-1.5 bg-gold text-navy font-semibold text-xs rounded hover:bg-gold/90 transition-colors"
-                  >
-                    Open Dashboard
-                  </button>
-                  <a
-                    href={app.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-1.5 rounded border border-border hover:bg-muted transition-colors"
-                    aria-label={`Open ${app.name} in a new tab`}
-                  >
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                </div>
-              </div>
+            {visibleApps.map((app, idx) => (
+              <AdminAppCard key={app.id} app={app} delay={idx * 60} openModal={openModal} />
             ))}
           </div>
         )}

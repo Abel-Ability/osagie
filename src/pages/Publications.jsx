@@ -1,12 +1,16 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { publications, researchAreas } from '@/lib/publications-data';
-import { fetchCmsPublications } from '@/lib/cms-client';
-import { Search, Download, ChevronDown, ChevronUp, BookOpen, Filter, Copy } from 'lucide-react';
+import { fetchCmsPublications, useSiteContent } from '@/lib/cms-client';
+import { DEFAULT_HERO, DEFAULT_ABOUT, DEFAULT_CONTACT } from '@/lib/site-content-defaults';
+import abelPortrait from '@/assets/Abel_Osagie.jpeg';
+import AcademicProfileLinks from '@/components/shared/AcademicProfileLinks';
+import { Search, Download, ChevronDown, ChevronUp, BookOpen, Filter, Copy, RotateCcw, Mail } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import SectionHeading from '@/components/shared/SectionHeading';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
+
+const OWN_NAME_RE = /(Abel[^,;&]*?Osagie|Osagie\s+Abel(?:\s+Uyimwen|\s+[AU]\.?\s*[AU]\.?)?|Osagie\s+[AU]\.?\s*[AU]\.?)/i;
 
 function formatApaCitation(pub) {
   const parts = [`${pub.authors} (${pub.year}). ${pub.title}.`];
@@ -33,6 +37,35 @@ function formatBibtexCitation(pub) {
   return `@article{${key},\n${fields.join('\n')}\n}`;
 }
 
+function renderAuthors(authors) {
+  const text = String(authors || '');
+  return text.split(new RegExp(`(${OWN_NAME_RE.source})`, 'gi')).map((part, i) =>
+    OWN_NAME_RE.test(part) ? (
+      <strong key={i} className="font-semibold text-foreground">{part}</strong>
+    ) : (
+      <React.Fragment key={i}>{part}</React.Fragment>
+    )
+  );
+}
+
+function isLeadAuthor(pub) {
+  const firstAuthor = String(pub.authors || '').split(/\s*(?:,|;|&|\band\b)\s*/i)[0];
+  return OWN_NAME_RE.test(firstAuthor);
+}
+
+function downloadBibtex(items) {
+  const content = items.map(formatBibtexCitation).join('\n\n');
+  const blob = new Blob([content], { type: 'application/x-bibtex;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'publications.bib';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
 export default function Publications() {
   const { toast } = useToast();
   const [search, setSearch] = useState('');
@@ -41,6 +74,16 @@ export default function Publications() {
   const [sortBy, setSortBy] = useState('newest');
   const [expandedId, setExpandedId] = useState(null);
   const [pubs, setPubs] = useState([...publications].sort((a, b) => b.year - a.year));
+
+  const { data: heroContent } = useSiteContent('home', 'hero');
+  const { data: aboutContent } = useSiteContent('about', '');
+  const { data: contactContent } = useSiteContent('contact');
+
+  const siteName = heroContent.siteName || DEFAULT_HERO.siteName;
+  const institution = contactContent.institution || heroContent.institution || DEFAULT_HERO.institution;
+  const email = contactContent.email || DEFAULT_CONTACT.email;
+  const teachingDescription = aboutContent.teachingDescription || DEFAULT_ABOUT.teachingDescription;
+  const nameMatch = siteName.match(/^(.*?)(OSAGIE)(.*)$/i);
 
   useEffect(() => {
     let active = true;
@@ -53,6 +96,20 @@ export default function Publications() {
   const years = useMemo(() => {
     const y = [...new Set(pubs.map(p => p.year))].sort((a, b) => b - a);
     return ['All', ...y.map(String)];
+  }, [pubs]);
+
+  const yearRange = useMemo(() => {
+    const numeric = pubs.map(p => p.year).filter(y => Number.isFinite(y));
+    if (!numeric.length) return `${new Date().getFullYear()}`;
+    const min = Math.min(...numeric);
+    const max = Math.max(...numeric);
+    return min === max ? `${min}` : `${min}–${max}`;
+  }, [pubs]);
+
+  const areaCounts = useMemo(() => {
+    const counts = {};
+    pubs.forEach(p => { counts[p.tag] = (counts[p.tag] || 0) + 1; });
+    return counts;
   }, [pubs]);
 
   const filtered = useMemo(() => {
@@ -72,6 +129,25 @@ export default function Publications() {
     return result;
   }, [search, yearFilter, areaFilter, sortBy, pubs]);
 
+  const grouped = useMemo(() => {
+    const groups = [];
+    filtered.forEach(pub => {
+      const last = groups[groups.length - 1];
+      if (last && last.year === pub.year) last.items.push(pub);
+      else groups.push({ year: pub.year, items: [pub] });
+    });
+    return groups;
+  }, [filtered]);
+
+  const hasFilters = Boolean(search) || yearFilter !== 'All' || areaFilter !== 'All' || sortBy !== 'newest';
+
+  const resetFilters = () => {
+    setSearch('');
+    setYearFilter('All');
+    setAreaFilter('All');
+    setSortBy('newest');
+  };
+
   const copyCitation = async (text, label) => {
     try {
       await navigator.clipboard.writeText(text);
@@ -83,35 +159,99 @@ export default function Publications() {
 
   return (
     <div className="py-12 sm:py-20 px-4 section-py">
-      <div className="max-w-5xl mx-auto section-px">
-        <SectionHeading title="Publications" subtitle="Peer-reviewed research across geophysics, GIS, and educational technology" />
+      <div className="max-w-5xl mx-auto section-px space-y-8">
+        <header className="relative overflow-hidden rounded-2xl border border-border bg-card px-6 py-10 sm:px-10 sm:py-14 text-center">
+          <div className="absolute inset-0 opacity-25" style={{ backgroundImage: 'radial-gradient(ellipse 70% 60% at 50% 20%, hsl(var(--gold) / 0.25), transparent 70%)' }} />
+          <div className="relative">
+            <h1 className="text-display-lg font-bold mb-3">Publications</h1>
+            <p className="text-sm sm:text-base text-muted-foreground max-w-2xl mx-auto">
+              {pubs.length} papers, {yearRange}. Filter by year or search for a title, journal or co-author.
+            </p>
+            <div className="mt-4 h-1 w-20 bg-gold rounded-full mx-auto" />
+          </div>
+        </header>
 
-        {/* Filters */}
-        <div className="bg-card border border-border rounded-xl p-4 sm:p-6 mb-6 space-y-4">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
-            <Filter className="w-4 h-4" />
-            <span>{filtered.length} publication{filtered.length !== 1 ? 's' : ''} found</span>
+        <section className="bg-card border border-border rounded-2xl p-5 sm:p-7 flex flex-col sm:flex-row items-center sm:items-start gap-5">
+          <img
+            src={abelPortrait}
+            alt={siteName}
+            className="w-28 h-28 sm:w-32 sm:h-32 rounded-full object-cover border-4 border-gold/30 shadow-lg shrink-0"
+          />
+          <div className="flex-1 text-center sm:text-left min-w-0">
+            <h2 className="font-heading text-xl sm:text-2xl font-bold">
+              {nameMatch ? (
+                <>
+                  {nameMatch[1]}
+                  <span className="text-gold">{nameMatch[2]}</span>
+                  {nameMatch[3]}
+                </>
+              ) : (
+                siteName
+              )}
+            </h2>
+            <p className="text-sm text-muted-foreground mt-1">{institution}</p>
+            <p className="text-sm text-muted-foreground leading-relaxed mt-2 line-clamp-2">{teachingDescription}</p>
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4 mt-3">
+              <a href={`mailto:${email}`} className="inline-flex items-center gap-1.5 text-sm text-gold hover:underline">
+                <Mail className="w-4 h-4" /> {email}
+              </a>
+            </div>
+            <div className="mt-4">
+              <AcademicProfileLinks compact />
+            </div>
+          </div>
+        </section>
+
+        <div className="bg-card border border-border rounded-xl p-4 sm:p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
+            <div className="flex items-center gap-2">
+              <Filter className="w-4 h-4" />
+              <span>{filtered.length} of {pubs.length} papers</span>
+            </div>
+            <div className="flex items-center gap-2">
+              {hasFilters && (
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border border-border rounded-lg hover:border-gold/40 hover:text-gold transition-colors"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" /> Reset
+                </button>
+              )}
+              <button
+                type="button"
+                disabled={!filtered.length}
+                onClick={() => downloadBibtex(filtered)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-gold/10 text-gold rounded-lg hover:bg-gold/20 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              >
+                <Download className="w-3.5 h-3.5" /> Download .bib
+              </button>
+            </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div className="relative sm:col-span-2 lg:col-span-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
                 value={search}
-                onChange={e => { setSearch(e.target.value); setPage(1); }}
+                onChange={e => setSearch(e.target.value)}
                 placeholder="Search publications..."
                 className="pl-9"
               />
             </div>
-            <Select value={yearFilter} onValueChange={v => { setYearFilter(v); setPage(1); }}>
+            <Select value={yearFilter} onValueChange={setYearFilter}>
               <SelectTrigger><SelectValue placeholder="Year" /></SelectTrigger>
               <SelectContent>
                 {years.map(y => <SelectItem key={y} value={y}>{y === 'All' ? 'All Years' : y}</SelectItem>)}
               </SelectContent>
             </Select>
-            <Select value={areaFilter} onValueChange={v => { setAreaFilter(v); setPage(1); }}>
+            <Select value={areaFilter} onValueChange={setAreaFilter}>
               <SelectTrigger><SelectValue placeholder="Research Area" /></SelectTrigger>
               <SelectContent>
-                {researchAreas.map(a => <SelectItem key={a} value={a}>{a}</SelectItem>)}
+                {researchAreas.map(a => (
+                  <SelectItem key={a} value={a}>
+                    {a === 'All' ? `All areas (${pubs.length})` : `${a} (${areaCounts[a] || 0})`}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
             <Select value={sortBy} onValueChange={setSortBy}>
@@ -124,10 +264,28 @@ export default function Publications() {
           </div>
         </div>
 
-        {/* Publication Cards */}
-        <div className="space-y-2">
-          {filtered.map(pub => (
-            <PublicationCard key={pub.id} pub={pub} expandedId={expandedId} setExpandedId={setExpandedId} />
+        <div className="relative space-y-8">
+          {grouped.map(group => (
+            <section key={group.year} className="relative pl-6 sm:pl-8 border-l-2 border-gold/20">
+              <span className="absolute -left-[7px] top-2.5 w-3 h-3 rounded-full bg-gold ring-4 ring-background" />
+              <div className="sticky top-16 z-10 flex items-center gap-3 bg-background/95 backdrop-blur py-1.5">
+                <h2 className="font-heading text-xl sm:text-2xl font-bold">{group.year}</h2>
+                <span className="text-xs text-muted-foreground">
+                  {group.items.length} paper{group.items.length !== 1 ? 's' : ''}
+                </span>
+              </div>
+              <div className="mt-3 space-y-2">
+                {group.items.map(pub => (
+                  <PublicationCard
+                    key={pub.id}
+                    pub={pub}
+                    expandedId={expandedId}
+                    setExpandedId={setExpandedId}
+                    copyCitation={copyCitation}
+                  />
+                ))}
+              </div>
+            </section>
           ))}
         </div>
 
@@ -142,20 +300,27 @@ export default function Publications() {
   );
 }
 
-function PublicationCard({ pub, expandedId, setExpandedId }) {
+function PublicationCard({ pub, expandedId, setExpandedId, copyCitation }) {
   const { ref, isVisible } = useScrollReveal();
+  const lead = isLeadAuthor(pub);
   return (
     <div
       ref={ref}
-      className={`bg-card border border-b border-border/50 p-2 sm:p-3 hover:bg-muted/50 transition-colors ${
+      className={`bg-card border border-b border-border/50 p-3 sm:p-4 hover:bg-muted/50 transition-colors ${
         isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
       } transition-all duration-700`}
     >
-      <div className="flex flex-wrap items-start gap-1 mb-1">
+      <div className="flex flex-wrap items-center gap-1.5 mb-1">
         <span className="text-[16px] text-muted-foreground font-mono">{pub.year}</span>
         <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-gold/10 text-gold font-medium tracking-wide uppercase">{pub.tag}</span>
+        {lead && (
+          <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-primary/10 text-primary font-medium tracking-wide uppercase">
+            Lead author
+          </span>
+        )}
       </div>
       <h3 className="font-heading text-xl font-semibold leading-tight mb-1">{pub.title}</h3>
+      <p className="text-sm text-foreground/90 mb-1">{renderAuthors(pub.authors)}</p>
       <p className="text-[0.875rem] text-muted-foreground italic mb-1">
         {pub.journal}
         {pub.volume ? `, ${pub.volume}` : ''}
@@ -166,8 +331,7 @@ function PublicationCard({ pub, expandedId, setExpandedId }) {
           DOI: {pub.doi}
         </a>
       )}
-      
-      {/* Abstract toggle */}
+
       <button
         onClick={() => setExpandedId(expandedId === pub.id ? null : pub.id)}
         className="text-[13px] text-muted-foreground hover:text-foreground inline-flex items-center gap-1 mb-1 hover-scale"
@@ -182,14 +346,16 @@ function PublicationCard({ pub, expandedId, setExpandedId }) {
       )}
 
       <div className="flex flex-wrap items-center gap-1">
-        <a
-          href={pub.download}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-0.5 text-[13px] px-2 py-1 bg-gold/10 text-gold rounded-sm hover:bg-gold/20 transition-colors hover-scale"
-        >
-          <Download className="w-2.5 h-2.5" /> PDF
-        </a>
+        {pub.download && (
+          <a
+            href={pub.download}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-0.5 text-[13px] px-2 py-1 bg-gold/10 text-gold rounded-sm hover:bg-gold/20 transition-colors hover-scale"
+          >
+            <Download className="w-2.5 h-2.5" /> PDF
+          </a>
+        )}
         <button
           type="button"
           onClick={() => copyCitation(formatApaCitation(pub), 'APA')}

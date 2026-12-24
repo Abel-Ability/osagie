@@ -6,8 +6,13 @@ import { useEffect } from 'react';
  */
 export function useAntiClone() {
   useEffect(() => {
-    // Disable right-click context menu
+    // Disable right-click context menu, but keep it on form fields so users can
+    // copy and paste usernames and passwords on phones.
     const handleContextMenu = (e) => {
+      const target = e.target;
+      if (target && target.closest && target.closest('input, textarea, [contenteditable="true"]')) {
+        return true;
+      }
       e.preventDefault();
       return false;
     };

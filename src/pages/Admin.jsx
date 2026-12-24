@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   Lock, LogOut, ExternalLink, X, ShieldCheck, BarChart3, Users, KeyRound,
   UserPlus, RefreshCw, Ban, CheckCircle2, Loader2, Mail, Monitor, Play,
-  BookOpen, Image, GraduationCap, Layout, Award, Briefcase, Eye, CalendarDays, Inbox,
+  BookOpen, Image, GraduationCap, Layout, Award, Briefcase, Eye, EyeOff, CalendarDays, Inbox,
 } from 'lucide-react';
 import { ADMIN_APPS, adminEmbedUrl } from '@/lib/admin-config';
 import {
@@ -21,6 +21,28 @@ import { useAdminAuth } from '@/context/AdminAuthContext';
 import SectionHeading from '@/components/shared/SectionHeading';
 import CmsEditor from '@/components/admin/CmsEditor';
 import SiteContentEditor from '@/components/admin/SiteContentEditor';
+
+function PasswordInput({ className = '', ...props }) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <div className="relative">
+      <input
+        {...props}
+        type={visible ? 'text' : 'password'}
+        className={`${className} pr-11`}
+      />
+      <button
+        type="button"
+        onClick={() => setVisible(v => !v)}
+        aria-label={visible ? 'Hide password' : 'Show password'}
+        title={visible ? 'Hide password' : 'Show password'}
+        className="absolute inset-y-0 right-0 flex w-10 cursor-pointer items-center justify-center text-muted-foreground hover:text-foreground"
+      >
+        {visible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+      </button>
+    </div>
+  );
+}
 
 function StatusMessage({ status }) {
   if (!status) return null;
@@ -95,9 +117,8 @@ function LoginForm({ onSuccess }) {
           </div>
           <div className="space-y-2">
             <label htmlFor="admin-password" className="text-sm font-medium text-foreground">Password</label>
-            <input
+            <PasswordInput
               id="admin-password"
-              type="password"
               value={password}
               onChange={event => setPassword(event.target.value)}
               autoComplete="current-password"
@@ -198,14 +219,13 @@ function UserManagement({ token }) {
             placeholder="Username"
             className="h-10 rounded-md border border-input bg-background px-3 text-sm"
           />
-          <input
-            type="password"
+          <PasswordInput
             required
             minLength={8}
             value={form.password}
             onChange={event => setForm({ ...form, password: event.target.value })}
             placeholder="Password (min 8)"
-            className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+            className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
           />
           <select
             value={form.role}
@@ -356,8 +376,7 @@ function UserManagement({ token }) {
                 setResetConfirm('');
               }}
             >
-              <input
-                type="password"
+              <PasswordInput
                 required
                 minLength={8}
                 value={resetPassword}
@@ -366,8 +385,7 @@ function UserManagement({ token }) {
                 autoComplete="new-password"
                 className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
               />
-              <input
-                type="password"
+              <PasswordInput
                 required
                 minLength={8}
                 value={resetConfirm}
@@ -442,8 +460,7 @@ function ChangePassword({ token, onChanged }) {
       </div>
       <StatusMessage status={status} />
       <form onSubmit={handleSubmit} className="bg-card border border-border rounded-xl p-6 space-y-4">
-        <input
-          type="password"
+        <PasswordInput
           required
           value={currentPassword}
           onChange={event => setCurrentPassword(event.target.value)}
@@ -451,8 +468,7 @@ function ChangePassword({ token, onChanged }) {
           autoComplete="current-password"
           className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
         />
-        <input
-          type="password"
+        <PasswordInput
           required
           minLength={8}
           value={newPassword}
@@ -461,8 +477,7 @@ function ChangePassword({ token, onChanged }) {
           autoComplete="new-password"
           className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
         />
-        <input
-          type="password"
+        <PasswordInput
           required
           minLength={8}
           value={confirm}

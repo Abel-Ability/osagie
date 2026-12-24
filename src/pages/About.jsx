@@ -3,20 +3,21 @@ import { GraduationCap, Award, BookOpen, Users } from 'lucide-react';
 import SectionHeading from '@/components/shared/SectionHeading';
 import AcademicProfileLinks from '@/components/shared/AcademicProfileLinks';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
+import { useSiteContent } from '@/lib/cms-client';
 
-const qualifications = [
+const DEFAULT_QUALIFICATIONS = [
   { degree: "PhD", field: "Geophysics", institution: "Universiti Sains Malaysia", year: "2020" },
   { degree: "MSc", field: "Geophysics", institution: "Gyeongsang National University, South Korea", year: "2012" },
   { degree: "BSc", field: "Physics", institution: "University of Abuja, Nigeria", year: "2003" }
 ];
 
-const associations = [
+const DEFAULT_ASSOCIATIONS = [
   "Nigeria Institute of Physics (MNIP)",
   "Society of Exploration Geophysicists (SEG)",
   "Society of Geophysicists and Computational Geoscientists (SGCG)"
 ];
 
-const researchInterests = [
+const DEFAULT_RESEARCH_INTERESTS = [
   {
     name: "Seismology",
     description:
@@ -83,6 +84,28 @@ function RevealDiv({ children, className = "", delay = 0 }) {
 
 export default function About() {
   const [openInterest, setOpenInterest] = useState(null);
+  const { data: aboutContent, loaded: aboutLoaded } = useSiteContent('about', '');
+
+  const bioPara1 = aboutContent.biographyParagraph1 || 'Born in Benin City, Nigeria, where I spent childhood and teenage life. I also lived briefly in other parts of Nigeria. I benefited from a supporting family and from an environment of diverse culture and ideologies which provided opportunities for personal growth. My aim is to develop this approach to life and share it with others by my own positive example. I hope to inspire a creative and positive way of dealing with the various challenges that are part of our lives. The motto which sums up my approach to life is: <em>"A good life is one inspired by love and guided by knowledge"</em>.';
+  const bioPara2 = aboutContent.biographyParagraph2 || 'I resonate strongly with the words of Dr. John G. Hibben that "Education is the ability to meet life\'s situations." Since education is a transformative process, I believe in fostering an inclusive and stimulating learning environment that inspires intellectual curiosity and critical thinking. I am committed to cultivating a deep understanding of the natural world and inspiring a passion for scientific inquiry.';
+  const teachingYears = aboutContent.teachingYears || '20+';
+  const teachingDescription = aboutContent.teachingDescription || 'Extensive experience teaching undergraduate and postgraduate courses in Physics and Geophysics, with a focus on practical applications, field methods, and computational techniques.';
+
+  const qualificationsCsv = aboutContent.qualifications || '';
+  const qualifications = qualificationsCsv ? qualificationsCsv.split('||').map(q => {
+    const parts = q.split('|');
+    return { degree: parts[0] || '', field: parts[1] || '', institution: parts[2] || '', year: parts[3] || '' };
+  }) : DEFAULT_QUALIFICATIONS;
+
+  const associationsCsv = aboutContent.associations || '';
+  const associations = associationsCsv ? associationsCsv.split(';').map(a => a.trim()).filter(Boolean) : DEFAULT_ASSOCIATIONS;
+
+  const researchInterestsCsv = aboutContent.researchInterests || '';
+  const researchInterests = researchInterestsCsv ? researchInterestsCsv.split('||').map(ri => {
+    const parts = ri.split('|');
+    return { name: parts[0] || '', description: parts[1] || '' };
+  }) : DEFAULT_RESEARCH_INTERESTS;
+
   return (
     <div className="py-12 sm:py-20 px-4">
       <div className="max-w-5xl mx-auto">
@@ -97,12 +120,8 @@ export default function About() {
               </div>
               <h3 className="font-heading text-xl font-semibold">Biography</h3>
             </div>
-            <p className="text-muted-foreground leading-relaxed">
-              Born in Benin City, Nigeria, where I spent childhood and teenage life. I also lived briefly in other parts of Nigeria. I benefited from a supporting family and from an environment of diverse culture and ideologies which provided opportunities for personal growth. My aim is to develop this approach to life and share it with others by my own positive example. I hope to inspire a creative and positive way of dealing with the various challenges that are part of our lives. The motto which sums up my approach to life is: <em>"A good life is one inspired by love and guided by knowledge"</em>.
-            </p>
-            <p className="text-muted-foreground leading-relaxed">
-              I resonate strongly with the words of Dr. John G. Hibben that "Education is the ability to meet life's situations." Since education is a transformative process, I believe in fostering an inclusive and stimulating learning environment that inspires intellectual curiosity and critical thinking. I am committed to cultivating a deep understanding of the natural world and inspiring a passion for scientific inquiry.
-            </p>
+            <p className="text-muted-foreground leading-relaxed" dangerouslySetInnerHTML={{ __html: bioPara1 }} />
+            <p className="text-muted-foreground leading-relaxed" dangerouslySetInnerHTML={{ __html: bioPara2 }} />
           </div>
         </RevealDiv>
 
@@ -140,12 +159,10 @@ export default function About() {
               <h3 className="font-heading text-xl font-semibold">Teaching Experience</h3>
             </div>
             <div className="flex items-center gap-4 mb-3">
-              <span className="font-heading text-4xl font-bold text-gold">20+</span>
+              <span className="font-heading text-4xl font-bold text-gold">{teachingYears}</span>
               <span className="text-lg font-medium">Years of University-Level Teaching</span>
             </div>
-            <p className="text-muted-foreground">
-              Extensive experience teaching undergraduate and postgraduate courses in Physics and Geophysics, with a focus on practical applications, field methods, and computational techniques.
-            </p>
+            <p className="text-muted-foreground">{teachingDescription}</p>
           </div>
         </RevealDiv>
 

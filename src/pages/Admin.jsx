@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   Lock, LogOut, ExternalLink, X, ShieldCheck, BarChart3, Users, KeyRound,
   UserPlus, RefreshCw, Ban, CheckCircle2, Loader2, Mail, Monitor, Play,
-  BookOpen, Image, GraduationCap, Layout, Award, Briefcase, Eye, CalendarDays,
+  BookOpen, Image, GraduationCap, Layout, Award, Briefcase, Eye, CalendarDays, Inbox,
 } from 'lucide-react';
 import { ADMIN_APPS, adminEmbedUrl } from '@/lib/admin-config';
 import {
@@ -14,6 +14,8 @@ import {
   revokeAdminUserSessions,
   changeAdminPassword,
   getVisitStats,
+  listServiceRequests,
+  updateServiceRequestStatus,
 } from '@/lib/admin-auth';
 import { useAdminAuth } from '@/context/AdminAuthContext';
 import SectionHeading from '@/components/shared/SectionHeading';
@@ -584,6 +586,141 @@ function VisitStats({ token }) {
   );
 }
 
+const REQUEST_STATUSES = ['New', 'In progress', 'Done'];
+
+function ServiceRequests({ token }) {
+  const [requests, setRequests] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [savingId, setSavingId] = useState(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const data = await listServiceRequests(token);
+      if (!data?.success) {
+        setError(data?.message || 'Could not load requests.');
+        return;
+      }
+      setRequests(data.requests || []);
+    } catch (err) {
+      setError(err.message || 'Could not load requests.');
+    } finally {
+      setLoading(false);
+    }
+  }, [token]);
+
+  useEffect(() => { load(); }, [load]);
+
+  const changeStatus = async (id, status) => {
+    setSavingId(id);
+    setError('');
+    try {
+      const data = await updateServiceRequestStatus(token, id, status);
+      if (!data?.success) {
+        setError(data?.message || 'Could not update status.');
+        return;
+      }
+      setRequests(prev => prev.map(r => (String(r.id) === String(id) ? { ...r, status } : r)));
+    } catch (err) {
+      setError(err.message || 'Could not update status.');
+    } finally {
+      setSavingId(null);
+    }
+  };
+
+  const newCount = requests.filter(r => r.status === 'New').length;
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+        <div>
+          <h2 className="font-heading text-2xl font-bold mb-1">Service Requests</h2>
+          <p className="text-sm text-muted-foreground">
+            Requests sent from the website form. {newCount} new.
+          </p>
+        </div>
+        <button
+          onClick={load}
+          disabled={loading}
+          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors disabled:opacity-60"
+        >
+          <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+          Refresh
+        </button>
+      </div>
+
+      {error && (
+        <div role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 text-destructive text-sm px-3 py-2">
+          {error}
+        </div>
+      )}
+
+      <div className="bg-card border border-border rounded-xl overflow-hidden">
+        <div className="flex items-center gap-2 px-6 py-4 border-b border-border font-semibold">
+          <Inbox className="w-4 h-4 text-gold" />
+          Requests
+        </div>
+        {loading && requests.length === 0 ? (
+          <p className="p-6 text-sm text-muted-foreground">Loading requests…</p>
+        ) : requests.length === 0 ? (
+          <p className="p-6 text-sm text-muted-foreground">No requests yet.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-border text-left text-muted-foreground">
+                  <th className="px-4 py-3 font-medium">Date</th>
+                  <th className="px-4 py-3 font-medium">Type</th>
+                  <th className="px-4 py-3 font-medium">Name</th>
+                  <th className="px-4 py-3 font-medium">Contact</th>
+                  <th className="px-4 py-3 font-medium">Service / Details</th>
+                  <th className="px-4 py-3 font-medium">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {requests.map(req => (
+                  <tr key={req.id} className="border-b border-border/60 last:border-0 align-top">
+                    <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">{req.date}</td>
+                    <td className="px-4 py-3 whitespace-nowrap">{req.type}</td>
+                    <td className="px-4 py-3 font-medium">{req.name}</td>
+                    <td className="px-4 py-3">
+                      {req.email && (
+                        <a href={`mailto:${req.email}`} className="block text-gold hover:underline break-all">{req.email}</a>
+                      )}
+                      {req.phone && (
+                        <a href={`https://wa.me/${req.phone.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer" className="block text-muted-foreground hover:text-foreground break-all">{req.phone}</a>
+                      )}
+                    </td>
+                    <td className="px-4 py-3 min-w-[220px]">
+                      {req.service && <p className="font-medium">{req.service}</p>}
+                      <p className="text-muted-foreground whitespace-pre-line break-words">{req.details}</p>
+                    </td>
+                    <td className="px-4 py-3 whitespace-nowrap">
+                      <select
+                        value={req.status}
+                        onChange={e => changeStatus(req.id, e.target.value)}
+                        disabled={savingId === req.id}
+                        aria-label={`Status for request from ${req.name}`}
+                        className="rounded-lg border border-border bg-background px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-gold/50 disabled:opacity-60"
+                      >
+                        {REQUEST_STATUSES.map(status => (
+                          <option key={status} value={status}>{status}</option>
+                        ))}
+                      </select>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function Admin() {
   const { session, isAdmin, isAuthenticated, login, logout } = useAdminAuth();
   const [tab, setTab] = useState('apps');
@@ -620,6 +757,7 @@ export default function Admin() {
   const cmsTabs = [
     { id: 'announcements', label: 'Announcements', icon: Mail, tab: 'Announcements' },
     { id: 'software-tools', label: 'Software Tools', icon: Monitor, tab: 'Software_Tools' },
+    { id: 'course-codes', label: 'Course Codes', icon: GraduationCap, tab: 'Course_Codes' },
     { id: 'tutorial-videos', label: 'Tutorial Videos', icon: Play, tab: 'Tutorial_Videos' },
     { id: 'publications', label: 'Publications', icon: BookOpen, tab: 'Publications' },
     { id: 'gallery', label: 'Gallery', icon: Image, tab: 'Gallery' },
@@ -633,6 +771,7 @@ export default function Admin() {
   ];
   const tabs = [
     { id: 'apps', label: 'Admin Apps', icon: BarChart3 },
+    ...(isAdmin ? [{ id: 'requests', label: 'Requests', icon: Inbox }] : []),
     ...(isAdmin ? [{ id: 'visits', label: 'Visits', icon: Eye }] : []),
     ...(isAdmin ? [{ id: 'users', label: 'User Management', icon: Users }] : []),
     ...(isAdmin ? cmsTabs : []),
@@ -715,6 +854,10 @@ export default function Admin() {
               </div>
             ))}
           </div>
+        )}
+
+        {tab === 'requests' && isAdmin && (
+          <ServiceRequests token={session.token} />
         )}
 
         {tab === 'visits' && isAdmin && (

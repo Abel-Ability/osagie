@@ -11,6 +11,7 @@ import { useToast } from '@/components/ui/use-toast';
 const TAB_LABELS = {
   Announcements: 'Announcements',
   Software_Tools: 'Software Tools',
+  Course_Codes: 'Course Codes',
   Tutorial_Videos: 'Tutorial Videos',
   Publications: 'Publications',
   Gallery: 'Gallery',
@@ -25,6 +26,7 @@ const TAB_LABELS = {
 const TAB_ICONS = {
   Announcements: Plus,
   Software_Tools: Plus,
+  Course_Codes: Plus,
   Tutorial_Videos: Plus,
   Publications: Plus,
   Gallery: Plus,
@@ -40,7 +42,7 @@ const DEFAULT_FORM = {
   Id: '', Title: '', Content: '', Notes: '', URL: '', Active: true,
   Date: '', Category: '', Image: '', Year: '', Authors: '',
   Journal: '', Abstract: '', Degree: '', Field: '', Institution: '',
-  Description: '', Icon: '',
+  Description: '', Icon: '', Level: '', Code: '',
 };
 
 const FIELD_CONFIG = {
@@ -58,6 +60,13 @@ const FIELD_CONFIG = {
     { key: 'Image', label: 'Image / Video URL', placeholder: 'Image URL / Video URL (optional)', type: 'text' },
     { key: 'Notes', label: 'Features', placeholder: 'Features (semicolon separated)', type: 'text' },
     { key: 'URL', label: 'URL', placeholder: 'Tool URL (optional)', type: 'text' },
+    { key: 'Active', label: 'Active / Visible', type: 'checkbox' },
+  ],
+  Course_Codes: [
+    { key: 'Level', label: 'Level', type: 'select', options: ['Undergraduate', 'Postgraduate', 'Postgraduate (GDS)'], required: true },
+    { key: 'Code', label: 'Course Code', placeholder: 'e.g. PHY101', type: 'text', required: true },
+    { key: 'Title', label: 'Course Title', placeholder: 'Course title', type: 'text', required: true },
+    { key: 'URL', label: 'URL', placeholder: 'CanvasLite URL (leave empty if under development)', type: 'text' },
     { key: 'Active', label: 'Active / Visible', type: 'checkbox' },
   ],
   Tutorial_Videos: [
@@ -310,6 +319,22 @@ export default function CmsEditor({ tab, token }) {
                   />
                   <span className="text-sm font-medium">{field.label}</span>
                 </div>
+              );
+            }
+            if (field.type === 'select') {
+              return (
+                <select
+                  key={field.key}
+                  required={field.required}
+                  value={form[field.key] || ''}
+                  onChange={e => setForm({ ...form, [field.key]: e.target.value })}
+                  className="h-10 rounded-md border border-input bg-background px-3 text-sm col-span-1 sm:col-span-2 lg:col-span-4"
+                >
+                  <option value="" disabled>Select {field.label.toLowerCase()}</option>
+                  {(field.options || []).map(option => (
+                    <option key={option} value={option}>{option}</option>
+                  ))}
+                </select>
               );
             }
             if (field.multiline) {

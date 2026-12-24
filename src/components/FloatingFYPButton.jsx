@@ -18,11 +18,11 @@ export default function FloatingFYPButton() {
         <GraduationCap className="w-5 h-5 shrink-0" />
         <span className="hidden sm:inline">Uniabuja Student Tools</span>
       </Link>
-      <button type="button" onClick={open} className={buttonClass} aria-label="Request a Service" title="Request a Service">
+      <button type="button" onClick={() => open('Service')} className={buttonClass} aria-label="Request a Service" title="Request a Service">
         <Send className="w-5 h-5 shrink-0" />
         <span className="hidden sm:inline">Request a Service</span>
       </button>
-      <button type="button" onClick={open} className={buttonClass} aria-label="Register Interest" title="Register Interest">
+      <button type="button" onClick={() => open('Interest')} className={buttonClass} aria-label="Register Interest" title="Register Interest">
         <ClipboardList className="w-5 h-5 shrink-0" />
         <span className="hidden sm:inline">Register Interest</span>
       </button>

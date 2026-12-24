@@ -12,12 +12,13 @@ const ERR_SESSION = { success: false, error: 'SESSION_INVALID', message: 'Your s
 const ERR_FORBIDDEN = { success: false, error: 'FORBIDDEN', message: 'You do not have access to this resource.' };
 
 const CMS_TABS = [
-  'Announcements', 'Software_Tools', 'Tutorial_Videos', 'Publications', 'Gallery', 'Training', 'Admin_Apps',
+  'Announcements', 'Software_Tools', 'Course_Codes', 'Tutorial_Videos', 'Publications', 'Gallery', 'Training', 'Admin_Apps',
   'Site_Content', 'About_Qualifications', 'About_Interests', 'About_Associations', 'Services',
 ];
 const CMS_HEADERS = {
   Announcements: ['Id', 'Date', 'Title', 'Content', 'Category', 'Notes', 'Active'],
   Software_Tools: ['Id', 'Title', 'Content', 'Image', 'Notes', 'URL', 'Active'],
+  Course_Codes: ['Id', 'Level', 'Code', 'Title', 'URL', 'Active'],
   Tutorial_Videos: ['Id', 'Title', 'URL', 'Active'],
   Publications: ['Id', 'Year', 'Authors', 'Title', 'Journal', 'Category', 'Abstract', 'URL', 'Active'],
   Gallery: ['Id', 'Title', 'Content', 'Category', 'Notes', 'URL', 'Active'],
@@ -33,6 +34,11 @@ const ERR_INVALID_TAB = { success: false, message: 'Invalid CMS tab.' };
 const ERR_ITEM_NOT_FOUND = { success: false, message: 'Item not found.' };
 const VISITS_SHEET_NAME = 'Site_Visits';
 const VISITS_HEADERS = ['Date', 'Visits'];
+const REQUESTS_SHEET_NAME = 'Service_Requests';
+const REQUEST_HEADERS = ['Id', 'Date', 'Type', 'Name', 'Email', 'Phone', 'Service', 'Details', 'Status'];
+const REQUEST_TYPES = ['Service', 'Training', 'Interest', 'General'];
+const REQUEST_STATUSES = ['New', 'In progress', 'Done'];
+const REQUEST_ALERT_FALLBACK_EMAIL = 'abel.osagie@uniabuja.edu.ng';
 
 function doGet() {
   return output_({ success: true, service: 'osagie-admin-auth' });
@@ -59,6 +65,9 @@ function doPost(e) {
       case 'cmsReorder': return output_(cmsReorder(body.token, body.tab, body.orderedIds));
       case 'trackVisit': return output_(trackVisit(body.token));
       case 'getVisitStats': return output_(getVisitStats(body.token));
+      case 'submitRequest': return output_(submitRequest(body));
+      case 'listRequests': return output_(listRequests(body.token));
+      case 'updateRequestStatus': return output_(updateRequestStatus(body.token, body.id, body.status));
       default: return output_({ success: false, message: 'Unknown action.' });
     }
   } catch (err) {
@@ -621,5 +630,187 @@ function cmsReorder(token, tab, orderedIds) {
     return { success: true, message: 'Order updated.' };
   } catch (e) {
     return { success: false, message: e.message };
+  }
+}
+
+function requestsSheet_() {
+  const ss = spreadsheet_();
+  let sh = ss.getSheetByName(REQUESTS_SHEET_NAME);
+  if (!sh) {
+    sh = ss.insertSheet(REQUESTS_SHEET_NAME);
+    sh.appendRow(REQUEST_HEADERS);
+    sh.getRange(1, 1, 1, REQUEST_HEADERS.length).setFontWeight('bold').setBackground('#e3dfaf');
+    sh.setFrozenRows(1);
+  } else {
+    if (sh.getLastRow() === 0) {
+      sh.appendRow(REQUEST_HEADERS);
+      sh.getRange(1, 1, 1, REQUEST_HEADERS.length).setFontWeight('bold').setBackground('#e3dfaf');
+    }
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function cleanText_(value, maxLen) {
+  return String(value === undefined || value === null ? '' : value).trim().slice(0, maxLen);
+}
+
+function submitRequest(p) {
+  try {
+    p = p || {};
+    if (cleanText_(p.website, 200)) return { success: true, message: 'Request sent.' };
+    const name = cleanText_(p.name, 120);
+    const email = cleanText_(p.email, 160);
+    const phone = cleanText_(p.phone, 40);
+    const service = cleanText_(p.service, 160);
+    const details = cleanText_(p.details, 2000);
+    let type = cleanText_(p.type, 30);
+    if (REQUEST_TYPES.indexOf(type) < 0) type = 'General';
+    if (!name) return { success: false, message: 'Please enter your name.' };
+    if (!email && !phone) return { success: false, message: 'Please enter your email or phone number.' };
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { success: false, message: 'Please enter a valid email address.' };
+    if (!details) return { success: false, message: 'Please enter details for your request.' };
+    const lock = LockService.getScriptLock();
+    lock.waitLock(10000);
+    try {
+      const sh = requestsSheet_();
+      const last = sh.getLastRow();
+      let nextId = 1;
+      if (last >= 2) {
+        const ids = sh.getRange(2, 1, last - 1, 1).getValues();
+        let maxId = 0;
+        for (let i = 0; i < ids.length; i++) {
+          const n = parseInt(ids[i][0], 10) || 0;
+          if (n > maxId) maxId = n;
+        }
+        nextId = maxId + 1;
+      }
+      const stamp = cmsStamp_();
+      sh.appendRow([nextId, stamp, type, name, email, phone, service, details, 'New']);
+      sendRequestEmails_({ id: nextId, date: stamp, type: type, name: name, email: email, phone: phone, service: service, details: details });
+      return { success: true, message: 'Request sent.' };
+    } finally {
+      lock.releaseLock();
+    }
+  } catch (e) {
+    return { success: false, message: 'Could not send your request. Please try again.' };
+  }
+}
+
+function readRequests_() {
+  const sh = requestsSheet_();
+  const last = sh.getLastRow();
+  if (last < 2) return [];
+  const vals = sh.getRange(2, 1, last - 1, REQUEST_HEADERS.length).getValues();
+  const requests = [];
+  for (let i = 0; i < vals.length; i++) {
+    const r = vals[i];
+    if (!String(r[3] || '').trim() && !String(r[7] || '').trim()) continue;
+    requests.push({
+      row: i + 2,
+      id: r[0],
+      date: String(r[1] || ''),
+      type: String(r[2] || 'General'),
+      name: String(r[3] || ''),
+      email: String(r[4] || ''),
+      phone: String(r[5] || ''),
+      service: String(r[6] || ''),
+      details: String(r[7] || ''),
+      status: String(r[8] || 'New'),
+    });
+  }
+  return requests;
+}
+
+function listRequests(token) {
+  const a = dashAuth_(token, ['admin']);
+  if (a.error) return a.error;
+  try {
+    const requests = readRequests_().map(function (r) {
+      return {
+        id: r.id, date: r.date, type: r.type, name: r.name, email: r.email,
+        phone: r.phone, service: r.service, details: r.details, status: r.status,
+      };
+    });
+    requests.sort(function (x, y) { return (parseInt(y.id, 10) || 0) - (parseInt(x.id, 10) || 0); });
+    return { success: true, requests: requests };
+  } catch (e) {
+    return { success: false, message: 'Could not load requests.' };
+  }
+}
+
+function updateRequestStatus(token, id, status) {
+  const a = dashAuth_(token, ['admin']);
+  if (a.error) return a.error;
+  if (!id) return { success: false, message: 'Request id is required.' };
+  if (REQUEST_STATUSES.indexOf(status) < 0) return { success: false, message: 'Invalid status.' };
+  try {
+    const sh = requestsSheet_();
+    const requests = readRequests_();
+    for (let i = 0; i < requests.length; i++) {
+      if (String(requests[i].id) === String(id)) {
+        sh.getRange(requests[i].row, REQUEST_HEADERS.indexOf('Status') + 1).setValue(status);
+        return { success: true, message: 'Status updated.' };
+      }
+    }
+    return ERR_ITEM_NOT_FOUND;
+  } catch (e) {
+    return { success: false, message: e.message };
+  }
+}
+
+function requestAlertEmail_() {
+  try {
+    const data = cmsReadRows_('Site_Content');
+    for (let i = 0; i < data.rows.length; i++) {
+      const r = data.rows[i];
+      if (String(r.Page || '').trim().toLowerCase() === 'contact' &&
+          String(r.Label || '').trim().toLowerCase() === 'email') {
+        const val = String(r.Value || '').trim();
+        if (val && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) return val;
+      }
+    }
+  } catch (e) {}
+  return REQUEST_ALERT_FALLBACK_EMAIL;
+}
+
+function sendRequestEmails_(req) {
+  const alertEmail = requestAlertEmail_();
+  try {
+    const lines = [
+      'You received a new website request.',
+      '',
+      'Type: ' + req.type,
+      'Name: ' + req.name,
+      'Email: ' + (req.email || '-'),
+      'Phone: ' + (req.phone || '-'),
+      'Service or topic: ' + (req.service || '-'),
+      'Details:',
+      req.details,
+      '',
+      'Date: ' + req.date,
+      '',
+      'See it in the Admin dashboard under Requests.',
+    ];
+    const options = {};
+    if (req.email) options.replyTo = req.email;
+    MailApp.sendEmail(alertEmail, 'New website request from ' + req.name, lines.join('\n'), options);
+  } catch (e) {}
+  if (req.email) {
+    try {
+      const reply = [
+        'Hello ' + req.name + ',',
+        '',
+        'Thank you for your message. I received your request and will reply soon.',
+        '',
+        'Summary:',
+        'Type: ' + req.type,
+        req.service ? 'Service or topic: ' + req.service : '',
+        '',
+        'Dr. Abel U. Osagie',
+        alertEmail,
+      ].filter(function (line, idx, arr) { return !(line === '' && arr[idx - 1] === ''); }).join('\n');
+      MailApp.sendEmail(req.email, 'Your request was received', reply, { name: 'Dr. Abel U. Osagie', replyTo: alertEmail });
+    } catch (e) {}
   }
 }

@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { softwareTools, tutorialVideos } from '@/lib/publications-data';
-import { fetchCmsSoftwareTools, fetchCmsTutorialVideos } from '@/lib/cms-client';
-import { Play, Monitor, X, Loader2 } from 'lucide-react';
+import { softwareTools, courseCodes, tutorialVideos } from '@/lib/publications-data';
+import { fetchCmsSoftwareTools, fetchCmsCourseCodes, fetchCmsTutorialVideos, useSiteContent } from '@/lib/cms-client';
+import { DEFAULT_SOFTWARE_TEXT } from '@/lib/site-content-defaults';
+import { Play, Monitor, X, Loader2, ExternalLink } from 'lucide-react';
 import SectionHeading from '@/components/shared/SectionHeading';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
 
@@ -28,6 +29,49 @@ const FEATURED_TOOLS = [
 function driveEmbedUrl(url) {
   const match = url.match(/\/file\/d\/([^/]+)/);
   return match ? `https://drive.google.com/file/d/${match[1]}/preview` : url;
+}
+
+const COURSE_LEVEL_GROUPS = ["Undergraduate", "Postgraduate"];
+
+function courseGroup(level) {
+  return String(level || '').toLowerCase().startsWith('under') ? "Undergraduate" : "Postgraduate";
+}
+
+function CourseCodeButton({ course }) {
+  const hasUrl = /^https?:\/\//i.test(course.url || '');
+  const content = (
+    <>
+      <span className="inline-flex items-center gap-1.5 font-heading font-bold text-sm text-gold">
+        {course.code}
+        {hasUrl && <ExternalLink className="w-3.5 h-3.5" />}
+      </span>
+      <span className="text-xs sm:text-sm text-muted-foreground leading-snug">{course.title}</span>
+      {!hasUrl && (
+        <span className="text-[10px] uppercase tracking-wide text-muted-foreground/80">Under development</span>
+      )}
+    </>
+  );
+  if (hasUrl) {
+    return (
+      <a
+        href={course.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        title={`Open ${course.code} on CanvasLite`}
+        className="flex flex-col gap-1.5 bg-card border border-border rounded-xl px-4 py-3.5 hover:border-gold/60 hover:shadow-md transition-all"
+      >
+        {content}
+      </a>
+    );
+  }
+  return (
+    <div
+      aria-disabled="true"
+      className="flex flex-col gap-1.5 bg-card/60 border border-border/60 rounded-xl px-4 py-3.5 opacity-70 cursor-not-allowed"
+    >
+      {content}
+    </div>
+  );
 }
 
 function FeaturedToolCard({ tool, onSelect, onPlayVideo }) {
@@ -86,17 +130,24 @@ export default function Software() {
   const [toolLoading, setToolLoading] = useState(true);
   const [videoLoading, setVideoLoading] = useState(true);
   const [cmsTools, setCmsTools] = useState(softwareTools);
+  const [cmsCourseCodes, setCmsCourseCodes] = useState(courseCodes);
   const [cmsVideos, setCmsVideos] = useState(tutorialVideos);
   const [toolsLoaded, setToolsLoaded] = useState(false);
   const [videosLoaded, setVideosLoaded] = useState(false);
   const toolIframeRef = useRef(null);
   const videoIframeRef = useRef(null);
+  const { data: pageContent } = useSiteContent('software');
+  const moodleUrl = pageContent.moodleUrl || DEFAULT_SOFTWARE_TEXT.moodleUrl;
+  const moodleLabel = pageContent.moodleButtonLabel || DEFAULT_SOFTWARE_TEXT.moodleButtonLabel;
 
   useEffect(() => {
     let active = true;
     fetchCmsSoftwareTools().then(items => {
       if (active) setCmsTools(items);
       setToolsLoaded(true);
+    });
+    fetchCmsCourseCodes().then(items => {
+      if (active) setCmsCourseCodes(items);
     });
     fetchCmsTutorialVideos().then(items => {
       if (active) setCmsVideos(items);
@@ -177,6 +228,42 @@ export default function Software() {
               />
             ))}
           </div>
+        </div>
+
+        {/* Course codes */}
+        <div className="mb-16">
+          <SectionHeading
+            title="Course Codes (CanvasLite)"
+            subtitle="Registered through a Course Participation tab? Click your course to open its CanvasLite page."
+          />
+          {COURSE_LEVEL_GROUPS.map(group => {
+            const courses = cmsCourseCodes.filter(c => courseGroup(c.level) === group);
+            if (courses.length === 0) return null;
+            return (
+              <div key={group} className="mb-8 last:mb-0">
+                <h3 className="font-heading text-lg sm:text-xl font-semibold mb-4 flex items-center gap-2">
+                  <span className="h-1 w-6 bg-gold rounded-full" />
+                  {group}
+                </h3>
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+                  {courses.map(course => (
+                    <CourseCodeButton key={course.id} course={course} />
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+          {moodleUrl && (
+            <a
+              href={moodleUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-gold text-navy font-semibold text-sm hover:bg-gold/90 transition-colors"
+            >
+              {moodleLabel}
+              <ExternalLink className="w-4 h-4" />
+            </a>
+          )}
         </div>
 
         {/* Tutorial Videos */}

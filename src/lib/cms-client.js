@@ -2,6 +2,7 @@ import { ADMIN_API_URL } from '@/lib/admin-config';
 import {
   publications as localPublications,
   softwareTools as localSoftwareTools,
+  courseCodes as localCourseCodes,
   tutorialVideos as localTutorialVideos,
   galleryImages as localGalleryImages,
   trainingProgrammes as localTrainingProgrammes,
@@ -16,12 +17,14 @@ const CACHE_TTL_BY_TAB = {
   About_Interests: 60 * 1000,
   About_Associations: 60 * 1000,
   Services: 60 * 1000,
+  Course_Codes: 60 * 1000,
 };
 const SLOW_FETCH_MS = 3000;
 
 const TAB_LOCAL_FALLBACKS = {
   Announcements: [],
   Software_Tools: localSoftwareTools,
+  Course_Codes: localCourseCodes,
   Tutorial_Videos: localTutorialVideos,
   Publications: localPublications,
   Gallery: localGalleryImages,
@@ -178,6 +181,24 @@ export function fetchCmsSoftwareTools() {
   return fetchCmsTab('Software_Tools').then(items =>
     items.filter(isActive).map(normalizeSoftwareTool)
   );
+}
+
+export function normalizeCourseCode(item) {
+  return {
+    id: item.Id || item.id || String(item.Code || item.code || '').replace(/\s+/g, '-').toLowerCase(),
+    level: item.Level || item.level || 'Undergraduate',
+    code: item.Code || item.code || '',
+    title: item.Title || item.title || '',
+    url: item.URL || item.url || '',
+    active: isActive(item),
+  };
+}
+
+export function fetchCmsCourseCodes() {
+  return fetchCmsTab('Course_Codes').then(items => {
+    const list = items.filter(isActive).map(normalizeCourseCode);
+    return list.length > 0 ? list : localCourseCodes.map(normalizeCourseCode);
+  });
 }
 
 export function fetchCmsTutorialVideos() {

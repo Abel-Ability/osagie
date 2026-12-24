@@ -23,7 +23,7 @@ function LayoutInner() {
   const { dark, toggle } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
-  const { isOpen, close } = useServiceRequest();
+  const { isOpen, type: requestType, close } = useServiceRequest();
 
   useEffect(() => {
     if (location.pathname.startsWith('/admin')) return;
@@ -49,7 +49,7 @@ function LayoutInner() {
         <Outlet context={{ openHireMe }} />
       </main>
       <Footer />
-      <ServiceRequestModal isOpen={isOpen} onClose={close} />
+      <ServiceRequestModal isOpen={isOpen} type={requestType} onClose={close} />
     </div>
   );
 }

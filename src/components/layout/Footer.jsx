@@ -1,6 +1,5 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ExternalLink } from 'lucide-react';
 import { useSiteContent } from '@/lib/cms-client';
 import { DEFAULT_FOOTER } from '@/lib/site-content-defaults';
 
@@ -25,22 +24,20 @@ export default function Footer() {
         <div className="flex flex-col md:flex-row gap-8 justify-between">
           {/* Connect */}
           <div>
-            <h4 className="font-heading font-semibold mb-4 text-sm uppercase tracking-wider text-gold">Connect</h4>
-            <ul className="space-y-2">
+            <h4 className="font-heading font-semibold mb-3 text-xs uppercase tracking-wider text-gold">Connect</h4>
+            <div className="flex flex-wrap gap-4">
               {socialLinks.map(link => (
-                <li key={link.name}>
-                  <a
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-sm text-muted-foreground hover:text-gold transition-colors inline-flex items-center gap-1.5"
-                  >
-                    {link.name}
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                </li>
+                <a
+                  key={link.name}
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs text-muted-foreground hover:text-gold transition-colors whitespace-nowrap"
+                >
+                  {link.name}
+                </a>
               ))}
-            </ul>
+            </div>
           </div>
         </div>
 

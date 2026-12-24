@@ -13,11 +13,14 @@ export default function FeaturedPublications() {
       title={<>Latest <span className="text-gold">Publications</span></>}
       items={latest}
       dotLabel="publication"
-      className="!py-10 md:!py-12"
+      className="!py-5 md:!py-6"
       contentClassName="max-w-2xl"
       compact
+      headerClassName="mb-4"
+      dotsClassName="mt-4"
+      footerClassName="mt-4"
       renderSlide={pub => (
-        <div className="text-center bg-white/5 border border-white/10 rounded-2xl px-5 py-6 sm:px-8 sm:py-7">
+        <div className="text-center bg-white/5 border border-white/10 rounded-2xl px-5 py-4 sm:px-8 sm:py-5">
           <span className="inline-block text-[10px] sm:text-xs font-semibold uppercase tracking-[0.2em] text-gold/80 mb-1.5">
             {pub.tag} · {pub.year}
           </span>

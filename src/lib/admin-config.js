@@ -142,9 +142,9 @@ export const ADMIN_APPS = [
   },
   {
     id: 'tetfund-research-data-collection-form-v2',
-    name: 'TETFund Research Data Collection Form (v2)',
+    name: 'TETFund Research Data Collection Form',
     url: 'https://script.google.com/macros/s/AKfycbxx5lBzMdx0juIfpAzwB_VPQAD-heqOKNirco5PuB9yntgEmBCgYd_aqI7iVeo_NBYQ/exec',
-    description: 'TETFund research data collection form (second instance).',
+    description: 'TETFund research data collection form.',
     roles: ['admin', 'coordinator'],
   },
   {

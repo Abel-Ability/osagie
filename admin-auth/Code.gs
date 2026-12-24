@@ -11,7 +11,10 @@ const FAIL_PREFIX = 'osagie_fail_';
 const ERR_SESSION = { success: false, error: 'SESSION_INVALID', message: 'Your session has expired. Please sign in again.' };
 const ERR_FORBIDDEN = { success: false, error: 'FORBIDDEN', message: 'You do not have access to this resource.' };
 
-const CMS_TABS = ['Announcements', 'Software_Tools', 'Tutorial_Videos', 'Publications', 'Gallery', 'Training', 'Admin_Apps', 'Site_Content'];
+const CMS_TABS = [
+  'Announcements', 'Software_Tools', 'Tutorial_Videos', 'Publications', 'Gallery', 'Training', 'Admin_Apps',
+  'Site_Content', 'About_Qualifications', 'About_Interests', 'About_Associations', 'Services',
+];
 const CMS_HEADERS = {
   Announcements: ['Id', 'Date', 'Title', 'Content', 'Category', 'Notes', 'Active'],
   Software_Tools: ['Id', 'Title', 'Content', 'Image', 'Notes', 'URL', 'Active'],
@@ -21,6 +24,10 @@ const CMS_HEADERS = {
   Training: ['Id', 'Title', 'Content', 'Notes', 'Active'],
   Admin_Apps: ['Id', 'Title', 'Content', 'Notes', 'URL', 'Active'],
   Site_Content: ['Id', 'Page', 'Section', 'Label', 'Value', 'Active', 'Order'],
+  About_Qualifications: ['Id', 'Degree', 'Field', 'Institution', 'Year', 'Active'],
+  About_Interests: ['Id', 'Title', 'Description', 'Active'],
+  About_Associations: ['Id', 'Title', 'Active'],
+  Services: ['Id', 'Icon', 'Title', 'Content', 'Notes', 'Active'],
 };
 const ERR_INVALID_TAB = { success: false, message: 'Invalid CMS tab.' };
 const ERR_ITEM_NOT_FOUND = { success: false, message: 'Item not found.' };
@@ -402,9 +409,12 @@ function cmsList(tab) {
     return item;
   });
   items.sort(function (a, b) {
-    var ao = parseInt(a.Year || a.order, 10) || 0;
-    var bo = parseInt(b.Year || b.order, 10) || 0;
-    return bo - ao;
+    if (tab === 'Publications') {
+      var ay = parseInt(a.Year, 10) || 0;
+      var by = parseInt(b.Year, 10) || 0;
+      return by - ay;
+    }
+    return (parseInt(a.Id, 10) || 0) - (parseInt(b.Id, 10) || 0);
   });
   return { success: true, tab: tab, items: items };
 }
@@ -418,8 +428,17 @@ function cmsAdd(token, tab, item) {
     var sh = cmsSheet_(tab);
     var data = cmsReadRows_(tab);
     var headers = data.headers;
-    var nextId = data.rows.length + 1;
-    var active = item.active === undefined || item.active === null ? 'yes' : (item.active ? 'yes' : 'no');
+    var maxId = 0;
+    for (var m = 0; m < data.rows.length; m++) {
+      var n = parseInt(data.rows[m].Id, 10) || 0;
+      if (n > maxId) maxId = n;
+    }
+    var nextId = maxId + 1;
+    var active = 'yes';
+    if (item.active !== undefined && item.active !== null) active = item.active ? 'yes' : 'no';
+    else if (item.Active !== undefined && item.Active !== null) {
+      active = (item.Active === true || item.Active === 'yes' || item.Active === 'true' || item.Active === 1) ? 'yes' : 'no';
+    }
     var values = {};
     for (var i = 0; i < headers.length; i++) {
       var h = headers[i];
@@ -458,7 +477,7 @@ function cmsUpdate(token, tab, id, updates) {
       var colIdx = headers.indexOf(h);
       if (colIdx < 0) continue;
       var val = updatesObj[h];
-      if (h === 'Active') val = val ? 'yes' : 'no';
+      if (h === 'Active') val = (val === true || val === 'yes' || val === 'true' || val === 1) ? 'yes' : 'no';
       else val = String(val);
       sh.getRange(row, colIdx + 1).setValue(val);
     }

@@ -16,6 +16,10 @@ const TAB_LABELS = {
   Gallery: 'Gallery',
   Training: 'Training Programmes',
   Admin_Apps: 'Admin Apps',
+  About_Qualifications: 'About — Academic Qualifications',
+  About_Interests: 'About — Research Interests',
+  About_Associations: 'About — Professional Associations',
+  Services: 'Services — Service Cards',
 };
 
 const TAB_ICONS = {
@@ -26,12 +30,17 @@ const TAB_ICONS = {
   Gallery: Plus,
   Training: Plus,
   Admin_Apps: Plus,
+  About_Qualifications: Plus,
+  About_Interests: Plus,
+  About_Associations: Plus,
+  Services: Plus,
 };
 
 const DEFAULT_FORM = {
   Id: '', Title: '', Content: '', Notes: '', URL: '', Active: true,
   Date: '', Category: '', Image: '', Year: '', Authors: '',
-  Journal: '', Abstract: '',
+  Journal: '', Abstract: '', Degree: '', Field: '', Institution: '',
+  Description: '', Icon: '',
 };
 
 const FIELD_CONFIG = {
@@ -94,6 +103,29 @@ const FIELD_CONFIG = {
     { key: 'Value', label: 'Value', placeholder: 'Enter the text content', type: 'text', multiline: true },
     { key: 'Active', label: 'Active / Visible', type: 'checkbox' },
     { key: 'Order', label: 'Order', placeholder: 'Sort order', type: 'number' },
+  ],
+  About_Qualifications: [
+    { key: 'Degree', label: 'Degree', placeholder: 'e.g. PhD', type: 'text', required: true },
+    { key: 'Field', label: 'Field', placeholder: 'e.g. Geophysics', type: 'text' },
+    { key: 'Institution', label: 'Institution', placeholder: 'e.g. Universiti Sains Malaysia', type: 'text' },
+    { key: 'Year', label: 'Year', placeholder: 'e.g. 2020', type: 'text' },
+    { key: 'Active', label: 'Active / Visible', type: 'checkbox' },
+  ],
+  About_Interests: [
+    { key: 'Title', label: 'Name', placeholder: 'e.g. Seismology', type: 'text', required: true },
+    { key: 'Description', label: 'Description', placeholder: 'Description', type: 'text', multiline: true },
+    { key: 'Active', label: 'Active / Visible', type: 'checkbox' },
+  ],
+  About_Associations: [
+    { key: 'Title', label: 'Name', placeholder: 'e.g. Nigeria Institute of Physics (MNIP)', type: 'text', required: true },
+    { key: 'Active', label: 'Active / Visible', type: 'checkbox' },
+  ],
+  Services: [
+    { key: 'Icon', label: 'Icon', placeholder: 'Map, Activity, BarChart3, Briefcase, GraduationCap, Users, FolderKanban, Globe', type: 'text' },
+    { key: 'Title', label: 'Title', placeholder: 'Title', type: 'text', required: true },
+    { key: 'Content', label: 'Description', placeholder: 'Description', type: 'text', multiline: true },
+    { key: 'Notes', label: 'Subservices', placeholder: 'Subservices (semicolon separated)', type: 'text', multiline: true },
+    { key: 'Active', label: 'Active / Visible', type: 'checkbox' },
   ],
 };
 

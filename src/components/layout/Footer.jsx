@@ -1,6 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ExternalLink } from 'lucide-react';
+import { useSiteContent } from '@/lib/cms-client';
+import { DEFAULT_FOOTER } from '@/lib/site-content-defaults';
 
 const socialLinks = [
   { name: "LinkedIn", url: "https://www.linkedin.com/in/abel-o-0a743063/" },
@@ -12,6 +14,11 @@ const socialLinks = [
 ];
 
 export default function Footer() {
+  const { data: content } = useSiteContent('footer');
+  const copyright = content.copyright || DEFAULT_FOOTER.copyright;
+  const disclaimer = content.disclaimer || DEFAULT_FOOTER.disclaimer;
+  const creditName = content.creditName || DEFAULT_FOOTER.creditName;
+
   return (
     <footer className="bg-card border-t border-border mt-auto">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-24 sm:py-12">
@@ -46,14 +53,14 @@ export default function Footer() {
               referrerPolicy="no-referrer"
             />
             <p className="text-xs text-muted-foreground">
-              © 2026 Capacity Building and Support (CBS). All rights reserved.
+              {copyright}
             </p>
           </div>
           <p className="text-xs text-muted-foreground text-center max-w-2xl">
-            This website and its content are protected by copyright law. Unauthorized copying, reproduction, or distribution of any part of this website is strictly prohibited.
+            {disclaimer}
           </p>
           <p className="text-xs text-muted-foreground text-center">
-            Dr. Abel U. Osagie |{' '}
+            {creditName} |{' '}
             <Link to="/terms" className="hover:text-gold transition-colors">Terms of Service</Link>
           </p>
         </div>

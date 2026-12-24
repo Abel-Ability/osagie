@@ -1,5 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { services } from '@/lib/publications-data';
+import { services as defaultServices } from '@/lib/publications-data';
+import { useSiteContent, useCmsItems, normalizeServiceCard } from '@/lib/cms-client';
+import { DEFAULT_SERVICES_TEXT } from '@/lib/site-content-defaults';
 import { Map, Activity, BarChart3, Briefcase, GraduationCap, Users, FolderKanban, Globe, ChevronDown, ChevronUp, Send, X, Loader2 } from 'lucide-react';
 import SectionHeading from '@/components/shared/SectionHeading';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
@@ -12,7 +14,7 @@ const iconMap = { Map, Activity, BarChart3, Briefcase, GraduationCap, Users, Fol
 function ServiceCard({ service }) {
   const { ref, isVisible } = useScrollReveal();
   const [expanded, setExpanded] = useState(false);
-  const Icon = iconMap[service.icon];
+  const Icon = iconMap[service.icon] || Globe;
 
   return (
     <div
@@ -54,6 +56,14 @@ export default function Services() {
   const [qtiLoading, setQtiLoading] = useState(true);
   const iframeRef = useRef(null);
   const { open: openServiceModal } = useServiceRequest();
+  const { data: content } = useSiteContent('services');
+  const services = useCmsItems('Services', normalizeServiceCard, defaultServices);
+  const freeHeading = content.freeHeading || DEFAULT_SERVICES_TEXT.freeHeading;
+  const freeSubtitle = content.freeSubtitle || DEFAULT_SERVICES_TEXT.freeSubtitle;
+  const qtiTitle = content.qtiTitle || DEFAULT_SERVICES_TEXT.qtiTitle;
+  const qtiDescription = content.qtiDescription || DEFAULT_SERVICES_TEXT.qtiDescription;
+  const proHeading = content.proHeading || DEFAULT_SERVICES_TEXT.proHeading;
+  const proSubtitle = content.proSubtitle || DEFAULT_SERVICES_TEXT.proSubtitle;
 
   useEffect(() => {
     if (!qtiModalOpen) return;
@@ -82,14 +92,14 @@ export default function Services() {
     <div className="py-12 sm:py-20 px-4">
       <div className="max-w-7xl mx-auto">
         {/* Free Services */}
-        <SectionHeading title="Free Services" subtitle="Tools available to everyone at no cost" />
+        <SectionHeading title={freeHeading} subtitle={freeSubtitle} />
         <div
           onClick={openQtiModal}
           className="bg-card border border-border rounded-xl p-6 hover:border-gold/40 hover:shadow-lg transition-all duration-500 cursor-pointer mb-20"
         >
-          <h3 className="font-heading text-xl font-semibold mb-2">Convert Texts to QTI</h3>
+          <h3 className="font-heading text-xl font-semibold mb-2">{qtiTitle}</h3>
           <p className="text-sm text-muted-foreground mb-4">
-            Converts plain text questions into QTI (Question & Test Interoperability) format for Learning Management Systems.
+            {qtiDescription}
           </p>
           <ul className="flex flex-wrap gap-2">
             {["Supports multiple question types", "LMS-compatible export", "Batch processing", "Automatic formatting", "Error validation"].map((f, i) => (
@@ -102,7 +112,7 @@ export default function Services() {
         </div>
 
         {/* Professional Services */}
-        <SectionHeading title="Professional Services" subtitle="Comprehensive solutions spanning research, technology, training, and consultancy" />
+        <SectionHeading title={proHeading} subtitle={proSubtitle} />
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
           {services.map(s => (
             <ServiceCard key={s.id} service={s} />
@@ -125,7 +135,7 @@ export default function Services() {
           <div className="relative bg-card w-full max-w-5xl rounded-2xl shadow-2xl flex flex-col overflow-hidden h-[90dvh] sm:h-[85vh]">
             <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-navy">
               <h3 className="font-heading font-bold text-base md:text-lg text-gold truncate pr-2">
-                Convert Texts to QTI
+                {qtiTitle}
               </h3>
               <button onClick={closeQtiModal} className="p-2 rounded-lg hover:bg-white/10 transition-colors shrink-0" aria-label="Close">
                 <X className="w-5 h-5 text-white" />

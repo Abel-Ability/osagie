@@ -12,6 +12,10 @@ const CACHE_PREFIX = 'osagie_cms_';
 const CACHE_TTL_MS = 10 * 60 * 1000;
 const CACHE_TTL_BY_TAB = {
   Site_Content: 60 * 1000,
+  About_Qualifications: 60 * 1000,
+  About_Interests: 60 * 1000,
+  About_Associations: 60 * 1000,
+  Services: 60 * 1000,
 };
 const SLOW_FETCH_MS = 3000;
 
@@ -24,6 +28,10 @@ const TAB_LOCAL_FALLBACKS = {
   Training: localTrainingProgrammes,
   Admin_Apps: [],
   Site_Content: [],
+  About_Qualifications: [],
+  About_Interests: [],
+  About_Associations: [],
+  Services: [],
 };
 
 export function cmsCacheKey(tab) {
@@ -237,6 +245,65 @@ export function useSiteContent(page, section) {
   }, [page, section]);
 
   return { data, loaded };
+}
+
+export function normalizeQualification(item) {
+  return {
+    id: item.Id || String(item.Degree || '').replace(/\s+/g, '-').toLowerCase(),
+    degree: item.Degree || item.degree || '',
+    field: item.Field || item.field || '',
+    institution: item.Institution || item.institution || '',
+    year: String(item.Year || item.year || ''),
+    active: isActive(item),
+  };
+}
+
+export function normalizeInterest(item) {
+  return {
+    id: item.Id || String(item.Title || '').replace(/\s+/g, '-').toLowerCase(),
+    name: item.Title || item.title || '',
+    description: item.Description || item.description || '',
+    active: isActive(item),
+  };
+}
+
+export function normalizeAssociation(item) {
+  return {
+    id: item.Id || String(item.Title || '').replace(/\s+/g, '-').toLowerCase(),
+    name: item.Title || item.title || '',
+    active: isActive(item),
+  };
+}
+
+export function normalizeServiceCard(item) {
+  return {
+    id: item.Id || String(item.Title || '').replace(/\s+/g, '-').toLowerCase(),
+    title: item.Title || item.title || '',
+    description: item.Content || item.content || '',
+    icon: item.Icon || item.icon || 'Globe',
+    subservices: item.Notes ? String(item.Notes).split(';').map(s => s.trim()).filter(Boolean) : [],
+    active: isActive(item),
+  };
+}
+
+/**
+ * Load a CMS list tab. Uses the local fallback when the tab has no active rows.
+ * `normalize` and `fallback` must be stable references (module-level values).
+ */
+export function useCmsItems(tab, normalize, fallback) {
+  const [items, setItems] = useState(fallback);
+
+  useEffect(() => {
+    let active = true;
+    fetchCmsTab(tab).then(rows => {
+      if (!active) return;
+      const list = rows.filter(isActive).map(normalize);
+      if (list.length > 0) setItems(list);
+    });
+    return () => { active = false; };
+  }, [tab, normalize, fallback]);
+
+  return items;
 }
 
 export const CMS_TABS = Object.keys(TAB_LOCAL_FALLBACKS);

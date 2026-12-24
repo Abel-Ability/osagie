@@ -2,6 +2,7 @@ import React from 'react';
 import { useAnimatedCounter } from '@/hooks/useAnimatedCounter';
 import { GraduationCap, BookOpen, Code2, Globe } from 'lucide-react';
 import { useSiteContent } from '@/lib/cms-client';
+import { DEFAULT_STATS } from '@/lib/site-content-defaults';
 
 function StatItem({ icon: Icon, value, suffix, label }) {
   const { count, ref } = useAnimatedCounter(value);
@@ -19,21 +20,21 @@ function StatItem({ icon: Icon, value, suffix, label }) {
 export default function StatsBar() {
   const { data: statsContent } = useSiteContent('home', 'stats');
 
-  const getStat = (label, defaultValue, defaultSuffix, defaultLabel) => {
+  const getStat = label => {
+    const fallback = DEFAULT_STATS[label];
     const item = statsContent[label];
-    if (!item) return { value: defaultValue, suffix: defaultSuffix, label: defaultLabel };
-    const parts = String(item).split('|');
+    const parts = item ? String(item).split('|') : [];
     return {
-      value: parseInt(parts[0], 10) || defaultValue,
-      suffix: parts[1] || defaultSuffix,
-      label: parts[2] || defaultLabel,
+      value: parseInt(parts[0], 10) || parseInt(fallback.value, 10),
+      suffix: parts[1] || fallback.suffix,
+      label: parts[2] || fallback.label,
     };
   };
 
-  const teaching = getStat('teachingYears', 20, '+', 'Years Teaching');
-  const publications = getStat('publicationsCount', 40, '+', 'Publications');
-  const software = getStat('softwareToolsCount', 30, '+', 'Software Tools');
-  const countries = getStat('countriesServed', 8, '+', 'Countries Served');
+  const teaching = getStat('teachingYears');
+  const publications = getStat('publicationsCount');
+  const software = getStat('softwareToolsCount');
+  const countries = getStat('countriesServed');
 
   return (
     <section className="bg-card border-y border-border">

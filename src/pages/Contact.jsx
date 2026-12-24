@@ -11,6 +11,8 @@ import SectionHeading from '@/components/shared/SectionHeading';
 import AcademicProfileLinks from '@/components/shared/AcademicProfileLinks';
 import { submitFormSpark } from '@/lib/formspark';
 import { trainingProgrammes } from '@/lib/publications-data';
+import { useSiteContent } from '@/lib/cms-client';
+import { DEFAULT_CONTACT } from '@/lib/site-content-defaults';
 
 const CONTACT_FORM_ID = 'r8P1mA59S';
 
@@ -37,6 +39,15 @@ export default function Contact() {
   const [serviceAmount, setServiceAmount] = useState('');
   const [trainingCurrency, setTrainingCurrency] = useState('');
   const [trainingAmount, setTrainingAmount] = useState('');
+
+  const { data: content } = useSiteContent('contact');
+  const heading = content.heading || DEFAULT_CONTACT.heading;
+  const subtitle = content.subtitle || DEFAULT_CONTACT.subtitle;
+  const email = content.email || DEFAULT_CONTACT.email;
+  const whatsapp = content.whatsapp || DEFAULT_CONTACT.whatsapp;
+  const institution = content.institution || DEFAULT_CONTACT.institution;
+  const successMessage = content.successMessage || DEFAULT_CONTACT.successMessage;
+  const whatsappLink = `https://wa.me/${whatsapp.replace(/\D/g, '')}`;
 
   useEffect(() => {
     if (location.state?.service) {
@@ -77,7 +88,7 @@ export default function Contact() {
   return (
     <div className="py-12 sm:py-20 px-4">
       <div className="max-w-6xl mx-auto">
-        <SectionHeading title="Register Interest" subtitle="I welcome collaborations, research partnerships, and professional engagements" />
+        <SectionHeading title={heading} subtitle={subtitle} />
 
         <div className="grid lg:grid-cols-5 gap-8">
           <div className="lg:col-span-3 bg-card border border-border rounded-2xl p-6 sm:p-8">
@@ -86,7 +97,7 @@ export default function Contact() {
                 <CheckCircle className="w-16 h-16 text-green-500" />
                 <h3 className="font-heading text-xl font-semibold">Message Sent!</h3>
                 <p className="text-center text-muted-foreground max-w-sm">
-                  Thank you for reaching out. I will respond within 24–48 hours.
+                  {successMessage}
                 </p>
                 <Button onClick={() => { setSubmitted(false); formRef.current?.reset(); setSelectedService(''); setSelectedTraining(''); setWantService(false); setWantTraining(false); setExpectedDate(''); setExpectedStartDate(''); setServiceCurrency(''); setServiceAmount(''); setTrainingCurrency(''); setTrainingAmount(''); }} variant="outline" className="mt-4">
                   Send Another Message
@@ -192,22 +203,22 @@ export default function Contact() {
             <div className="bg-card border border-border rounded-2xl p-6">
               <h3 className="font-heading text-lg font-semibold mb-5">Contact Information</h3>
               <div className="space-y-4">
-                <a href="mailto:abel.osagie@uniabuja.edu.ng" className="flex items-start gap-3 group">
+                <a href={`mailto:${email}`} className="flex items-start gap-3 group">
                   <div className="w-10 h-10 rounded-lg bg-gold/10 flex items-center justify-center shrink-0">
                     <Mail className="w-5 h-5 text-gold" />
                   </div>
                   <div className="min-w-0">
                     <p className="text-sm font-medium">Email</p>
-                    <p className="text-sm text-muted-foreground group-hover:text-gold transition-colors break-all">abel.osagie@uniabuja.edu.ng</p>
+                    <p className="text-sm text-muted-foreground group-hover:text-gold transition-colors break-all">{email}</p>
                   </div>
                 </a>
-                <a href="https://wa.me/2348122100528" target="_blank" rel="noopener noreferrer" className="flex items-start gap-3 group">
+                <a href={whatsappLink} target="_blank" rel="noopener noreferrer" className="flex items-start gap-3 group">
                   <div className="w-10 h-10 rounded-lg bg-gold/10 flex items-center justify-center shrink-0">
                     <Phone className="w-5 h-5 text-gold" />
                   </div>
                   <div>
                     <p className="text-sm font-medium">WhatsApp</p>
-                    <p className="text-sm text-muted-foreground group-hover:text-gold transition-colors">+234 8122 100 528</p>
+                    <p className="text-sm text-muted-foreground group-hover:text-gold transition-colors">{whatsapp}</p>
                   </div>
                 </a>
                 <div className="flex items-start gap-3">
@@ -216,7 +227,7 @@ export default function Contact() {
                   </div>
                   <div>
                     <p className="text-sm font-medium">Institution</p>
-                    <p className="text-sm text-muted-foreground">University of Abuja, Nigeria</p>
+                    <p className="text-sm text-muted-foreground">{institution}</p>
                   </div>
                 </div>
               </div>

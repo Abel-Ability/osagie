@@ -101,6 +101,8 @@ export const DEFAULT_INTERESTS = [
 ];
 
 export const DEFAULT_SERVICES_TEXT = {
+  servicesHeading: 'Services',
+  servicesSubtitle: 'Free tools, training, and professional consultancy spanning GIS, geophysics, data analytics, and research support.',
   freeHeading: 'Free Services',
   freeSubtitle: 'Tools available to everyone at no cost',
   qtiTitle: 'Convert Texts to QTI',
@@ -108,6 +110,8 @@ export const DEFAULT_SERVICES_TEXT = {
     'Converts plain text questions into QTI (Question & Test Interoperability) format for Learning Management Systems.',
   proHeading: 'Professional Services',
   proSubtitle: 'Comprehensive solutions spanning research, technology, training, and consultancy',
+  ctaHeading: 'Let’s discuss your project',
+  ctaSubtitle: 'Tell me what you need. I will reply with a clear plan, a fair price and the next step.',
 };
 
 export const DEFAULT_CONTACT = {

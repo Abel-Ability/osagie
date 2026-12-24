@@ -1,9 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { services as defaultServices } from '@/lib/publications-data';
 import { useSiteContent, useCmsItems, normalizeServiceCard } from '@/lib/cms-client';
 import { DEFAULT_SERVICES_TEXT } from '@/lib/site-content-defaults';
-import { Map, Activity, BarChart3, Briefcase, GraduationCap, Users, FolderKanban, Globe, ChevronDown, ChevronUp, Send, X, Loader2 } from 'lucide-react';
-import SectionHeading from '@/components/shared/SectionHeading';
+import { Map, Activity, BarChart3, Briefcase, GraduationCap, Users, FolderKanban, Globe, ChevronDown, ChevronUp, Send, ArrowRight, X, Loader2, Sparkles } from 'lucide-react';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
 import { useServiceRequest } from '@/context/ServiceRequestContext';
 
@@ -11,43 +11,125 @@ const GAS_URL_QTI = "https://script.google.com/macros/s/AKfycbwkos6iraGXj2xJ2wNH
 
 const iconMap = { Map, Activity, BarChart3, Briefcase, GraduationCap, Users, FolderKanban, Globe };
 
-function ServiceCard({ service }) {
+const assetUrl = (path) => `${import.meta.env.BASE_URL || "/"}${path.replace(/^\//, "")}`;
+
+const SERVICE_IMAGES = {
+  'gis-mapping': 'gis-mapping.jpg',
+  'geophysical-surveys': 'geophysical-surveys.jpg',
+  'data-analytics': 'data-analytics.jpg',
+  'consultancy': 'consultancy.jpg',
+  'training-capacity-building': 'training-capacity-building.jpg',
+  'conference-management': 'conference-management.jpg',
+  'project-management': 'project-management.jpg',
+  'web-design': 'web-design.jpg',
+};
+
+const SERVICE_LABELS = {
+  'gis-mapping': 'For researchers, planners and organisations',
+  'geophysical-surveys': 'For hydrogeologists, engineers and exploration teams',
+  'data-analytics': 'For academics and industry teams',
+  'consultancy': 'For institutions, projects and researchers',
+  'training-capacity-building': 'For individuals, departments and organisations',
+  'conference-management': 'For conference organisers and associations',
+  'project-management': 'For research and ICT projects',
+  'web-design': 'For institutions, businesses and educators',
+};
+
+const FREE_QTI_POINTS = [
+  'Supports multiple question types',
+  'LMS-compatible export',
+  'Batch processing',
+  'Automatic formatting',
+  'Error validation',
+];
+
+function slugify(text) {
+  return String(text || '')
+    .toLowerCase()
+    .replace(/&/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+function ServiceRow({ item, index }) {
   const { ref, isVisible } = useScrollReveal();
   const [expanded, setExpanded] = useState(false);
-  const Icon = iconMap[service.icon] || Globe;
+  const Icon = iconMap[item.icon] || Globe;
+  const reverse = index % 2 === 1;
+  const imageSrc = item.image ? assetUrl(`/services/${item.image}`) : null;
 
   return (
-    <div
+    <article
       ref={ref}
-      className={`bg-card border border-border rounded-xl p-6 hover:border-gold/40 hover:shadow-md transition-all duration-500 flex flex-col ${
+      className={`grid md:grid-cols-2 gap-8 md:gap-14 items-center py-10 sm:py-14 border-t border-border transition-all duration-700 ${
         isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
       }`}
     >
-      <div className="w-14 h-14 rounded-xl bg-gold/10 flex items-center justify-center mb-5">
-        <Icon className="w-7 h-7 text-gold" />
+      <div className={reverse ? 'md:order-2' : ''}>
+        <div className="flex items-center gap-3 mb-4">
+          <span className="font-heading text-sm font-bold tracking-widest text-gold">({item.number})</span>
+          {item.free && (
+            <span className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wide bg-gold/15 text-gold rounded-full px-2.5 py-1">
+              <Sparkles className="w-3 h-3" /> Free
+            </span>
+          )}
+        </div>
+        <p className="text-xs sm:text-sm text-muted-foreground mb-2">{item.label}</p>
+        <h3 className="text-display-sm font-bold mb-3">{item.title}</h3>
+        <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">{item.description}</p>
+
+        {item.points?.length > 0 && (
+          <>
+            <button
+              type="button"
+              onClick={() => setExpanded(!expanded)}
+              aria-expanded={expanded}
+              className="mt-5 inline-flex items-center gap-1 text-sm font-medium text-gold hover:underline"
+            >
+              {expanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+              {expanded ? 'Show less' : 'See what is included'}
+            </button>
+            {expanded && (
+              <ul className="mt-4 grid sm:grid-cols-2 gap-x-6 gap-y-2">
+                {item.points.map((point, i) => (
+                  <li key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
+                    <span className="w-1.5 h-1.5 rounded-full bg-gold shrink-0 mt-1.5" />
+                    {point}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
+        )}
+
+        <button
+          type="button"
+          onClick={item.onAction}
+          className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-gold hover:underline"
+        >
+          {item.actionLabel} <ArrowRight className="w-4 h-4" />
+        </button>
       </div>
-      <h3 className="text-display-sm font-semibold mb-2">{service.title}</h3>
-      <p className="text-sm text-muted-foreground mb-4 flex-1">{service.description}</p>
 
-      <button
-        onClick={() => setExpanded(!expanded)}
-        className="inline-flex items-center gap-1 text-sm text-gold hover:underline mb-4"
-      >
-        {expanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-        {expanded ? 'Hide Details' : 'Learn More'}
-      </button>
-
-      {expanded && (
-        <ul className="space-y-2 mb-4 pl-1">
-          {service.subservices.map((s, i) => (
-            <li key={i} className="flex items-center gap-2 text-sm text-muted-foreground">
-              <span className="w-1.5 h-1.5 rounded-full bg-gold shrink-0" />
-              {s}
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
+      <div className={reverse ? 'md:order-1' : ''}>
+        {imageSrc ? (
+          <div className="rounded-2xl overflow-hidden border border-border bg-muted aspect-[4/3] shadow-sm">
+            <img
+              src={imageSrc}
+              alt={item.title}
+              loading="lazy"
+              className="w-full h-full object-cover"
+            />
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-border bg-card aspect-[4/3] flex items-center justify-center">
+            <div className="w-20 h-20 rounded-2xl bg-gold/10 flex items-center justify-center">
+              <Icon className="w-10 h-10 text-gold" />
+            </div>
+          </div>
+        )}
+      </div>
+    </article>
   );
 }
 
@@ -58,12 +140,13 @@ export default function Services() {
   const { open: openServiceModal } = useServiceRequest();
   const { data: content } = useSiteContent('services');
   const services = useCmsItems('Services', normalizeServiceCard, defaultServices);
-  const freeHeading = content.freeHeading || DEFAULT_SERVICES_TEXT.freeHeading;
-  const freeSubtitle = content.freeSubtitle || DEFAULT_SERVICES_TEXT.freeSubtitle;
+
+  const heading = content.servicesHeading || DEFAULT_SERVICES_TEXT.servicesHeading;
+  const subtitle = content.servicesSubtitle || DEFAULT_SERVICES_TEXT.servicesSubtitle;
   const qtiTitle = content.qtiTitle || DEFAULT_SERVICES_TEXT.qtiTitle;
   const qtiDescription = content.qtiDescription || DEFAULT_SERVICES_TEXT.qtiDescription;
-  const proHeading = content.proHeading || DEFAULT_SERVICES_TEXT.proHeading;
-  const proSubtitle = content.proSubtitle || DEFAULT_SERVICES_TEXT.proSubtitle;
+  const ctaHeading = content.ctaHeading || DEFAULT_SERVICES_TEXT.ctaHeading;
+  const ctaSubtitle = content.ctaSubtitle || DEFAULT_SERVICES_TEXT.ctaSubtitle;
 
   useEffect(() => {
     if (!qtiModalOpen) return;
@@ -88,44 +171,75 @@ export default function Services() {
     }
   }
 
+  const items = [
+    {
+      key: 'free-qti',
+      number: '01',
+      free: true,
+      label: 'Free tool — for teachers, trainers and exam setters',
+      title: qtiTitle,
+      description: qtiDescription,
+      points: FREE_QTI_POINTS,
+      image: 'free-qti.jpg',
+      icon: 'Globe',
+      actionLabel: 'Open the free tool',
+      onAction: openQtiModal,
+    },
+    ...services.map((s, i) => {
+      const slug = slugify(s.title);
+      return {
+        key: s.id,
+        number: String(i + 2).padStart(2, '0'),
+        label: SERVICE_LABELS[slug] || 'Professional service',
+        title: s.title,
+        description: s.description,
+        points: s.subservices,
+        image: SERVICE_IMAGES[slug],
+        icon: s.icon,
+        actionLabel: 'Request this service',
+        onAction: () => openServiceModal('Service'),
+      };
+    }),
+  ];
+
   return (
     <div className="py-12 sm:py-20 px-4 section-py">
-      <div className="max-w-7xl mx-auto section-px">
-        {/* Free Services */}
-        <SectionHeading title={freeHeading} subtitle={freeSubtitle} />
-        <div
-          onClick={openQtiModal}
-          className="bg-card border border-border rounded-xl p-6 hover:border-gold/40 hover:shadow-lg transition-all duration-500 cursor-pointer mb-20"
-        >
-          <h3 className="font-heading text-xl font-semibold mb-2">{qtiTitle}</h3>
-          <p className="text-sm text-muted-foreground mb-4">
-            {qtiDescription}
-          </p>
-          <ul className="flex flex-wrap gap-2">
-            {["Supports multiple question types", "LMS-compatible export", "Batch processing", "Automatic formatting", "Error validation"].map((f, i) => (
-              <li key={i} className="flex items-center gap-1.5 text-xs text-muted-foreground bg-muted/50 rounded-full px-3 py-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-gold shrink-0" />
-                {f}
-              </li>
-            ))}
-          </ul>
-        </div>
+      <div className="max-w-6xl mx-auto section-px">
+        <header className="max-w-3xl mb-12 sm:mb-16">
+          <p className="text-xs font-semibold tracking-[0.2em] uppercase text-gold mb-3">What I do</p>
+          <h1 className="text-display-md font-bold mb-3">{heading}</h1>
+          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">{subtitle}</p>
+          <div className="mt-5 h-1 w-20 bg-gold rounded-full" />
+        </header>
 
-        {/* Professional Services */}
-        <SectionHeading title={proHeading} subtitle={proSubtitle} />
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
-          {services.map(s => (
-            <ServiceCard key={s.id} service={s} />
+        <div>
+          {items.map((item, i) => (
+            <ServiceRow key={item.key} item={item} index={i} />
           ))}
         </div>
-        <div className="mt-10 text-center">
-          <button
-            onClick={() => openServiceModal('Service')}
-            className="inline-flex items-center gap-2 px-8 py-3 bg-gold text-navy font-bold rounded-lg hover:bg-gold/90 transition-all hover:shadow-lg hover:shadow-gold/20"
-          >
-            <Send className="w-4 h-4" /> Request a Service
-          </button>
-        </div>
+
+        {/* Closing call to action */}
+        <section className="mt-12 sm:mt-16 rounded-2xl bg-navy text-white p-8 sm:p-12 relative overflow-hidden">
+          <div className="absolute -top-16 -right-16 w-56 h-56 rounded-full bg-gold/15 blur-3xl" aria-hidden="true" />
+          <div className="relative max-w-2xl">
+            <h2 className="text-display-sm font-bold text-gold mb-3">{ctaHeading}</h2>
+            <p className="text-sm sm:text-base text-white/80 mb-7 leading-relaxed">{ctaSubtitle}</p>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <button
+                onClick={() => openServiceModal('Service')}
+                className="inline-flex items-center justify-center gap-2 px-7 py-3 bg-gold text-navy font-bold rounded-lg hover:bg-gold/90 transition-all hover:shadow-lg hover:shadow-gold/20"
+              >
+                <Send className="w-4 h-4" /> Request a Service
+              </button>
+              <Link
+                to="/contact"
+                className="inline-flex items-center justify-center gap-2 px-7 py-3 border border-white/30 text-white font-semibold rounded-lg hover:bg-white/10 transition-colors"
+              >
+                Other ways to reach me <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </div>
+        </section>
       </div>
 
       {/* QTI Modal */}

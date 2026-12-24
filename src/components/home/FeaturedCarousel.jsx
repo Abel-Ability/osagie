@@ -41,7 +41,7 @@ export default function FeaturedCarousel({
   };
 
   return (
-    <section className={`py-16 md:py-20 bg-gradient-to-br from-navy via-navy/95 to-[hsl(var(--navy-light))] overflow-hidden ${className}`}>
+    <section className={`py-16 md:py-20 bg-background overflow-hidden ${className}`}>
       <div className="max-w-[1400px] mx-auto px-6 md:px-10">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -53,7 +53,7 @@ export default function FeaturedCarousel({
           <span className="inline-block text-xs font-semibold uppercase tracking-[0.2em] text-gold mb-4">
             {eyebrow}
           </span>
-          <h2 className="font-display font-extrabold text-3xl md:text-4xl lg:text-5xl text-white leading-tight">
+          <h2 className="font-display font-extrabold text-3xl md:text-4xl lg:text-5xl text-foreground leading-tight">
             {title}
           </h2>
         </motion.div>
@@ -107,7 +107,7 @@ export default function FeaturedCarousel({
                 key={item.id ?? i}
                 type="button"
                 onClick={() => goTo(i, i > index ? 1 : -1)}
-                className={`h-3 rounded-full transition-all duration-300 ${i === index ? 'bg-gold w-8' : 'bg-white/30 hover:bg-white/50 w-3'}`}
+                className={`h-3 rounded-full transition-all duration-300 ${i === index ? 'bg-gold w-8' : 'bg-border hover:bg-border/80 w-3'}`}
                 aria-label={`Go to ${dotLabel} ${i + 1}`}
               />
             ))}

@@ -20,17 +20,17 @@ export default function FeaturedPublications() {
       dotsClassName="mt-4"
       footerClassName="mt-4"
       renderSlide={pub => (
-        <div className="text-center bg-white/5 border border-white/10 rounded-2xl px-5 py-4 sm:px-8 sm:py-5">
+        <div className="text-center bg-card border border-border rounded-2xl px-5 py-4 sm:px-8 sm:py-5">
           <span className="inline-block text-[10px] sm:text-xs font-semibold uppercase tracking-[0.2em] text-gold/80 mb-1.5">
             {pub.tag} · {pub.year}
           </span>
-          <h3 className="font-display font-bold text-lg md:text-2xl text-white mb-2 leading-snug">
+          <h3 className="font-display font-bold text-lg md:text-2xl text-foreground mb-2 leading-snug">
             {pub.title}
           </h3>
-          <p className="text-white/80 text-xs md:text-[13px] mb-0.5">
+          <p className="text-muted-foreground text-xs md:text-[13px] mb-0.5">
             {pub.authors}
           </p>
-          <p className="text-white/60 text-xs md:text-sm italic mb-2.5">
+          <p className="text-muted-foreground text-xs md:text-sm italic mb-2.5">
             {pub.journal}{pub.volume ? `, ${pub.volume}` : ''}{pub.pages ? `, pp. ${pub.pages}` : ''}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3">

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   Lock, LogOut, ExternalLink, X, ShieldCheck, BarChart3, Users, KeyRound,
   UserPlus, RefreshCw, Ban, CheckCircle2, Loader2, Mail, Monitor, Play,
-  BookOpen, Image, GraduationCap, Layout, Award, Briefcase,
+  BookOpen, Image, GraduationCap, Layout, Award, Briefcase, Eye, CalendarDays,
 } from 'lucide-react';
 import { ADMIN_APPS, adminEmbedUrl } from '@/lib/admin-config';
 import {
@@ -13,6 +13,7 @@ import {
   resetAdminUserPassword,
   revokeAdminUserSessions,
   changeAdminPassword,
+  getVisitStats,
 } from '@/lib/admin-auth';
 import { useAdminAuth } from '@/context/AdminAuthContext';
 import SectionHeading from '@/components/shared/SectionHeading';
@@ -480,6 +481,109 @@ function ChangePassword({ token, onChanged }) {
   );
 }
 
+function VisitStats({ token }) {
+  const [stats, setStats] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const data = await getVisitStats(token);
+      if (!data?.success) {
+        setError(data?.message || 'Could not load visit stats.');
+        return;
+      }
+      setStats(data);
+    } catch (err) {
+      setError(err.message || 'Could not load visit stats.');
+    } finally {
+      setLoading(false);
+    }
+  }, [token]);
+
+  useEffect(() => { load(); }, [load]);
+
+  const cards = [
+    { label: 'Total visits', value: stats?.total ?? 0 },
+    { label: 'Today', value: stats?.today ?? 0 },
+    { label: 'Last 7 days', value: stats?.week ?? 0 },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+        <div>
+          <h2 className="font-heading text-2xl font-bold mb-1">Website Visits</h2>
+          <p className="text-sm text-muted-foreground">
+            Counts one visit per browser session on public pages. Admin pages are not counted.
+          </p>
+        </div>
+        <button
+          onClick={load}
+          disabled={loading}
+          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors disabled:opacity-60"
+        >
+          <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+          Refresh
+        </button>
+      </div>
+
+      {error && (
+        <div role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 text-destructive text-sm px-3 py-2">
+          {error}
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        {cards.map(card => (
+          <div key={card.label} className="bg-card border border-border rounded-xl p-6">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Eye className="w-4 h-4 text-gold" />
+              {card.label}
+            </div>
+            <p className="mt-2 font-heading text-3xl font-bold text-foreground">
+              {loading && !stats ? '—' : Number(card.value).toLocaleString()}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      <div className="bg-card border border-border rounded-xl overflow-hidden">
+        <div className="flex items-center gap-2 px-6 py-4 border-b border-border font-semibold">
+          <CalendarDays className="w-4 h-4 text-gold" />
+          Last 7 Days
+        </div>
+        {loading && !stats ? (
+          <p className="p-6 text-sm text-muted-foreground">Loading visits…</p>
+        ) : !stats?.days?.length ? (
+          <p className="p-6 text-sm text-muted-foreground">No visits counted yet.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-border text-left text-muted-foreground">
+                  <th className="px-6 py-3 font-medium">Date</th>
+                  <th className="px-6 py-3 font-medium text-right">Visits</th>
+                </tr>
+              </thead>
+              <tbody>
+                {stats.days.map(day => (
+                  <tr key={day.date} className="border-b border-border/60 last:border-0">
+                    <td className="px-6 py-3">{day.date}</td>
+                    <td className="px-6 py-3 text-right font-medium">{Number(day.visits).toLocaleString()}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function Admin() {
   const { session, isAdmin, isAuthenticated, login, logout } = useAdminAuth();
   const [tab, setTab] = useState('apps');
@@ -529,6 +633,7 @@ export default function Admin() {
   ];
   const tabs = [
     { id: 'apps', label: 'Admin Apps', icon: BarChart3 },
+    ...(isAdmin ? [{ id: 'visits', label: 'Visits', icon: Eye }] : []),
     ...(isAdmin ? [{ id: 'users', label: 'User Management', icon: Users }] : []),
     ...(isAdmin ? cmsTabs : []),
     { id: 'password', label: 'Change Password', icon: KeyRound },
@@ -610,6 +715,10 @@ export default function Admin() {
               </div>
             ))}
           </div>
+        )}
+
+        {tab === 'visits' && isAdmin && (
+          <VisitStats token={session.token} />
         )}
 
         {tab === 'users' && isAdmin && (

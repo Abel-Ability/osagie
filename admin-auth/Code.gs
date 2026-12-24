@@ -31,6 +31,8 @@ const CMS_HEADERS = {
 };
 const ERR_INVALID_TAB = { success: false, message: 'Invalid CMS tab.' };
 const ERR_ITEM_NOT_FOUND = { success: false, message: 'Item not found.' };
+const VISITS_SHEET_NAME = 'Site_Visits';
+const VISITS_HEADERS = ['Date', 'Visits'];
 
 function doGet() {
   return output_({ success: true, service: 'osagie-admin-auth' });
@@ -55,6 +57,8 @@ function doPost(e) {
       case 'cmsUpdate': return output_(cmsUpdate(body.token, body.tab, body.id, body.updates));
       case 'cmsDelete': return output_(cmsDelete(body.token, body.tab, body.id));
       case 'cmsReorder': return output_(cmsReorder(body.token, body.tab, body.orderedIds));
+      case 'trackVisit': return output_(trackVisit(body.token));
+      case 'getVisitStats': return output_(getVisitStats(body.token));
       default: return output_({ success: false, message: 'Unknown action.' });
     }
   } catch (err) {
@@ -504,6 +508,89 @@ function cmsDelete(token, tab, id) {
     return { success: true, message: 'Item deleted.' };
   } catch (e) {
     return { success: false, message: e.message };
+  }
+}
+
+function visitsSheet_() {
+  const ss = spreadsheet_();
+  let sh = ss.getSheetByName(VISITS_SHEET_NAME);
+  if (!sh) {
+    sh = ss.insertSheet(VISITS_SHEET_NAME);
+    sh.appendRow(VISITS_HEADERS);
+    sh.getRange(1, 1, 1, VISITS_HEADERS.length).setFontWeight('bold').setBackground('#e3dfaf');
+    sh.setFrozenRows(1);
+    sh.getRange(2, 1, sh.getMaxRows() - 1, 1).setNumberFormat('@');
+  }
+  return sh;
+}
+
+function visitDate_(value) {
+  if (value instanceof Date) return Utilities.formatDate(value, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  return String(value || '').trim().slice(0, 10);
+}
+
+function trackVisit(token) {
+  try {
+    if (token && dashSession_(token)) return { success: true, skipped: true };
+    const lock = LockService.getScriptLock();
+    lock.waitLock(10000);
+    try {
+      const sh = visitsSheet_();
+      const today = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
+      const last = sh.getLastRow();
+      if (last >= 2) {
+        const dates = sh.getRange(2, 1, last - 1, 1).getValues();
+        for (let i = 0; i < dates.length; i++) {
+          if (visitDate_(dates[i][0]) === today) {
+            const cell = sh.getRange(i + 2, 2);
+            cell.setValue((parseInt(cell.getValue(), 10) || 0) + 1);
+            return { success: true };
+          }
+        }
+      }
+      sh.appendRow([today, 1]);
+      return { success: true };
+    } finally {
+      lock.releaseLock();
+    }
+  } catch (e) {
+    return { success: false, message: 'Visit was not counted.' };
+  }
+}
+
+function getVisitStats(token) {
+  const a = dashAuth_(token, ['admin']);
+  if (a.error) return a.error;
+  try {
+    const sh = visitsSheet_();
+    const last = sh.getLastRow();
+    const tz = Session.getScriptTimeZone();
+    const now = new Date();
+    const todayStr = Utilities.formatDate(now, tz, 'yyyy-MM-dd');
+    const weekStart = new Date(now.getTime() - 6 * 24 * 60 * 60 * 1000);
+    const weekStr = Utilities.formatDate(weekStart, tz, 'yyyy-MM-dd');
+    let total = 0;
+    let today = 0;
+    let week = 0;
+    const days = [];
+    if (last >= 2) {
+      const vals = sh.getRange(2, 1, last - 1, 2).getValues();
+      for (let i = 0; i < vals.length; i++) {
+        const date = visitDate_(vals[i][0]);
+        const visits = parseInt(vals[i][1], 10) || 0;
+        if (!date || !visits) continue;
+        total += visits;
+        if (date === todayStr) today += visits;
+        if (date >= weekStr && date <= todayStr) {
+          week += visits;
+          days.push({ date: date, visits: visits });
+        }
+      }
+    }
+    days.sort(function (x, y) { return x.date < y.date ? 1 : -1; });
+    return { success: true, total: total, today: today, week: week, days: days };
+  } catch (e) {
+    return { success: false, message: 'Could not load visit stats.' };
   }
 }
 

@@ -22,7 +22,19 @@ export async function adminRequest(action, payload = {}) {
   return data;
 }
 
+const ADMIN_BROWSER_KEY = 'osagie_admin_browser';
+
+export function isAdminBrowser() {
+  try {
+    if (localStorage.getItem(ADMIN_BROWSER_KEY)) return true;
+  } catch {}
+  return Boolean(getAdminSession());
+}
+
 export function createAdminSession(user) {
+  try {
+    localStorage.setItem(ADMIN_BROWSER_KEY, '1');
+  } catch {}
   const session = {
     token: user.token,
     username: user.username,
@@ -125,4 +137,13 @@ export async function cmsReorder(token, tab, orderedIds) {
   const data = await adminRequest('cmsReorder', { token, tab, orderedIds });
   if (data?.success) clearCmsCache(tab);
   return data;
+}
+
+export async function trackWebsiteVisit() {
+  const session = getAdminSession();
+  return adminRequest('trackVisit', session?.token ? { token: session.token } : {});
+}
+
+export async function getVisitStats(token) {
+  return adminRequest('getVisitStats', { token });
 }

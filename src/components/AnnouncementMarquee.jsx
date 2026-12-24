@@ -112,12 +112,12 @@ export default function AnnouncementMarquee() {
       const parsed = rows
         .filter((r) => isActive(r))
         .map((r, i) => ({
-          id: r.id || `cms-${i}`,
-          title: r.title || "",
-          body: r.content || r.body || "",
-          category: r.category || "Announcement",
-          link: r.url || "",
-          date: r.publishedat || "",
+          id: r.Id || `cms-${i}`,
+          title: r.Title || "",
+          body: r.Content || "",
+          category: r.Category || "Announcement",
+          link: r.URL || "",
+          date: r.Date || "",
         }))
         .filter((item) => item.title.trim() !== "");
       setItems(parsed);

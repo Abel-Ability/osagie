@@ -12,11 +12,15 @@ export default function FeaturedGallery() {
       eyebrow="Cartography Showcase"
       title={<>Featured <span className="text-gold">Maps</span></>}
       items={featured}
-      dotLabel="map"
+      className="py-8 md:py-10"
       contentClassName="max-w-md"
+      dotLabel="map"
+      headerClassName="mb-6"
+      dotsClassName="mt-4"
+      footerClassName="mt-4"
       renderSlide={img => (
-        <div className="flex flex-col items-center text-center bg-white/5 border border-white/10 rounded-2xl p-4 sm:p-5">
-          <div className="relative w-60 h-60 sm:w-72 sm:h-72 md:w-[360px] md:h-[360px]">
+        <div className="flex flex-col items-center text-center bg-white/5 border border-white/10 rounded-2xl p-3 sm:p-4">
+            <div className="relative w-48 h-48 sm:w-56 sm:h-56 md:w-[240px] md:h-[240px]">
             <div className="w-full h-full rounded-2xl overflow-hidden shadow-2xl border-4 border-gold/30 bg-muted">
               <img
                 src={img.src}

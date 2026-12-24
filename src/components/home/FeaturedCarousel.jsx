@@ -18,6 +18,9 @@ export default function FeaturedCarousel({
   className = '',
   contentClassName = 'max-w-4xl',
   compact = false,
+  headerClassName = '',
+  dotsClassName = '',
+  footerClassName = '',
 }) {
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState(1);
@@ -45,7 +48,7 @@ export default function FeaturedCarousel({
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className={`text-center ${compact ? 'mb-6' : 'mb-12'}`}
+          className={`text-center ${compact ? 'mb-6' : 'mb-12'} ${headerClassName}`}
         >
           <span className="inline-block text-xs font-semibold uppercase tracking-[0.2em] text-gold mb-4">
             {eyebrow}
@@ -98,7 +101,7 @@ export default function FeaturedCarousel({
             </AnimatePresence>
           </div>
 
-          <div className={`flex justify-center gap-3 ${compact ? 'mt-5' : 'mt-8'}`}>
+          <div className={`flex justify-center gap-3 ${compact ? 'mt-5' : 'mt-8'} ${dotsClassName}`}>
             {items.map((item, i) => (
               <button
                 key={item.id ?? i}
@@ -110,7 +113,7 @@ export default function FeaturedCarousel({
             ))}
           </div>
 
-          {footer && <div className={`text-center ${compact ? 'mt-5' : 'mt-8'}`}>{footer}</div>}
+          {footer && <div className={`text-center ${compact ? 'mt-5' : 'mt-8'} ${footerClassName}`}>{footer}</div>}
         </div>
       </div>
     </section>

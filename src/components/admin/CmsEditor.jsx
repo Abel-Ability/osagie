@@ -11,7 +11,7 @@ import { useToast } from '@/components/ui/use-toast';
 const TAB_LABELS = {
   Announcements: 'Announcements',
   Software_Tools: 'Software Tools',
-  Course_Codes: 'Course Codes',
+  Courses: 'Courses',
   Tutorial_Videos: 'Tutorial Videos',
   Publications: 'Publications',
   Gallery: 'Gallery',
@@ -26,7 +26,7 @@ const TAB_LABELS = {
 const TAB_ICONS = {
   Announcements: Plus,
   Software_Tools: Plus,
-  Course_Codes: Plus,
+  Courses: Plus,
   Tutorial_Videos: Plus,
   Publications: Plus,
   Gallery: Plus,
@@ -62,12 +62,11 @@ const FIELD_CONFIG = {
     { key: 'URL', label: 'URL', placeholder: 'Tool URL (optional)', type: 'text' },
     { key: 'Active', label: 'Active / Visible', type: 'checkbox' },
   ],
-  Course_Codes: [
-    { key: 'Level', label: 'Level', type: 'select', options: ['Undergraduate', 'Postgraduate', 'Postgraduate (GDS)'], required: true },
-    { key: 'Code', label: 'Course Code', placeholder: 'e.g. PHY101', type: 'text', required: true },
-    { key: 'Title', label: 'Course Title', placeholder: 'Course title', type: 'text', required: true },
-    { key: 'URL', label: 'URL', placeholder: 'CanvasLite URL (leave empty if under development)', type: 'text' },
-    { key: 'Active', label: 'Active / Visible', type: 'checkbox' },
+  Courses: [
+    { key: 'Code', label: 'Code', placeholder: 'e.g. PHY101', type: 'text', required: true },
+    { key: 'Title', label: 'Title', placeholder: 'Course title', type: 'text', required: true },
+    { key: 'URL', label: 'URL', placeholder: 'Course URL (optional)', type: 'text' },
+    { key: 'Active', label: 'Active (yes = clickable card)', type: 'checkbox' },
   ],
   Tutorial_Videos: [
     { key: 'Title', label: 'Title', placeholder: 'Title', type: 'text', required: true },
@@ -163,6 +162,7 @@ export default function CmsEditor({ tab, token }) {
   const [form, setForm] = useState({ ...DEFAULT_FORM });
   const [creating, setCreating] = useState(false);
   const [savingIds, setSavingIds] = useState(new Set());
+  const hasActiveField = (FIELD_CONFIG[tab] || []).some(f => f.key === 'Active');
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -471,16 +471,18 @@ export default function CmsEditor({ tab, token }) {
                               >
                                 <Edit2 className="w-4 h-4" />
                               </button>
-                              <button
-                                onClick={() => handleToggleActive(item)}
-                                title={item.Active === 'yes' || item.Active === true ? 'Hide item' : 'Show item'}
-                                disabled={savingIds.has(item.Id)}
-                                className={`p-1.5 rounded-md border border-border transition-colors ${
-                                  item.Active === 'yes' || item.Active === true ? 'text-destructive hover:bg-destructive/10' : 'text-foreground hover:bg-muted'
-                                }`}
-                              >
-                                {item.Active === 'yes' || item.Active === true ? <Ban className="w-4 h-4" /> : <CheckCircle2 className="w-4 h-4" />}
-                              </button>
+                              {hasActiveField && (
+                                <button
+                                  onClick={() => handleToggleActive(item)}
+                                  title={item.Active === 'yes' || item.Active === true ? 'Hide item' : 'Show item'}
+                                  disabled={savingIds.has(item.Id)}
+                                  className={`p-1.5 rounded-md border border-border transition-colors ${
+                                    item.Active === 'yes' || item.Active === true ? 'text-destructive hover:bg-destructive/10' : 'text-foreground hover:bg-muted'
+                                  }`}
+                                >
+                                  {item.Active === 'yes' || item.Active === true ? <Ban className="w-4 h-4" /> : <CheckCircle2 className="w-4 h-4" />}
+                                </button>
+                              )}
                               <button
                                 onClick={() => moveItem(item.Id, -1)}
                                 disabled={savingIds.has(item.Id)}

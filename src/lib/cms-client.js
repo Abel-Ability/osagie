@@ -17,14 +17,14 @@ const CACHE_TTL_BY_TAB = {
   About_Interests: 60 * 1000,
   About_Associations: 60 * 1000,
   Services: 60 * 1000,
-  Course_Codes: 60 * 1000,
+  Courses: 60 * 1000,
 };
 const SLOW_FETCH_MS = 3000;
 
 const TAB_LOCAL_FALLBACKS = {
   Announcements: [],
   Software_Tools: localSoftwareTools,
-  Course_Codes: localCourseCodes,
+  Courses: localCourseCodes,
   Tutorial_Videos: localTutorialVideos,
   Publications: localPublications,
   Gallery: localGalleryImages,
@@ -183,11 +183,18 @@ export function fetchCmsSoftwareTools() {
   );
 }
 
+export function courseLevelFromCode(code) {
+  const match = String(code || '').match(/(\d+)/);
+  const number = match ? parseInt(match[1], 10) : 0;
+  return number >= 800 ? 'Postgraduate' : 'Undergraduate';
+}
+
 export function normalizeCourseCode(item) {
+  const code = item.Code || item.code || '';
   return {
-    id: item.Id || item.id || String(item.Code || item.code || '').replace(/\s+/g, '-').toLowerCase(),
-    level: item.Level || item.level || 'Undergraduate',
-    code: item.Code || item.code || '',
+    id: item.Id || item.id || String(code).replace(/\s+/g, '-').toLowerCase(),
+    level: item.Level || item.level || courseLevelFromCode(code),
+    code,
     title: item.Title || item.title || '',
     url: item.URL || item.url || '',
     active: isActive(item),
@@ -195,8 +202,8 @@ export function normalizeCourseCode(item) {
 }
 
 export function fetchCmsCourseCodes() {
-  return fetchCmsTab('Course_Codes').then(items => {
-    const list = items.filter(isActive).map(normalizeCourseCode);
+  return fetchCmsTab('Courses').then(items => {
+    const list = items.map(normalizeCourseCode);
     return list.length > 0 ? list : localCourseCodes.map(normalizeCourseCode);
   });
 }

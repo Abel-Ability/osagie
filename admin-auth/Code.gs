@@ -12,13 +12,13 @@ const ERR_SESSION = { success: false, error: 'SESSION_INVALID', message: 'Your s
 const ERR_FORBIDDEN = { success: false, error: 'FORBIDDEN', message: 'You do not have access to this resource.' };
 
 const CMS_TABS = [
-  'Announcements', 'Software_Tools', 'Course_Codes', 'Tutorial_Videos', 'Publications', 'Gallery', 'Training', 'Admin_Apps',
+  'Announcements', 'Software_Tools', 'Courses', 'Tutorial_Videos', 'Publications', 'Gallery', 'Training', 'Admin_Apps',
   'Site_Content', 'About_Qualifications', 'About_Interests', 'About_Associations', 'Services',
 ];
 const CMS_HEADERS = {
   Announcements: ['Id', 'Date', 'Title', 'Content', 'Category', 'Notes', 'Active'],
   Software_Tools: ['Id', 'Title', 'Content', 'Image', 'Notes', 'URL', 'Active'],
-  Course_Codes: ['Id', 'Level', 'Code', 'Title', 'URL', 'Active'],
+  Courses: ['Id', 'Code', 'Title', 'URL', 'Active'],
   Tutorial_Videos: ['Id', 'Title', 'URL', 'Active'],
   Publications: ['Id', 'Year', 'Authors', 'Title', 'Journal', 'Category', 'Abstract', 'URL', 'Active'],
   Gallery: ['Id', 'Title', 'Content', 'Category', 'Notes', 'URL', 'Active'],

@@ -230,7 +230,7 @@ export default function Software() {
         <div className="mb-16">
           <SectionHeading
             title="Courses"
-            subtitle="Have you registered through a Course Participation tab? If yes, click the course code below to open the login page."
+            subtitle="Have you registered through a Course Participation tab above? If yes, click the course code below to open the login page."
           />
           {COURSE_LEVEL_GROUPS.map(group => {
             const courses = cmsCourseCodes.filter(c => courseGroup(c.level) === group);

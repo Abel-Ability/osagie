@@ -29,9 +29,64 @@ const TAB_ICONS = {
 };
 
 const DEFAULT_FORM = {
-  title: '', content: '', url: '', image: '', category: '',
-  journal: '', tag: '', notes: '', publishedat: '',
-  active: true, order: '',
+  Id: '', Title: '', Content: '', Notes: '', URL: '', Active: true,
+  Date: '', Category: '', Image: '', Year: '', Authors: '',
+  Journal: '', Abstract: '',
+};
+
+const FIELD_CONFIG = {
+  Announcements: [
+    { key: 'Date', label: 'Date', placeholder: 'e.g. 2025-06-01', type: 'text' },
+    { key: 'Title', label: 'Title', placeholder: 'Title', type: 'text', required: true },
+    { key: 'Content', label: 'Content', placeholder: 'Content / Description', type: 'text' },
+    { key: 'Category', label: 'Category', placeholder: 'Category (optional)', type: 'text' },
+    { key: 'Notes', label: 'Notes', placeholder: 'Notes (optional)', type: 'text' },
+    { key: 'Active', label: 'Active / Visible', type: 'checkbox' },
+  ],
+  Software_Tools: [
+    { key: 'Title', label: 'Title / Name', placeholder: 'Title / Name', type: 'text', required: true },
+    { key: 'Content', label: 'Content', placeholder: 'Content / Description', type: 'text' },
+    { key: 'Image', label: 'Image / Video URL', placeholder: 'Image URL / Video URL (optional)', type: 'text' },
+    { key: 'Notes', label: 'Features', placeholder: 'Features (semicolon separated)', type: 'text' },
+    { key: 'URL', label: 'URL', placeholder: 'Tool URL (optional)', type: 'text' },
+    { key: 'Active', label: 'Active / Visible', type: 'checkbox' },
+  ],
+  Tutorial_Videos: [
+    { key: 'Title', label: 'Title', placeholder: 'Title', type: 'text', required: true },
+    { key: 'URL', label: 'URL', placeholder: 'Video URL (optional)', type: 'text' },
+    { key: 'Active', label: 'Active / Visible', type: 'checkbox' },
+  ],
+  Publications: [
+    { key: 'Year', label: 'Year', placeholder: 'Year', type: 'number' },
+    { key: 'Authors', label: 'Authors', placeholder: 'Authors', type: 'text' },
+    { key: 'Title', label: 'Title', placeholder: 'Title', type: 'text', required: true },
+    { key: 'Journal', label: 'Journal', placeholder: 'Journal Name (optional)', type: 'text' },
+    { key: 'Category', label: 'Category', placeholder: 'Category / Research Area (optional)', type: 'text' },
+    { key: 'Abstract', label: 'Abstract', placeholder: 'Abstract', type: 'text' },
+    { key: 'URL', label: 'URL', placeholder: 'Download URL (optional)', type: 'text' },
+    { key: 'Active', label: 'Active / Visible', type: 'checkbox' },
+  ],
+  Gallery: [
+    { key: 'Title', label: 'Title', placeholder: 'Title', type: 'text', required: true },
+    { key: 'Content', label: 'Content', placeholder: 'Content / Description', type: 'text' },
+    { key: 'Category', label: 'Category', placeholder: 'Category (optional)', type: 'text' },
+    { key: 'Notes', label: 'Subcategory', placeholder: 'Subcategory (optional)', type: 'text' },
+    { key: 'URL', label: 'Image URL', placeholder: 'Image URL (optional)', type: 'text' },
+    { key: 'Active', label: 'Active / Visible', type: 'checkbox' },
+  ],
+  Training: [
+    { key: 'Title', label: 'Title', placeholder: 'Title', type: 'text', required: true },
+    { key: 'Content', label: 'Content', placeholder: 'Content / Description', type: 'text' },
+    { key: 'Notes', label: 'Duration', placeholder: 'Duration (e.g. 2-3 weeks)', type: 'text' },
+    { key: 'Active', label: 'Active / Visible', type: 'checkbox' },
+  ],
+  Admin_Apps: [
+    { key: 'Title', label: 'Title', placeholder: 'Title', type: 'text', required: true },
+    { key: 'Content', label: 'Content', placeholder: 'Content / Description', type: 'text' },
+    { key: 'Notes', label: 'Roles', placeholder: 'Roles (semicolon separated)', type: 'text' },
+    { key: 'URL', label: 'URL', placeholder: 'App URL (optional)', type: 'text' },
+    { key: 'Active', label: 'Active / Visible', type: 'checkbox' },
+  ],
 };
 
 function StatusMessage({ status }) {
@@ -107,7 +162,7 @@ export default function CmsEditor({ tab, token }) {
     event.preventDefault();
     setCreating(true);
     await runAction(
-      () => cmsAdd(token, tab, { ...form, active: form.active ? 'yes' : 'no' }),
+      () => cmsAdd(token, tab, { ...form, Active: form.Active ? 'yes' : 'no' }),
       'Item created.'
     );
     setCreating(false);
@@ -116,29 +171,31 @@ export default function CmsEditor({ tab, token }) {
   };
 
   const handleToggleActive = async (item) => {
-    const nextActive = !(item.active === 'yes' || item.active === true);
-    setSavingIds(prev => new Set([...prev, item.id]));
+    const nextActive = !(item.Active === 'yes' || item.Active === true);
+    setSavingIds(prev => new Set([...prev, item.Id]));
     await runAction(
-      () => cmsUpdate(token, tab, item.id, { active: nextActive ? 'yes' : 'no' }),
+      () => cmsUpdate(token, tab, item.Id, { Active: nextActive ? 'yes' : 'no' }),
       nextActive ? 'Item activated.' : 'Item deactivated.'
     );
     setSavingIds(prev => {
       const next = new Set(prev);
-      next.delete(item.id);
+      next.delete(item.Id);
       return next;
     });
   };
 
-  const handleDelete = async (item) => {
-    if (!window.confirm(`Delete "${item.title || item.name || 'this item'}"?`)) return;
-    setSavingIds(prev => new Set([...prev, item.id]));
+  const handleDelete = async (id) => {
+    const item = items.find(i => String(i.Id) === String(id));
+    if (!item) return;
+    if (!window.confirm(`Delete "${item.Title || item.title || 'this item'}"?`)) return;
+    setSavingIds(prev => new Set([...prev, item.Id]));
     await runAction(
-      () => cmsDelete(token, tab, item.id),
+      () => cmsDelete(token, tab, item.Id),
       'Item deleted.'
     );
     setSavingIds(prev => {
       const next = new Set(prev);
-      next.delete(item.id);
+      next.delete(item.Id);
       return next;
     });
   };
@@ -146,7 +203,7 @@ export default function CmsEditor({ tab, token }) {
   const handleUpdate = async (event) => {
     event.preventDefault();
     await runAction(
-      () => cmsUpdate(token, tab, editingId, { ...form, active: form.active ? 'yes' : 'no' }),
+      () => cmsUpdate(token, tab, editingId, { ...form, Active: form.Active ? 'yes' : 'no' }),
       'Item updated.'
     );
     setEditingId(null);
@@ -154,14 +211,14 @@ export default function CmsEditor({ tab, token }) {
   };
 
   const moveItem = async (id, direction) => {
-    const sorted = [...items].sort((a, b) => (parseInt(a.order, 10) || 0) - (parseInt(b.order, 10) || 0));
-    const idx = sorted.findIndex(i => i.id === id);
+    const sorted = [...items].sort((a, b) => (parseInt(a.Id, 10) || 0) - (parseInt(b.Id, 10) || 0));
+    const idx = sorted.findIndex(i => String(i.Id) === String(id));
     if (idx < 0) return;
     const targetIdx = idx + direction;
     if (targetIdx < 0 || targetIdx >= sorted.length) return;
     const [moved] = sorted.splice(idx, 1);
     sorted.splice(targetIdx, 0, moved);
-    const orderedIds = sorted.map(i => i.id);
+    const orderedIds = sorted.map(i => i.Id);
     setSavingIds(prev => new Set([...prev, id]));
     await runAction(
       () => cmsReorder(token, tab, orderedIds),
@@ -200,90 +257,36 @@ export default function CmsEditor({ tab, token }) {
           </button>
         </div>
         <form onSubmit={editingId ? handleUpdate : handleCreate} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
-          <input
-            required
-            value={form.title}
-            onChange={e => setForm({ ...form, title: e.target.value })}
-            placeholder="Title / Name"
-            className="h-10 rounded-md border border-input bg-background px-3 text-sm"
-          />
-          <input
-            value={form.content}
-            onChange={e => setForm({ ...form, content: e.target.value })}
-            placeholder="Content / Abstract / Description"
-            className="h-10 rounded-md border border-input bg-background px-3 text-sm"
-          />
-          <input
-            value={form.url}
-            onChange={e => setForm({ ...form, url: e.target.value })}
-            placeholder="URL / Download Link / Video URL (optional)"
-            className="h-10 rounded-md border border-input bg-background px-3 text-sm"
-          />
-          <input
-            value={form.category}
-            onChange={e => setForm({ ...form, category: e.target.value })}
-            placeholder="Category / Research Area (optional)"
-            className="h-10 rounded-md border border-input bg-background px-3 text-sm"
-          />
-          {tab === 'Publications' && (
-            <>
+          {FIELD_CONFIG[tab].map(field => {
+            if (field.type === 'checkbox') {
+              return (
+                <div key={field.key} className="col-span-1 sm:col-span-2 lg:col-span-4 flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={form[field.key]}
+                    onChange={e => setForm({ ...form, [field.key]: e.target.checked })}
+                    className="w-4 h-4 rounded border-border bg-input text-gold focus:ring-0"
+                  />
+                  <span className="text-sm font-medium">{field.label}</span>
+                </div>
+              );
+            }
+            return (
               <input
-                value={form.journal}
-                onChange={e => setForm({ ...form, journal: e.target.value })}
-                placeholder="Journal Name (optional)"
+                key={field.key}
+                type={field.type}
+                required={field.required}
+                value={form[field.key] || ''}
+                onChange={e => setForm({ ...form, [field.key]: e.target.value })}
+                placeholder={field.placeholder}
                 className="h-10 rounded-md border border-input bg-background px-3 text-sm col-span-1 sm:col-span-2 lg:col-span-4"
               />
-              <input
-                value={form.tag}
-                onChange={e => setForm({ ...form, tag: e.target.value })}
-                placeholder="Tag / Area (optional)"
-                className="h-10 rounded-md border border-input bg-background px-3 text-sm col-span-1 sm:col-span-2 lg:col-span-4"
-              />
-            </>
-          )}
-          {tab === 'Announcements' && (
-            <>
-              <input
-                type="text"
-                value={form.publishedat}
-                onChange={e => setForm({ ...form, publishedat: e.target.value })}
-                placeholder="Published Date e.g. 2025-06-01 (optional)"
-                className="h-10 rounded-md border border-input bg-background px-3 text-sm col-span-1 sm:col-span-2 lg:col-span-4"
-              />
-            </>
-          )}
-          <input
-            value={form.notes}
-            onChange={e => setForm({ ...form, notes: e.target.value })}
-            placeholder="Authors / Features / Subcategory / Duration / Roles / Notes (optional)"
-            className="h-10 rounded-md border border-input bg-background px-3 text-sm col-span-1 sm:col-span-2 lg:col-span-4"
-          />
-          <input
-            value={form.image}
-            onChange={e => setForm({ ...form, image: e.target.value })}
-            placeholder="Image URL / Video URL (optional)"
-            className="h-10 rounded-md border border-input bg-background px-3 text-sm col-span-1 sm:col-span-2 lg:col-span-4"
-          />
-          <div className="col-span-1 sm:col-span-2 lg:col-span-4 flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={form.active}
-              onChange={e => setForm({ ...form, active: e.target.checked })}
-              className="w-4 h-4 rounded border-border bg-input text-gold focus:ring-0"
-            />
-            <span className="text-sm font-medium">Active / Visible</span>
-          </div>
-          <input
-            type="number"
-            value={form.order}
-            onChange={e => setForm({ ...form, order: e.target.value })}
-            placeholder="Order"
-            className="h-10 rounded-md border border-input bg-background px-3 text-sm w-24"
-          />
+            );
+          })}
           <button
             type="submit"
             disabled={creating}
-            className="px-4 py-2 bg-gold text-navy font-semibold text-sm rounded-lg hover:bg-gold/90 transition-colors disabled:opacity-60"
+            className="px-4 py-2 bg-gold text-navy font-semibold text-sm rounded-md hover:bg-gold/90 transition-colors disabled:opacity-60 col-span-1 sm:col-span-2 lg:col-span-4"
           >
             {creating ? (editingId ? 'Updating…' : 'Creating…') : (editingId ? 'Update Item' : 'Create Item')}
           </button>
@@ -314,42 +317,45 @@ export default function CmsEditor({ tab, token }) {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border text-left text-muted-foreground">
-                  <th className="px-6 py-3 font-medium">Title</th>
-                  <th className="px-4 py-3 font-medium">Content</th>
-                  <th className="px-4 py-3 font-medium">Category</th>
-                  <th className="px-4 py-3 font-medium text-center">Active</th>
-                  <th className="px-4 py-3 font-medium text-center">Order</th>
+                  {FIELD_CONFIG[tab].map(f => (
+                    <th key={f.key} className="px-4 py-3 font-medium">{f.label}</th>
+                  ))}
                   <th className="px-4 py-3 font-medium text-right">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {items
                   .slice()
-                  .sort((a, b) => (parseInt(a.order, 10) || 0) - (parseInt(b.order, 10) || 0))
+                  .sort((a, b) => (parseInt(b.Id, 10) || 0) - (parseInt(a.Id, 10) || 0))
                   .map(item => (
-                    <tr key={item.id} className="border-b border-border/60 last:border-0">
-                      <td className="px-6 py-3 font-medium max-w-48 truncate">{item.title || item.name || '(untitled)'}</td>
-                      <td className="px-4 py-3 text-xs text-muted-foreground max-w-64 truncate">{item.content || item.description || '—'}</td>
-                      <td className="px-4 py-3 text-xs text-muted-foreground max-w-32 truncate capitalize">{item.category || '—'}</td>
-                      <td className="px-4 py-3 text-center">
-                        <button
-                          onClick={() => handleToggleActive(item)}
-                          disabled={savingIds.has(item.id)}
-                          className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full transition-colors ${
-                            item.active === 'yes' || item.active === true
-                              ? 'bg-primary/10 text-foreground border border-primary/20'
-                              : 'bg-muted text-muted-foreground border border-border/60'
-                          }`}
-                        >
-                          {item.active === 'yes' || item.active === true ? 'Active' : 'Hidden'}
-                        </button>
-                      </td>
-                      <td className="px-4 py-3 text-center text-xs font-mono text-muted-foreground">
-                        {item.order || '—'}
-                      </td>
+                    <tr key={item.Id} className="border-b border-border/60 last:border-0">
+                      {FIELD_CONFIG[tab].map(f => {
+                        if (f.key === 'Active') {
+                          return (
+                            <td key={f.key} className="px-4 py-3 text-center">
+                              <button
+                                onClick={() => handleToggleActive(item)}
+                                disabled={savingIds.has(item.Id)}
+                                className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full transition-colors ${
+                                  item.Active === 'yes' || item.Active === true
+                                    ? 'bg-primary/10 text-foreground border border-primary/20'
+                                    : 'bg-muted text-muted-foreground border border-border/60'
+                                }`}
+                              >
+                                {item.Active === 'yes' || item.Active === true ? 'Active' : 'Hidden'}
+                              </button>
+                            </td>
+                          );
+                        }
+                        return (
+                          <td key={f.key} className="px-4 py-3 text-xs text-muted-foreground max-w-48 truncate">
+                            {item[f.key] || '—'}
+                          </td>
+                        );
+                      })}
                       <td className="px-6 py-3">
                         <div className="flex items-center justify-end gap-1">
-                          {editingId === item.id ? (
+                          {editingId === item.Id ? (
                             <>
                               <button
                                 onClick={handleUpdate}
@@ -371,20 +377,15 @@ export default function CmsEditor({ tab, token }) {
                             <>
                               <button
                                 onClick={() => {
-                                  setEditingId(item.id);
-                                  setForm({
-                                    title: item.title || item.name || '',
-                                    content: item.content || item.description || '',
-                                    url: item.url || '',
-                                    image: item.image || '',
-                                    category: item.category || '',
-                                    journal: item.journal || '',
-                                    tag: item.tag || '',
-                                    notes: item.notes || '',
-                                    publishedat: item.publishedat || '',
-                                    active: item.active === 'yes' || item.active === true,
-                                    order: item.order || '',
+                                  setEditingId(item.Id);
+                                  const formData = {};
+                                  FIELD_CONFIG[tab].forEach(f => {
+                                    if (f.key !== 'Active') {
+                                      formData[f.key] = item[f.key] || '';
+                                    }
                                   });
+                                  formData.Active = item.Active === 'yes' || item.Active === true;
+                                  setForm(formData);
                                 }}
                                 title="Edit item"
                                 className="p-1.5 rounded-md border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
@@ -393,34 +394,34 @@ export default function CmsEditor({ tab, token }) {
                               </button>
                               <button
                                 onClick={() => handleToggleActive(item)}
-                                title={item.active === 'yes' || item.active === true ? 'Hide item' : 'Show item'}
-                                disabled={savingIds.has(item.id)}
+                                title={item.Active === 'yes' || item.Active === true ? 'Hide item' : 'Show item'}
+                                disabled={savingIds.has(item.Id)}
                                 className={`p-1.5 rounded-md border border-border transition-colors ${
-                                  item.active === 'yes' || item.active === true ? 'text-destructive hover:bg-destructive/10' : 'text-foreground hover:bg-muted'
+                                  item.Active === 'yes' || item.Active === true ? 'text-destructive hover:bg-destructive/10' : 'text-foreground hover:bg-muted'
                                 }`}
                               >
-                                {item.active === 'yes' || item.active === true ? <Ban className="w-4 h-4" /> : <CheckCircle2 className="w-4 h-4" />}
+                                {item.Active === 'yes' || item.Active === true ? <Ban className="w-4 h-4" /> : <CheckCircle2 className="w-4 h-4" />}
                               </button>
                               <button
-                                onClick={() => moveItem(item.id, -1)}
-                                disabled={savingIds.has(item.id)}
+                                onClick={() => moveItem(item.Id, -1)}
+                                disabled={savingIds.has(item.Id)}
                                 title="Move up"
                                 className="p-1.5 rounded-md border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors disabled:opacity-50"
                               >
                                 <ArrowUp className="w-3 h-3" />
                               </button>
                               <button
-                                onClick={() => moveItem(item.id, 1)}
-                                disabled={savingIds.has(item.id)}
+                                onClick={() => moveItem(item.Id, 1)}
+                                disabled={savingIds.has(item.Id)}
                                 title="Move down"
                                 className="p-1.5 rounded-md border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors disabled:opacity-50"
                               >
                                 <ArrowDown className="w-3 h-3" />
                               </button>
                               <button
-                                onClick={() => handleDelete(item)}
+                                onClick={() => handleDelete(item.Id)}
                                 title="Delete item"
-                                disabled={savingIds.has(item.id)}
+                                disabled={savingIds.has(item.Id)}
                                 className="p-1.5 rounded-md border border-border text-destructive hover:bg-destructive/10 hover:text-destructive transition-colors disabled:opacity-50"
                               >
                                 <Trash2 className="w-4 h-4" />

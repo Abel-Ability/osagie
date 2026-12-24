@@ -12,7 +12,15 @@ const ERR_SESSION = { success: false, error: 'SESSION_INVALID', message: 'Your s
 const ERR_FORBIDDEN = { success: false, error: 'FORBIDDEN', message: 'You do not have access to this resource.' };
 
 const CMS_TABS = ['Announcements', 'Software_Tools', 'Tutorial_Videos', 'Publications', 'Gallery', 'Training', 'Admin_Apps'];
-const CMS_DEFAULT_HEADERS = ['id', 'title', 'content', 'url', 'active', 'order', 'image', 'category', 'journal', 'tag', 'notes', 'publishedat'];
+const CMS_HEADERS = {
+  Announcements: ['Id', 'Date', 'Title', 'Content', 'Category', 'Notes', 'Active'],
+  Software_Tools: ['Id', 'Title', 'Content', 'Image', 'Notes', 'URL', 'Active'],
+  Tutorial_Videos: ['Id', 'Title', 'URL', 'Active'],
+  Publications: ['Id', 'Year', 'Authors', 'Title', 'Journal', 'Category', 'Abstract', 'URL', 'Active'],
+  Gallery: ['Id', 'Title', 'Content', 'Category', 'Notes', 'URL', 'Active'],
+  Training: ['Id', 'Title', 'Content', 'Notes', 'Active'],
+  Admin_Apps: ['Id', 'Title', 'Content', 'Notes', 'URL', 'Active'],
+};
 const ERR_INVALID_TAB = { success: false, message: 'Invalid CMS tab.' };
 const ERR_ITEM_NOT_FOUND = { success: false, message: 'Item not found.' };
 
@@ -316,28 +324,35 @@ function cmsSheet_(tab) {
   let sh = ss.getSheetByName(tab);
   if (!sh) {
     sh = ss.insertSheet(tab);
-    sh.appendRow(CMS_DEFAULT_HEADERS);
-    sh.getRange(1, 1, 1, CMS_DEFAULT_HEADERS.length).setFontWeight('bold').setBackground('#e3dfaf');
+    sh.appendRow(CMS_HEADERS[tab]);
+    sh.getRange(1, 1, 1, CMS_HEADERS[tab].length).setFontWeight('bold').setBackground('#e3dfaf');
     sh.setFrozenRows(1);
     sh.getRange(2, 1, sh.getMaxRows() - 1, 1).setNumberFormat('@');
   } else {
-    cmsEnsureHeaders_(sh);
+    cmsEnsureHeaders_(sh, tab);
   }
   return sh;
 }
 
-function cmsEnsureHeaders_(sh) {
+function cmsEnsureHeaders_(sh, tab) {
+  var expected = CMS_HEADERS[tab];
   var lastCol = sh.getMaxColumns();
   if (lastCol < 1) lastCol = 1;
   var existing = sh.getRange(1, 1, 1, lastCol).getValues()[0].map(String).map(function (s) { return s.trim(); });
-  var missing = [];
-  for (var i = 0; i < CMS_DEFAULT_HEADERS.length; i++) {
-    if (existing.indexOf(CMS_DEFAULT_HEADERS[i]) < 0) missing.push(CMS_DEFAULT_HEADERS[i]);
+  var match = true;
+  if (existing.length !== expected.length) match = false;
+  else {
+    for (var i = 0; i < expected.length; i++) {
+      if (existing[i] !== expected[i]) { match = false; break; }
+    }
   }
-  if (missing.length > 0) {
-    var startCol = lastCol + 1;
-    sh.getRange(1, startCol, 1, missing.length).setValues([missing]);
-    sh.getRange(1, startCol, 1, missing.length).setFontWeight('bold').setBackground('#e3dfaf');
+  if (!match) {
+    sh.getRange(1, 1, 1, expected.length).setValues([expected]);
+    sh.getRange(1, 1, 1, expected.length).setFontWeight('bold').setBackground('#e3dfaf');
+    var extra = lastCol - expected.length;
+    if (extra > 0) {
+      sh.getRange(1, expected.length + 1, 1, extra).clearContent();
+    }
   }
 }
 
@@ -345,20 +360,20 @@ function cmsReadRows_(tab) {
   const sh = cmsSheet_(tab);
   if (!sh) return { headers: [], rows: [] };
   const last = sh.getLastRow();
-  if (last < 2) return { headers: CMS_DEFAULT_HEADERS, rows: [] };
+  if (last < 2) return { headers: CMS_HEADERS[tab], rows: [] };
   const colCount = sh.getMaxColumns();
   const headers = sh.getRange(1, 1, 1, colCount).getValues()[0].map(String).map(function (s) { return s.trim(); }).filter(function (h) { return h; });
   if (headers.length === 0) {
-    sh.getRange(1, 1, 1, CMS_DEFAULT_HEADERS.length).setValues([CMS_DEFAULT_HEADERS]);
-    headers = CMS_DEFAULT_HEADERS;
-    colCount = CMS_DEFAULT_HEADERS.length;
+    sh.getRange(1, 1, 1, CMS_HEADERS[tab].length).setValues([CMS_HEADERS[tab]]);
+    headers = CMS_HEADERS[tab];
+    colCount = CMS_HEADERS[tab].length;
   }
   const vals = sh.getRange(2, 1, last - 1, colCount).getValues();
   const rows = vals.map(function (r, i) {
     var obj = { row: i + 2 };
     for (var j = 0; j < headers.length; j++) obj[headers[j]] = r[j];
     return obj;
-  }).filter(function (r) { return r.id || r.title || r.content || r.url; });
+  }).filter(function (r) { return r.Id || r.title || r.content || r.url || r.Title || r.Content || r.URL; });
   return { headers: headers, rows: rows };
 }
 
@@ -381,9 +396,9 @@ function cmsList(tab) {
     return item;
   });
   items.sort(function (a, b) {
-    var ao = parseInt(a.order, 10) || 0;
-    var bo = parseInt(b.order, 10) || 0;
-    return ao - bo;
+    var ao = parseInt(a.Year || a.order, 10) || 0;
+    var bo = parseInt(b.Year || b.order, 10) || 0;
+    return bo - ao;
   });
   return { success: true, tab: tab, items: items };
 }
@@ -397,21 +412,19 @@ function cmsAdd(token, tab, item) {
     var sh = cmsSheet_(tab);
     var data = cmsReadRows_(tab);
     var headers = data.headers;
-    var id = String(item.id || cmsNewId_());
+    var nextId = data.rows.length + 1;
     var active = item.active === undefined || item.active === null ? 'yes' : (item.active ? 'yes' : 'no');
-    var order = parseInt(item.order, 10) || data.rows.length + 1;
     var values = {};
     for (var i = 0; i < headers.length; i++) {
       var h = headers[i];
-      if (h === 'id') values[h] = id;
-      else if (h === 'active') values[h] = active;
-      else if (h === 'order') values[h] = order;
+      if (h === 'Id') values[h] = nextId;
+      else if (h === 'Active') values[h] = active;
       else values[h] = String(item[h] !== undefined ? item[h] : '');
     }
     var row = sh.getLastRow() + 1;
     var rowValues = headers.map(function (h) { return values[h]; });
     sh.getRange(row, 1, 1, headers.length).setValues([rowValues]);
-    return { success: true, message: 'Item added.', id: id };
+    return { success: true, message: 'Item added.', id: nextId };
   } catch (e) {
     return { success: false, message: e.message };
   }
@@ -426,12 +439,11 @@ function cmsUpdate(token, tab, id, updates) {
     var sh = cmsSheet_(tab);
     var data = cmsReadRows_(tab);
     var headers = data.headers;
-    var idCol = headers.indexOf('id');
-    var activeCol = headers.indexOf('active');
-    var orderCol = headers.indexOf('order');
+    var idCol = headers.indexOf('Id');
+    var activeCol = headers.indexOf('Active');
     var target = null;
     for (var i = 0; i < data.rows.length; i++) {
-      if (String(data.rows[i].id) === String(id)) { target = data.rows[i]; break; }
+      if (String(data.rows[i].Id) === String(id)) { target = data.rows[i]; break; }
     }
     if (!target) return ERR_ITEM_NOT_FOUND;
     var row = target.row;
@@ -440,8 +452,7 @@ function cmsUpdate(token, tab, id, updates) {
       var colIdx = headers.indexOf(h);
       if (colIdx < 0) continue;
       var val = updatesObj[h];
-      if (h === 'active') val = val ? 'yes' : 'no';
-      else if (h === 'order') val = parseInt(val, 10) || 0;
+      if (h === 'Active') val = val ? 'yes' : 'no';
       else val = String(val);
       sh.getRange(row, colIdx + 1).setValue(val);
     }
@@ -461,7 +472,7 @@ function cmsDelete(token, tab, id) {
     var data = cmsReadRows_(tab);
     var target = null;
     for (var i = 0; i < data.rows.length; i++) {
-      if (String(data.rows[i].id) === String(id)) { target = data.rows[i]; break; }
+      if (String(data.rows[i].Id) === String(id)) { target = data.rows[i]; break; }
     }
     if (!target) return ERR_ITEM_NOT_FOUND;
     sh.deleteRow(target.row);
@@ -480,16 +491,16 @@ function cmsReorder(token, tab, orderedIds) {
     var sh = cmsSheet_(tab);
     var data = cmsReadRows_(tab);
     var headers = data.headers;
-    var orderCol = headers.indexOf('order');
-    if (orderCol < 0) return { success: false, message: 'order column not found.' };
+    var idCol = headers.indexOf('Id');
+    if (idCol < 0) return { success: false, message: 'Id column not found.' };
     var idToRow = {};
     for (var i = 0; i < data.rows.length; i++) {
-      idToRow[String(data.rows[i].id)] = data.rows[i].row;
+      idToRow[String(data.rows[i].Id)] = data.rows[i].row;
     }
     var updates = [];
     for (var i = 0; i < orderedIds.length; i++) {
       var row = idToRow[String(orderedIds[i])];
-      if (row) updates.push({ row: row, col: orderCol + 1, value: i + 1 });
+      if (row) updates.push({ row: row, col: idCol + 1, value: i + 1 });
     }
     if (updates.length > 0) {
       updates.sort(function (x, y) { return x.row - y.row; });

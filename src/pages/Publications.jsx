@@ -44,12 +44,12 @@ export default function Publications() {
   const [sortBy, setSortBy] = useState('newest');
   const [page, setPage] = useState(1);
   const [expandedId, setExpandedId] = useState(null);
-  const [pubs, setPubs] = useState(publications);
+  const [pubs, setPubs] = useState([...publications].sort((a, b) => b.year - a.year));
 
   useEffect(() => {
     let active = true;
     fetchCmsPublications().then(items => {
-      if (active) setPubs(items);
+      if (active) setPubs([...items].sort((a, b) => b.year - a.year));
     });
     return () => { active = false; };
   }, []);
@@ -74,7 +74,7 @@ export default function Publications() {
     if (areaFilter !== 'All') result = result.filter(p => p.tag === areaFilter);
     result.sort((a, b) => sortBy === 'newest' ? b.year - a.year : a.year - b.year);
     return result;
-  }, [search, yearFilter, areaFilter, sortBy]);
+  }, [search, yearFilter, areaFilter, sortBy, pubs]);
 
   const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE);
   const paginated = filtered.slice((page - 1) * ITEMS_PER_PAGE, page * ITEMS_PER_PAGE);

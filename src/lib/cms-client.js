@@ -93,59 +93,65 @@ export async function fetchAllCms() {
 }
 
 export function isActive(item) {
-  return item.active === 'yes' || item.active === true || item.active === undefined;
+  return item.Active === 'yes' || item.Active === true || item.Active === undefined;
 }
 
 export function normalizeSoftwareTool(item) {
   return {
-    name: item.title || item.name || '',
-    url: item.url || '',
-    description: item.content || item.description || '',
-    features: item.notes ? String(item.notes).split(/[;,|]/).map(s => s.trim()).filter(Boolean) : [],
-    videoUrl: item.image || '',
+    id: item.Id || String(item.Title || '').replace(/\s+/g, '-').toLowerCase(),
+    name: item.Title || item.title || '',
+    url: item.URL || item.url || '',
+    description: item.Content || item.content || '',
+    features: item.Notes ? String(item.Notes).split(/[;,|]/).map(s => s.trim()).filter(Boolean) : [],
+    videoUrl: item.Image || item.image || '',
     active: isActive(item),
   };
 }
 
 export function normalizeTutorialVideo(item) {
   return {
-    title: item.title || item.name || '',
-    url: item.url || item.content || '',
+    id: item.Id || String(item.Title || '').replace(/\s+/g, '-').toLowerCase(),
+    title: item.Title || item.title || '',
+    url: item.URL || item.url || '',
+    active: isActive(item),
   };
 }
 
 export function normalizeGalleryImage(item) {
   return {
-    id: item.id || String(item.title || '').replace(/\s+/g, '-').toLowerCase(),
-    title: item.title || item.name || '',
-    src: item.image || item.url || '',
-    category: item.category || 'Other',
-    subcategory: item.notes || '',
+    id: item.Id || String(item.Title || '').replace(/\s+/g, '-').toLowerCase(),
+    title: item.Title || item.title || '',
+    src: item.URL || item.url || '',
+    category: item.Category || item.category || 'Other',
+    subcategory: item.Notes || item.notes || '',
+    active: isActive(item),
   };
 }
 
 export function normalizeTrainingProgramme(item) {
   return {
-    title: item.title || item.name || '',
-    description: item.content || item.description || '',
-    duration: item.notes || '2–3 weeks',
+    id: item.Id || String(item.Title || '').replace(/\s+/g, '-').toLowerCase(),
+    title: item.Title || item.title || '',
+    description: item.Content || item.content || '',
+    duration: item.Notes || item.notes || '2–3 weeks',
     active: isActive(item),
   };
 }
 
 export function normalizePublication(item) {
   return {
-    id: item.id || String(item.title || '').replace(/\s+/g, '-').toLowerCase(),
-    title: item.title || item.name || '',
-    authors: item.notes || '',
-    journal: item.journal || item.category || '',
+    id: item.Id || String(item.Title || '').replace(/\s+/g, '-').toLowerCase(),
+    title: item.Title || item.title || '',
+    authors: item.Authors || item.notes || '',
+    journal: item.Journal || item.journal || '',
     volume: '',
     pages: '',
-    year: parseInt(item.order, 10) || new Date().getFullYear(),
+    year: parseInt(item.Year || item.year, 10) || new Date().getFullYear(),
     doi: '',
-    download: item.url || '',
-    tag: item.tag || item.category || 'Other',
-    abstract: item.content || item.description || '',
+    download: item.URL || item.url || '',
+    tag: item.Category || item.category || 'Other',
+    abstract: item.Abstract || item.content || item.description || '',
+    active: isActive(item),
   };
 }
 

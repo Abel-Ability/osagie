@@ -12,6 +12,15 @@ import { useScrollReveal } from '@/hooks/useScrollReveal';
 
 const OWN_NAME_RE = /(Abel[^,;&]*?Osagie|Osagie\s+Abel(?:\s+Uyimwen|\s+[AU]\.?\s*[AU]\.?)?|Osagie\s+[AU]\.?\s*[AU]\.?)/i;
 
+const AREA_COLORS = {
+  'Seismology': '#1f4e63',
+  'GIS/Remote Sensing': '#b4532a',
+  'Hydrogeophysics': '#5c7f6e',
+  'Potential Field Methods': '#8a6d2b',
+  'Educational Technology': '#6b5b95',
+  'Other': '#8b8b8b',
+};
+
 function formatApaCitation(pub) {
   const parts = [`${pub.authors} (${pub.year}). ${pub.title}.`];
   let venue = pub.journal;
@@ -112,6 +121,14 @@ export default function Publications() {
     return counts;
   }, [pubs]);
 
+  const yearCounts = useMemo(() => {
+    const counts = {};
+    pubs.forEach(p => { counts[String(p.year)] = (counts[String(p.year)] || 0) + 1; });
+    return counts;
+  }, [pubs]);
+
+  const maxYearCount = useMemo(() => Math.max(1, ...Object.values(yearCounts)), [yearCounts]);
+
   const filtered = useMemo(() => {
     let result = [...pubs];
     if (search) {
@@ -159,13 +176,13 @@ export default function Publications() {
 
   return (
     <div className="py-12 sm:py-20 px-4 section-py">
-      <div className="max-w-5xl mx-auto section-px space-y-8">
+      <div className="max-w-6xl mx-auto section-px space-y-8">
         <header className="relative overflow-hidden rounded-2xl border border-border bg-card px-6 py-10 sm:px-10 sm:py-14 text-center">
           <div className="absolute inset-0 opacity-25" style={{ backgroundImage: 'radial-gradient(ellipse 70% 60% at 50% 20%, hsl(var(--gold) / 0.25), transparent 70%)' }} />
           <div className="relative">
             <h1 className="text-display-lg font-bold mb-3">Publications</h1>
             <p className="text-sm sm:text-base text-muted-foreground max-w-2xl mx-auto">
-              {pubs.length} papers, {yearRange}. Filter by year or search for a title, journal or co-author.
+              {pubs.length} papers, {yearRange}. Filter by research area or year, or search for a title, journal or co-author.
             </p>
             <div className="mt-4 h-1 w-20 bg-gold rounded-full mx-auto" />
           </div>
@@ -202,69 +219,124 @@ export default function Publications() {
           </div>
         </section>
 
-        <div className="bg-card border border-border rounded-xl p-4 sm:p-6 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
-            <div className="flex items-center gap-2">
-              <Filter className="w-4 h-4" />
-              <span>{filtered.length} of {pubs.length} papers</span>
+        <div className="flex flex-col lg:flex-row gap-6 items-start">
+          <aside aria-label="Research area statistics" className="w-full lg:w-64 shrink-0 lg:sticky lg:top-20 space-y-4">
+            <div className="bg-card border border-border rounded-xl p-4 sm:p-5">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Research area</span>
+                <span className="text-xs text-muted-foreground">{pubs.length} papers</span>
+              </div>
+              <div className="space-y-1">
+                {['All', ...researchAreas.filter(a => a !== 'All')].map(area => {
+                  const count = area === 'All' ? pubs.length : (areaCounts[area] || 0);
+                  const active = areaFilter === area;
+                  return (
+                    <button
+                      key={area}
+                      type="button"
+                      onClick={() => setAreaFilter(area)}
+                      className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm text-left transition-colors ${
+                        active ? 'bg-gold/15 text-gold font-semibold' : 'text-foreground/90 hover:bg-muted'
+                      }`}
+                    >
+                      <span
+                        className="w-3 h-3 rounded-sm shrink-0"
+                        style={{ backgroundColor: area === 'All' ? 'hsl(var(--gold))' : (AREA_COLORS[area] || '#8b8b8b') }}
+                      />
+                      <span className="flex-1 truncate">{area === 'All' ? 'All areas' : area}</span>
+                      <span className={`text-xs tabular-nums ${active ? 'text-gold' : 'text-muted-foreground'}`}>{count}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="mt-5 pt-4 border-t border-border">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">By year</span>
+                  <button type="button" onClick={() => setYearFilter('All')} className="text-xs text-gold hover:underline">All</button>
+                </div>
+                <div className="flex items-end gap-1 h-16">
+                  {years.filter(y => y !== 'All').reverse().map(y => {
+                    const count = yearCounts[y] || 0;
+                    const active = yearFilter === y;
+                    return (
+                      <button
+                        key={y}
+                        type="button"
+                        onClick={() => setYearFilter(yearFilter === y ? 'All' : y)}
+                        title={`${y}: ${count} paper${count !== 1 ? 's' : ''}`}
+                        aria-label={`${y}: ${count} papers`}
+                        className="flex-1 h-full flex items-end"
+                      >
+                        <span
+                          className={`w-full rounded-t-sm transition-all ${active ? 'bg-gold' : 'bg-gold/40 hover:bg-gold/70'}`}
+                          style={{ height: `${Math.max(6, (count / maxYearCount) * 100)}%` }}
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="flex justify-between text-[11px] text-muted-foreground mt-1">
+                  <span>{years[years.length - 1]}</span>
+                  <span>{years[1]}</span>
+                </div>
+              </div>
             </div>
-            <div className="flex items-center gap-2">
-              {hasFilters && (
-                <button
-                  type="button"
-                  onClick={resetFilters}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border border-border rounded-lg hover:border-gold/40 hover:text-gold transition-colors"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" /> Reset
-                </button>
-              )}
-              <button
-                type="button"
-                disabled={!filtered.length}
-                onClick={() => downloadBibtex(filtered)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-gold/10 text-gold rounded-lg hover:bg-gold/20 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-              >
-                <Download className="w-3.5 h-3.5" /> Download .bib
-              </button>
-            </div>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <div className="relative sm:col-span-2 lg:col-span-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-                placeholder="Search publications..."
-                className="pl-9"
-              />
-            </div>
-            <Select value={yearFilter} onValueChange={setYearFilter}>
-              <SelectTrigger><SelectValue placeholder="Year" /></SelectTrigger>
-              <SelectContent>
-                {years.map(y => <SelectItem key={y} value={y}>{y === 'All' ? 'All Years' : y}</SelectItem>)}
-              </SelectContent>
-            </Select>
-            <Select value={areaFilter} onValueChange={setAreaFilter}>
-              <SelectTrigger><SelectValue placeholder="Research Area" /></SelectTrigger>
-              <SelectContent>
-                {researchAreas.map(a => (
-                  <SelectItem key={a} value={a}>
-                    {a === 'All' ? `All areas (${pubs.length})` : `${a} (${areaCounts[a] || 0})`}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select value={sortBy} onValueChange={setSortBy}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="newest">Newest First</SelectItem>
-                <SelectItem value="oldest">Oldest First</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
+          </aside>
 
-        <div className="relative space-y-8">
+          <div className="flex-1 min-w-0 space-y-6">
+            <div className="bg-card border border-border rounded-xl p-4 sm:p-6 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
+                <div className="flex items-center gap-2">
+                  <Filter className="w-4 h-4" />
+                  <span>{filtered.length} of {pubs.length} papers</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  {hasFilters && (
+                    <button
+                      type="button"
+                      onClick={resetFilters}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border border-border rounded-lg hover:border-gold/40 hover:text-gold transition-colors"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" /> Reset
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    disabled={!filtered.length}
+                    onClick={() => downloadBibtex(filtered)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-gold/10 text-gold rounded-lg hover:bg-gold/20 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  >
+                    <Download className="w-3.5 h-3.5" /> Download .bib
+                  </button>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Input
+                    value={search}
+                    onChange={e => setSearch(e.target.value)}
+                    placeholder="Search publications..."
+                    className="pl-9"
+                  />
+                </div>
+                <Select value={yearFilter} onValueChange={setYearFilter}>
+                  <SelectTrigger><SelectValue placeholder="Year" /></SelectTrigger>
+                  <SelectContent>
+                    {years.map(y => <SelectItem key={y} value={y}>{y === 'All' ? 'All Years' : y}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+                <Select value={sortBy} onValueChange={setSortBy}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="newest">Newest First</SelectItem>
+                    <SelectItem value="oldest">Oldest First</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div className="relative space-y-8">
           {grouped.map(group => (
             <section key={group.year} className="relative pl-6 sm:pl-8 border-l-2 border-gold/20">
               <span className="absolute -left-[7px] top-2.5 w-3 h-3 rounded-full bg-gold ring-4 ring-background" />
@@ -289,12 +361,14 @@ export default function Publications() {
           ))}
         </div>
 
-        {filtered.length === 0 && (
-          <div className="text-center py-16 text-muted-foreground">
-            <BookOpen className="w-12 h-12 mx-auto mb-4 opacity-30" />
-            <p>No publications match your search criteria.</p>
+            {filtered.length === 0 && (
+              <div className="text-center py-16 text-muted-foreground">
+                <BookOpen className="w-12 h-12 mx-auto mb-4 opacity-30" />
+                <p>No publications match your search criteria.</p>
+              </div>
+            )}
           </div>
-        )}
+        </div>
       </div>
     </div>
   );

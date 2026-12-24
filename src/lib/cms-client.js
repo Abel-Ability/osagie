@@ -93,7 +93,7 @@ export async function fetchAllCms() {
 }
 
 export function isActive(item) {
-  return item.Active === 'yes' || item.Active === true || item.Active === undefined;
+  return item.Active === 'yes' || item.active === 'yes' || item.Active === true || item.active === true || item.Active === undefined || item.active === undefined;
 }
 
 export function normalizeSoftwareTool(item) {

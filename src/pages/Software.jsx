@@ -65,7 +65,7 @@ function CourseCodeButton({ course, fallbackUrl }) {
       target="_blank"
       rel="noopener noreferrer"
       title={`Open ${course.code}`}
-      className="flex flex-col gap-1.5 bg-card border border-border rounded-xl px-4 py-3.5 hover:border-gold/60 hover:shadow-md transition-all"
+      className="flex flex-col gap-1.5 bg-card border border-border rounded-xl px-4 py-3.5 hover:border-gold/60 hover:shadow-md transition-all hover-scale"
     >
       {content}
     </a>
@@ -78,7 +78,7 @@ function FeaturedToolCard({ tool, onSelect, onPlayVideo }) {
     <div
       ref={ref}
       onClick={() => onSelect(tool)}
-      className={`bg-card border border-border rounded-xl p-6 hover:border-gold/40 hover:shadow-lg transition-all duration-500 cursor-pointer flex flex-col ${
+      className={`bg-card border border-border rounded-xl p-6 hover:border-gold/40 hover:shadow-md cursor-pointer flex flex-col ${
         isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
       }`}
     >
@@ -110,7 +110,7 @@ function VideoCard({ video, onSelect }) {
     <div
       ref={ref}
       onClick={() => onSelect(video)}
-      className={`bg-card border border-border rounded-xl p-3.5 sm:p-5 hover:border-gold/40 transition-all duration-500 cursor-pointer ${
+      className={`bg-card border border-border rounded-lg p-3 sm:p-4 hover:border-gold/40 cursor-pointer ${
         isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
       }`}
     >
@@ -198,8 +198,8 @@ export default function Software() {
   const embedUrl = activeTool ? GAS_URLS[activeTool.name] : "";
 
   return (
-    <div className="py-12 sm:py-20 px-4">
-      <div className="max-w-7xl mx-auto">
+    <div className="py-12 sm:py-20 px-4 section-py">
+      <div className="max-w-7xl mx-auto section-px">
         <SectionHeading title="Software Solutions" subtitle="Custom tools built to support academic administration, student engagement, and educational assessment" />
 
         <div className="bg-card border border-border rounded-xl p-4 sm:p-6 mb-10">

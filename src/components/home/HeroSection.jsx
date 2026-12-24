@@ -146,7 +146,7 @@ export default function HeroSection() {
             transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
             className="space-y-5 max-w-3xl"
           >
-            <h1 className="font-heading text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-tight">
+            <h1 className="text-display-lg mb-2">
               {siteName}
             </h1>
             <div className="text-lg sm:text-xl md:text-2xl font-medium h-8 sm:h-10">
@@ -156,20 +156,20 @@ export default function HeroSection() {
               <span className="w-2 h-2 rounded-full bg-gold animate-pulse" />
               {institution}
             </div>
-            <p className="text-muted-foreground leading-relaxed text-sm sm:text-base">
+            <p className="text-muted-foreground leading-relaxed text-sm sm:text-base max-w-lg mx-auto">
               {openingMessage}
             </p>
             <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center gap-3 pt-2 w-full">
-              <Link to="/publications" className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-2.5 bg-gold text-navy font-semibold rounded-lg hover:bg-gold/90 transition-all text-sm">
+              <Link to="/publications" className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-2.5 bg-gold text-navy font-semibold rounded-lg hover:bg-gold/90 transition-all text-sm hover-scale">
                 <BookOpen className="w-4 h-4" /> View Publications
               </Link>
-              <Link to="/gallery" className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-2.5 border border-border rounded-lg hover:border-gold hover:text-gold transition-all text-sm">
+              <Link to="/gallery" className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-2.5 border border-border rounded-lg hover:border-gold hover:text-gold transition-all text-sm hover-scale">
                 <Image className="w-4 h-4" /> Explore Gallery
               </Link>
-              <Link to="/services" className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-2.5 border border-border rounded-lg hover:border-gold hover:text-gold transition-all text-sm">
+              <Link to="/services" className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-2.5 border border-border rounded-lg hover:border-gold hover:text-gold transition-all text-sm hover-scale">
                 <Briefcase className="w-4 h-4" /> View Services
               </Link>
-              <Link to="/contact" className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-2.5 border border-border rounded-lg hover:border-gold hover:text-gold transition-all text-sm">
+              <Link to="/contact" className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-2.5 border border-border rounded-lg hover:border-gold hover:text-gold transition-all text-sm hover-scale">
                 <Mail className="w-4 h-4" /> Contact Me
               </Link>
             </div>

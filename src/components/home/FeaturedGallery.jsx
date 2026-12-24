@@ -9,8 +9,8 @@ export default function FeaturedGallery() {
   const featured = galleryImages.slice(0, 4);
 
   return (
-    <section className="py-16 sm:py-20 px-4 bg-card/50">
-      <div className="max-w-7xl mx-auto">
+    <section className="py-16 sm:py-20 px-4 bg-card/50 section-py">
+      <div className="max-w-7xl mx-auto section-px">
         <SectionHeading title="Featured Maps" subtitle="Curated GIS and cartography outputs from research and consultancy" />
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
           {featured.map(img => (
@@ -18,7 +18,7 @@ export default function FeaturedGallery() {
           ))}
         </div>
         <div className="text-center mt-8 sm:mt-10">
-          <Link to="/gallery" className="inline-flex items-center gap-2 text-gold hover:underline font-medium">
+          <Link to="/gallery" className="inline-flex items-center gap-2 text-gold hover:underline font-medium hover-scale">
             Explore Full Gallery <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
@@ -32,7 +32,7 @@ function GalleryThumb({ img }) {
   return (
     <div
       ref={ref}
-      className={`group relative rounded-xl overflow-hidden aspect-square bg-muted transition-all duration-500 ${
+      className={`group relative rounded-xl overflow-hidden aspect-square bg-muted card-clean transition-all duration-500 ${
         isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
       }`}
     >

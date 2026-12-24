@@ -19,14 +19,14 @@ function ServiceCard({ service }) {
   return (
     <div
       ref={ref}
-      className={`bg-card border border-border rounded-xl p-6 hover:border-gold/40 hover:shadow-lg transition-all duration-500 flex flex-col ${
+      className={`bg-card border border-border rounded-xl p-6 hover:border-gold/40 hover:shadow-md transition-all duration-500 flex flex-col ${
         isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
       }`}
     >
       <div className="w-14 h-14 rounded-xl bg-gold/10 flex items-center justify-center mb-5">
         <Icon className="w-7 h-7 text-gold" />
       </div>
-      <h3 className="font-heading text-xl font-semibold mb-2">{service.title}</h3>
+      <h3 className="text-display-sm font-semibold mb-2">{service.title}</h3>
       <p className="text-sm text-muted-foreground mb-4 flex-1">{service.description}</p>
 
       <button
@@ -89,8 +89,8 @@ export default function Services() {
   }
 
   return (
-    <div className="py-12 sm:py-20 px-4">
-      <div className="max-w-7xl mx-auto">
+    <div className="py-12 sm:py-20 px-4 section-py">
+      <div className="max-w-7xl mx-auto section-px">
         {/* Free Services */}
         <SectionHeading title={freeHeading} subtitle={freeSubtitle} />
         <div

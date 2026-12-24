@@ -9,14 +9,14 @@ function StatItem({ icon: Icon, value, suffix, label }) {
   const { count, ref } = useAnimatedCounter(value);
   const { ref: revealRef, isVisible } = useScrollReveal();
   return (
-    <div ref={el => { ref.current = el; revealRef.current = el; }} className={`bg-card flex flex-col items-center text-center px-3 py-5 ${
+    <div ref={el => { ref.current = el; revealRef.current = el; }} className={`card-clean p-4 text-center flex flex-col items-center ${
       isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
     } transition-all duration-700`}>
-      <Icon className="w-6 h-6 text-gold mb-1.5" />
-      <div className="font-heading text-2xl sm:text-3xl font-bold">
+      <Icon className="w-6 h-6 text-gold mb-2" />
+      <div className="text-display-md font-bold">
         {count}<span className="text-gold">{suffix}</span>
       </div>
-      <p className="text-xs sm:text-sm text-muted-foreground mt-1">{label}</p>
+      <p className="text-caption mt-1">{label}</p>
     </div>
   );
 }
@@ -41,8 +41,8 @@ export default function StatsBar() {
   const countries = getStat('countriesServed');
 
   return (
-    <section className="bg-card border-y border-border">
-      <div className="max-w-5xl mx-auto px-4 py-3 sm:py-4">
+    <section className="bg-card border-y border-border section-py">
+      <div className="max-w-5xl mx-auto section-px">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-border">
           <StatItem icon={GraduationCap} value={teaching.value} suffix={teaching.suffix} label={teaching.label} />
           <StatItem icon={BookOpen} value={publications.value} suffix={publications.suffix} label={publications.label} />

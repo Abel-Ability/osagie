@@ -13,9 +13,10 @@ function GalleryCard({ img, onClick }) {
     <div
       ref={ref}
       onClick={onClick}
-      className={`group relative rounded-xl overflow-hidden cursor-pointer bg-muted transition-all duration-500 ${
-      isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`
-      }>
+      className={`group relative rounded-xl overflow-hidden cursor-pointer card-clean transition-all duration-500 ${
+        isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+      }`}
+    >
       
       <div className="aspect-square relative">
         <img
@@ -86,8 +87,8 @@ export default function Gallery() {
   const currentImage = lightboxIdx !== null ? filtered[lightboxIdx] : null;
 
   return (
-    <div className="py-12 sm:py-20 px-4">
-      <div className="max-w-7xl mx-auto">
+    <div className="py-12 sm:py-20 px-4 section-py">
+      <div className="max-w-7xl mx-auto section-px">
         <SectionHeading title="Map Gallery" subtitle="A curated collection of maps produced using ArcGIS, QGIS, Generic Mapping Tools (GMT) and other spatial analysis platforms" />
 
         <div className="bg-card border border-border rounded-xl p-4 sm:p-6 mb-8">

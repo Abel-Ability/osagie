@@ -82,6 +82,7 @@ export default function HeroSection() {
   const titlesCsv = heroContent.titles || DEFAULT_HERO.titles;
   const titles = titlesCsv.split(';').map(t => t.trim()).filter(Boolean);
   const openingMessage = heroContent.openingMessage || DEFAULT_HERO.openingMessage;
+  const nameMatch = siteName.match(/^(.*?)(OSAGIE)(.*)$/i);
 
   return (
     <section className="relative min-h-[90vh] flex items-center overflow-hidden">
@@ -147,10 +148,18 @@ export default function HeroSection() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
-            className="space-y-5 max-w-3xl"
+            className="space-y-5 max-w-5xl"
           >
             <h1 className="text-display-lg mb-2">
-              {siteName}
+              {nameMatch ? (
+                <>
+                  {nameMatch[1]}
+                  <span className="text-gold">{nameMatch[2]}</span>
+                  {nameMatch[3]}
+                </>
+              ) : (
+                siteName
+              )}
             </h1>
             <div className="text-lg sm:text-xl md:text-2xl font-medium h-8 sm:h-10">
               <TypewriterText titles={titles} />
@@ -159,7 +168,7 @@ export default function HeroSection() {
               <span className="w-2 h-2 rounded-full bg-gold animate-pulse" />
               {institution}
             </div>
-            <p className="text-muted-foreground leading-relaxed text-lg sm:text-xl max-w-lg mx-auto">
+            <p className="text-muted-foreground leading-relaxed text-[16.2px] sm:text-lg max-w-3xl mx-auto">
               {openingMessage}
             </p>
             <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center gap-3 pt-2 w-full">

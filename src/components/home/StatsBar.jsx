@@ -9,7 +9,7 @@ function StatItem({ icon: Icon, value, suffix, label }) {
   const { count, ref } = useAnimatedCounter(value);
   const { ref: revealRef, isVisible } = useScrollReveal();
   return (
-    <div ref={el => { ref(el); revealRef(el); }} className={`bg-card flex flex-col items-center text-center px-3 py-5 ${
+    <div ref={el => { ref.current = el; revealRef.current = el; }} className={`bg-card flex flex-col items-center text-center px-3 py-5 ${
       isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
     } transition-all duration-700`}>
       <Icon className="w-6 h-6 text-gold mb-1.5" />

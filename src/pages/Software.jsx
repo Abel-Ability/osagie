@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { softwareTools, courseCodes, tutorialVideos } from '@/lib/publications-data';
-import { fetchCmsSoftwareTools, fetchCmsCourseCodes, fetchCmsTutorialVideos, useSiteContent } from '@/lib/cms-client';
-import { DEFAULT_SOFTWARE_TEXT } from '@/lib/site-content-defaults';
+import { fetchCmsSoftwareTools, fetchCmsCourseCodes, fetchCmsTutorialVideos } from '@/lib/cms-client';
 import { Play, Monitor, X, Loader2, ExternalLink } from 'lucide-react';
 import SectionHeading from '@/components/shared/SectionHeading';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
@@ -31,6 +30,7 @@ function driveEmbedUrl(url) {
   return match ? `https://drive.google.com/file/d/${match[1]}/preview` : url;
 }
 
+const DEFAULT_MOODLE_URL = "https://uofamoodlesite.gnomio.com/my/courses.php";
 const COURSE_LEVEL_GROUPS = ["Undergraduate", "Postgraduate"];
 
 function courseGroup(level) {
@@ -134,9 +134,7 @@ export default function Software() {
   const [videosLoaded, setVideosLoaded] = useState(false);
   const toolIframeRef = useRef(null);
   const videoIframeRef = useRef(null);
-  const { data: pageContent } = useSiteContent('software');
-  const moodleUrl = pageContent.moodleUrl || DEFAULT_SOFTWARE_TEXT.moodleUrl;
-  const moodleLabel = pageContent.moodleButtonLabel || DEFAULT_SOFTWARE_TEXT.moodleButtonLabel;
+  const moodleUrl = DEFAULT_MOODLE_URL;
 
   useEffect(() => {
     let active = true;
@@ -251,17 +249,6 @@ export default function Software() {
               </div>
             );
           })}
-          {moodleUrl && (
-            <a
-              href={moodleUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-gold text-navy font-semibold text-sm hover:bg-gold/90 transition-colors"
-            >
-              {moodleLabel}
-              <ExternalLink className="w-4 h-4" />
-            </a>
-          )}
         </div>
 
         {/* Tutorial Videos */}

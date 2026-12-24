@@ -19,7 +19,7 @@ const CACHE_TTL_BY_TAB = {
   Services: 60 * 1000,
   Courses: 60 * 1000,
 };
-const SLOW_FETCH_MS = 3000;
+const SLOW_FETCH_MS = 15000;
 
 const TAB_LOCAL_FALLBACKS = {
   Announcements: [],

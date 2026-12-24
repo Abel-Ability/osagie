@@ -110,11 +110,6 @@ export const DEFAULT_SERVICES_TEXT = {
   proSubtitle: 'Comprehensive solutions spanning research, technology, training, and consultancy',
 };
 
-export const DEFAULT_SOFTWARE_TEXT = {
-  moodleButtonLabel: 'Open Moodle Courses',
-  moodleUrl: 'https://uofamoodlesite.gnomio.com/my/courses.php',
-};
-
 export const DEFAULT_CONTACT = {
   heading: 'Register Interest',
   subtitle: 'I welcome collaborations, research partnerships, and professional engagements',

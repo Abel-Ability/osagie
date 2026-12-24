@@ -5,6 +5,20 @@ function isDark() {
   return document.documentElement.classList.contains("dark");
 }
 
+function formatDate(dateStr) {
+  if (!dateStr) return "";
+  try {
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return String(dateStr);
+    const dd = String(d.getDate()).padStart(2, "0");
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    const yyyy = d.getFullYear();
+    return `${dd}-${mm}-${yyyy}`;
+  } catch {
+    return String(dateStr);
+  }
+}
+
 function MarqueeItem({ item, dark }) {
   const navy = dark ? "hsl(222 20% 85%)" : "hsl(222 47% 20%)";
   const navyMuted = dark ? "hsl(222 20% 70%)" : "hsl(222 47% 20% / 0.7)";
@@ -81,7 +95,7 @@ function MarqueeItem({ item, dark }) {
             whiteSpace: "nowrap",
           }}
         >
-          • {item.date}
+          • {formatDate(item.date)}
         </span>
       )}
       {item.link && (

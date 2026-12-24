@@ -16,6 +16,8 @@ export default function FeaturedCarousel({
   footer,
   dotLabel = 'slide',
   className = '',
+  contentClassName = 'max-w-4xl',
+  compact = false,
 }) {
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState(1);
@@ -43,7 +45,7 @@ export default function FeaturedCarousel({
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="text-center mb-12"
+          className={`text-center ${compact ? 'mb-6' : 'mb-12'}`}
         >
           <span className="inline-block text-xs font-semibold uppercase tracking-[0.2em] text-gold mb-4">
             {eyebrow}
@@ -54,7 +56,7 @@ export default function FeaturedCarousel({
         </motion.div>
 
         <div
-          className="relative max-w-4xl mx-auto"
+          className={`relative mx-auto ${contentClassName}`}
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
           onFocus={() => setPaused(true)}
@@ -79,8 +81,8 @@ export default function FeaturedCarousel({
             <ChevronRight className="w-6 h-6" />
           </button>
 
-          <div className="relative h-[420px] md:h-[460px] flex items-center justify-center">
-            <AnimatePresence mode="wait" custom={direction}>
+          <div className="relative w-full">
+            <AnimatePresence mode="wait" custom={direction}> 
               <motion.div
                 key={index}
                 custom={direction}
@@ -89,14 +91,14 @@ export default function FeaturedCarousel({
                 animate="center"
                 exit="exit"
                 transition={{ duration: 0.5, ease: 'easeInOut' }}
-                className="absolute w-full"
+                className="w-full"
               >
                 {renderSlide(items[index], index)}
               </motion.div>
             </AnimatePresence>
           </div>
 
-          <div className="flex justify-center gap-3 mt-8">
+          <div className={`flex justify-center gap-3 ${compact ? 'mt-5' : 'mt-8'}`}>
             {items.map((item, i) => (
               <button
                 key={item.id ?? i}
@@ -108,7 +110,7 @@ export default function FeaturedCarousel({
             ))}
           </div>
 
-          {footer && <div className="text-center mt-8">{footer}</div>}
+          {footer && <div className={`text-center ${compact ? 'mt-5' : 'mt-8'}`}>{footer}</div>}
         </div>
       </div>
     </section>

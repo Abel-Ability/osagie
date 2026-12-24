@@ -10,6 +10,9 @@ import { useState, useEffect } from 'react';
 
 const CACHE_PREFIX = 'osagie_cms_';
 const CACHE_TTL_MS = 10 * 60 * 1000;
+const CACHE_TTL_BY_TAB = {
+  Site_Content: 60 * 1000,
+};
 const SLOW_FETCH_MS = 3000;
 
 const TAB_LOCAL_FALLBACKS = {
@@ -33,11 +36,19 @@ export function getCachedCms(tab) {
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (!parsed || !parsed.data) return null;
-    if (Date.now() - parsed.ts > CACHE_TTL_MS) return null;
+    const ttl = CACHE_TTL_BY_TAB[tab] || CACHE_TTL_MS;
+    if (Date.now() - parsed.ts > ttl) return null;
     return parsed.data;
   } catch {
     return null;
   }
+}
+
+export function clearCmsCache(tab) {
+  try {
+    if (tab) localStorage.removeItem(cmsCacheKey(tab));
+    else CMS_TABS.forEach(t => localStorage.removeItem(cmsCacheKey(t)));
+  } catch {}
 }
 
 export function setCachedCms(tab, data) {

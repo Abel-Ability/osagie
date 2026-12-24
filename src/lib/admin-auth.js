@@ -3,6 +3,7 @@ import {
   ADMIN_SESSION_KEY,
   ADMIN_SESSION_DURATION,
 } from './admin-config';
+import { clearCmsCache } from './cms-client';
 
 export async function adminRequest(action, payload = {}) {
   if (!ADMIN_API_URL) {
@@ -103,17 +104,25 @@ export async function cmsList(tab) {
 }
 
 export async function cmsAdd(token, tab, item) {
-  return adminRequest('cmsAdd', { token, tab, item });
+  const data = await adminRequest('cmsAdd', { token, tab, item });
+  if (data?.success) clearCmsCache(tab);
+  return data;
 }
 
 export async function cmsUpdate(token, tab, id, updates) {
-  return adminRequest('cmsUpdate', { token, tab, id, updates });
+  const data = await adminRequest('cmsUpdate', { token, tab, id, updates });
+  if (data?.success) clearCmsCache(tab);
+  return data;
 }
 
 export async function cmsDelete(token, tab, id) {
-  return adminRequest('cmsDelete', { token, tab, id });
+  const data = await adminRequest('cmsDelete', { token, tab, id });
+  if (data?.success) clearCmsCache(tab);
+  return data;
 }
 
 export async function cmsReorder(token, tab, orderedIds) {
-  return adminRequest('cmsReorder', { token, tab, orderedIds });
+  const data = await adminRequest('cmsReorder', { token, tab, orderedIds });
+  if (data?.success) clearCmsCache(tab);
+  return data;
 }

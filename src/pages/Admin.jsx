@@ -17,6 +17,7 @@ import {
 import { useAdminAuth } from '@/context/AdminAuthContext';
 import SectionHeading from '@/components/shared/SectionHeading';
 import CmsEditor from '@/components/admin/CmsEditor';
+import SiteContentEditor from '@/components/admin/SiteContentEditor';
 
 function StatusMessage({ status }) {
   if (!status) return null;
@@ -615,7 +616,11 @@ export default function Admin() {
           <ChangePassword token={session.token} onChanged={logout} />
         )}
 
-        {isAdmin && cmsTabs.some(t => t.id === tab) && (
+        {isAdmin && tab === 'site-content' && (
+          <SiteContentEditor token={session.token} />
+        )}
+
+        {isAdmin && cmsTabs.some(t => t.id === tab) && tab !== 'site-content' && (
           <CmsEditor token={session.token} tab={cmsTabs.find(t => t.id === tab).tab} />
         )}
       </div>

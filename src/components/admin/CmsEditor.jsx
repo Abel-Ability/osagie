@@ -38,14 +38,14 @@ const FIELD_CONFIG = {
   Announcements: [
     { key: 'Date', label: 'Date', placeholder: 'e.g. 2025-06-01', type: 'text' },
     { key: 'Title', label: 'Title', placeholder: 'Title', type: 'text', required: true },
-    { key: 'Content', label: 'Content', placeholder: 'Content / Description', type: 'text' },
+    { key: 'Content', label: 'Content', placeholder: 'Content / Description', type: 'text', multiline: true },
     { key: 'Category', label: 'Category', placeholder: 'Category (optional)', type: 'text' },
     { key: 'Notes', label: 'Notes', placeholder: 'Notes (optional)', type: 'text' },
     { key: 'Active', label: 'Active / Visible', type: 'checkbox' },
   ],
   Software_Tools: [
     { key: 'Title', label: 'Title / Name', placeholder: 'Title / Name', type: 'text', required: true },
-    { key: 'Content', label: 'Content', placeholder: 'Content / Description', type: 'text' },
+    { key: 'Content', label: 'Content', placeholder: 'Content / Description', type: 'text', multiline: true },
     { key: 'Image', label: 'Image / Video URL', placeholder: 'Image URL / Video URL (optional)', type: 'text' },
     { key: 'Notes', label: 'Features', placeholder: 'Features (semicolon separated)', type: 'text' },
     { key: 'URL', label: 'URL', placeholder: 'Tool URL (optional)', type: 'text' },
@@ -62,13 +62,13 @@ const FIELD_CONFIG = {
     { key: 'Title', label: 'Title', placeholder: 'Title', type: 'text', required: true },
     { key: 'Journal', label: 'Journal', placeholder: 'Journal Name (optional)', type: 'text' },
     { key: 'Category', label: 'Category', placeholder: 'Category / Research Area (optional)', type: 'text' },
-    { key: 'Abstract', label: 'Abstract', placeholder: 'Abstract', type: 'text' },
+    { key: 'Abstract', label: 'Abstract', placeholder: 'Abstract', type: 'text', multiline: true },
     { key: 'URL', label: 'URL', placeholder: 'Download URL (optional)', type: 'text' },
     { key: 'Active', label: 'Active / Visible', type: 'checkbox' },
   ],
   Gallery: [
     { key: 'Title', label: 'Title', placeholder: 'Title', type: 'text', required: true },
-    { key: 'Content', label: 'Content', placeholder: 'Content / Description', type: 'text' },
+    { key: 'Content', label: 'Content', placeholder: 'Content / Description', type: 'text', multiline: true },
     { key: 'Category', label: 'Category', placeholder: 'Category (optional)', type: 'text' },
     { key: 'Notes', label: 'Subcategory', placeholder: 'Subcategory (optional)', type: 'text' },
     { key: 'URL', label: 'Image URL', placeholder: 'Image URL (optional)', type: 'text' },
@@ -76,13 +76,13 @@ const FIELD_CONFIG = {
   ],
   Training: [
     { key: 'Title', label: 'Title', placeholder: 'Title', type: 'text', required: true },
-    { key: 'Content', label: 'Content', placeholder: 'Content / Description', type: 'text' },
+    { key: 'Content', label: 'Content', placeholder: 'Content / Description', type: 'text', multiline: true },
     { key: 'Notes', label: 'Duration', placeholder: 'Duration (e.g. 2-3 weeks)', type: 'text' },
     { key: 'Active', label: 'Active / Visible', type: 'checkbox' },
   ],
   Admin_Apps: [
     { key: 'Title', label: 'Title', placeholder: 'Title', type: 'text', required: true },
-    { key: 'Content', label: 'Content', placeholder: 'Content / Description', type: 'text' },
+    { key: 'Content', label: 'Content', placeholder: 'Content / Description', type: 'text', multiline: true },
     { key: 'Notes', label: 'Roles', placeholder: 'Roles (semicolon separated)', type: 'text' },
     { key: 'URL', label: 'URL', placeholder: 'App URL (optional)', type: 'text' },
     { key: 'Active', label: 'Active / Visible', type: 'checkbox' },
@@ -91,7 +91,7 @@ const FIELD_CONFIG = {
     { key: 'Page', label: 'Page', placeholder: 'e.g. home, about', type: 'text', required: true },
     { key: 'Section', label: 'Section', placeholder: 'e.g. hero, biography', type: 'text', required: true },
     { key: 'Label', label: 'Label / Key', placeholder: 'e.g. siteName, openingMessage', type: 'text', required: true },
-    { key: 'Value', label: 'Value', placeholder: 'Enter the text content', type: 'text' },
+    { key: 'Value', label: 'Value', placeholder: 'Enter the text content', type: 'text', multiline: true },
     { key: 'Active', label: 'Active / Visible', type: 'checkbox' },
     { key: 'Order', label: 'Order', placeholder: 'Sort order', type: 'number' },
   ],
@@ -278,6 +278,19 @@ export default function CmsEditor({ tab, token }) {
                   />
                   <span className="text-sm font-medium">{field.label}</span>
                 </div>
+              );
+            }
+            if (field.multiline) {
+              return (
+                <textarea
+                  key={field.key}
+                  rows={2}
+                  required={field.required}
+                  value={form[field.key] || ''}
+                  onChange={e => setForm({ ...form, [field.key]: e.target.value })}
+                  placeholder={field.placeholder}
+                  className="min-h-10 rounded-md border border-input bg-background px-3 py-2 text-sm col-span-1 sm:col-span-2 lg:col-span-4"
+                />
               );
             }
             return (

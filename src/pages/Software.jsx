@@ -37,40 +37,38 @@ function courseGroup(level) {
   return String(level || '').toLowerCase().startsWith('under') ? "Undergraduate" : "Postgraduate";
 }
 
-function CourseCodeButton({ course }) {
-  const hasUrl = /^https?:\/\//i.test(course.url || '');
+function CourseCodeButton({ course, fallbackUrl }) {
+  const url = /^https?:\/\//i.test(course.url || '') ? course.url : fallbackUrl;
+  const clickable = course.active !== false && Boolean(url);
   const content = (
     <>
-      <span className="inline-flex items-center gap-1.5 font-heading font-bold text-sm text-gold">
+      <span className="inline-flex items-center gap-1.5 font-heading font-bold text-[21px] leading-tight text-gold">
         {course.code}
-        {hasUrl && <ExternalLink className="w-3.5 h-3.5" />}
+        {clickable && <ExternalLink className="w-4 h-4" />}
       </span>
       <span className="text-xs sm:text-sm text-muted-foreground leading-snug">{course.title}</span>
-      {!hasUrl && (
-        <span className="text-[10px] uppercase tracking-wide text-muted-foreground/80">Under development</span>
-      )}
     </>
   );
-  if (hasUrl) {
+  if (!clickable) {
     return (
-      <a
-        href={course.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        title={`Open ${course.code} on CanvasLite`}
-        className="flex flex-col gap-1.5 bg-card border border-border rounded-xl px-4 py-3.5 hover:border-gold/60 hover:shadow-md transition-all"
+      <div
+        aria-disabled="true"
+        className="flex flex-col gap-1.5 bg-card/60 border border-border/60 rounded-xl px-4 py-3.5 opacity-70 cursor-not-allowed"
       >
         {content}
-      </a>
+      </div>
     );
   }
   return (
-    <div
-      aria-disabled="true"
-      className="flex flex-col gap-1.5 bg-card/60 border border-border/60 rounded-xl px-4 py-3.5 opacity-70 cursor-not-allowed"
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      title={`Open ${course.code}`}
+      className="flex flex-col gap-1.5 bg-card border border-border rounded-xl px-4 py-3.5 hover:border-gold/60 hover:shadow-md transition-all"
     >
       {content}
-    </div>
+    </a>
   );
 }
 
@@ -233,8 +231,8 @@ export default function Software() {
         {/* Course codes */}
         <div className="mb-16">
           <SectionHeading
-            title="Course Codes (CanvasLite)"
-            subtitle="Registered through a Course Participation tab? Click your course to open its CanvasLite page."
+            title="Courses"
+            subtitle="Have you registered through a Course Participation tab? If yes, click the course code below to open the login page."
           />
           {COURSE_LEVEL_GROUPS.map(group => {
             const courses = cmsCourseCodes.filter(c => courseGroup(c.level) === group);
@@ -247,7 +245,7 @@ export default function Software() {
                 </h3>
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
                   {courses.map(course => (
-                    <CourseCodeButton key={course.id} course={course} />
+                    <CourseCodeButton key={course.id} course={course} fallbackUrl={moodleUrl} />
                   ))}
                 </div>
               </div>

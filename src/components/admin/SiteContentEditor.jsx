@@ -92,7 +92,7 @@ const GROUPS = [
       simpleField(DEFAULT_SOFTWARE_TEXT, 'moodleButtonLabel', 'Moodle button label'),
       simpleField(DEFAULT_SOFTWARE_TEXT, 'moodleUrl', 'Moodle courses URL'),
     ],
-    note: 'The course code buttons are edited in the Course Codes tab.',
+    note: 'The course cards are edited in the Courses tab.',
   },
   {
     title: 'Contact Page',

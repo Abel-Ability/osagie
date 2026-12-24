@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   Lock, LogOut, ExternalLink, X, ShieldCheck, BarChart3, Users, KeyRound,
   UserPlus, RefreshCw, Ban, CheckCircle2, Loader2, Mail, Monitor, Play,
-  BookOpen, Image, GraduationCap,
+  BookOpen, Image, GraduationCap, Layout,
 } from 'lucide-react';
 import { ADMIN_APPS, adminEmbedUrl } from '@/lib/admin-config';
 import {
@@ -520,6 +520,7 @@ export default function Admin() {
     { id: 'gallery', label: 'Gallery', icon: Image, tab: 'Gallery' },
     { id: 'training', label: 'Training', icon: GraduationCap, tab: 'Training' },
     { id: 'admin-apps', label: 'Admin Apps CMS', icon: BarChart3, tab: 'Admin_Apps' },
+    { id: 'site-content', label: 'Site Content', icon: Layout, tab: 'Site_Content' },
   ];
   const tabs = [
     { id: 'apps', label: 'Admin Apps', icon: BarChart3 },

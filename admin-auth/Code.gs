@@ -11,7 +11,7 @@ const FAIL_PREFIX = 'osagie_fail_';
 const ERR_SESSION = { success: false, error: 'SESSION_INVALID', message: 'Your session has expired. Please sign in again.' };
 const ERR_FORBIDDEN = { success: false, error: 'FORBIDDEN', message: 'You do not have access to this resource.' };
 
-const CMS_TABS = ['Announcements', 'Software_Tools', 'Tutorial_Videos', 'Publications', 'Gallery', 'Training', 'Admin_Apps'];
+const CMS_TABS = ['Announcements', 'Software_Tools', 'Tutorial_Videos', 'Publications', 'Gallery', 'Training', 'Admin_Apps', 'Site_Content'];
 const CMS_HEADERS = {
   Announcements: ['Id', 'Date', 'Title', 'Content', 'Category', 'Notes', 'Active'],
   Software_Tools: ['Id', 'Title', 'Content', 'Image', 'Notes', 'URL', 'Active'],
@@ -20,6 +20,7 @@ const CMS_HEADERS = {
   Gallery: ['Id', 'Title', 'Content', 'Category', 'Notes', 'URL', 'Active'],
   Training: ['Id', 'Title', 'Content', 'Notes', 'Active'],
   Admin_Apps: ['Id', 'Title', 'Content', 'Notes', 'URL', 'Active'],
+  Site_Content: ['Id', 'Page', 'Section', 'Label', 'Value', 'Active', 'Order'],
 };
 const ERR_INVALID_TAB = { success: false, message: 'Invalid CMS tab.' };
 const ERR_ITEM_NOT_FOUND = { success: false, message: 'Item not found.' };

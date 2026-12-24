@@ -4,8 +4,9 @@ import { BookOpen, Image, Briefcase, Mail } from 'lucide-react';
 import { motion } from 'framer-motion';
 import StarfieldWarp from '@/components/home/StarfieldWarp';
 import abelPortrait from '@/assets/Abel_Osagie.jpeg';
+import { useSiteContent } from '@/lib/cms-client';
 
-const titles = [
+const DEFAULT_TITLES = [
   "Lecturer",
   "Geophysicist",
   "GIS Specialist",
@@ -15,7 +16,7 @@ const titles = [
   "Trainer"
 ];
 
-function TypewriterText() {
+function TypewriterText({ titles }) {
   const [titleIdx, setTitleIdx] = useState(0);
   const [charIdx, setCharIdx] = useState(0);
   const [deleting, setDeleting] = useState(false);
@@ -38,7 +39,7 @@ function TypewriterText() {
       setCharIdx(prev => deleting ? prev - 1 : prev + 1);
     }, timeout);
     return () => clearTimeout(timer);
-  }, [charIdx, deleting, titleIdx]);
+  }, [charIdx, deleting, titleIdx, titles]);
 
   return (
     <span className="text-gold">
@@ -82,6 +83,14 @@ export default function HeroSection() {
       };
     });
   }, []);
+
+  const { data: heroContent, loaded: heroLoaded } = useSiteContent('home', 'hero');
+
+  const siteName = heroContent.siteName || 'Dr. Abel U. OSAGIE';
+  const institution = heroContent.institution || 'University of Abuja, Nigeria';
+  const titlesCsv = heroContent.titles || DEFAULT_TITLES.join(';');
+  const titles = titlesCsv.split(';').map(t => t.trim()).filter(Boolean);
+  const openingMessage = heroContent.openingMessage || 'Welcome to my personal academic and professional website. I am passionate about advancing knowledge through teaching, research, innovation, and professional consultancy. My work spans Geophysics, Geographic Information Systems (GIS), Remote Sensing, Data Analytics, Educational Technology, Scientific Programming, and Digital Solutions Development. This platform provides access to my publications, research projects, maps, software solutions, training opportunities, and professional services. I welcome collaborations, consultancy engagements, research partnerships, and capacity-building opportunities.';
 
   return (
     <section className="relative min-h-[90vh] flex items-center overflow-hidden">
@@ -131,7 +140,7 @@ export default function HeroSection() {
               <div className="relative w-40 h-40 sm:w-48 sm:h-48 md:w-64 md:h-64 rounded-full overflow-hidden border-4 border-gold/30 shadow-2xl">
                 <img
                   src={abelPortrait}
-                  alt="Dr. Abel U. Osagie"
+                  alt={siteName}
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -147,17 +156,17 @@ export default function HeroSection() {
             className="space-y-5 max-w-3xl"
           >
             <h1 className="font-heading text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-tight">
-              Dr. Abel U. OSAGIE
+              {siteName}
             </h1>
             <div className="text-lg sm:text-xl md:text-2xl font-medium h-8 sm:h-10">
-              <TypewriterText />
+              <TypewriterText titles={titles} />
             </div>
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-gold/10 border border-gold/20 text-xs sm:text-sm text-gold">
               <span className="w-2 h-2 rounded-full bg-gold animate-pulse" />
-              University of Abuja, Nigeria
+              {institution}
             </div>
             <p className="text-muted-foreground leading-relaxed text-sm sm:text-base">
-              Welcome to my personal academic and professional website. I am passionate about advancing knowledge through teaching, research, innovation, and professional consultancy. My work spans Geophysics, Geographic Information Systems (GIS), Remote Sensing, Data Analytics, Educational Technology, Scientific Programming, and Digital Solutions Development. This platform provides access to my publications, research projects, maps, software solutions, training opportunities, and professional services. I welcome collaborations, consultancy engagements, research partnerships, and capacity-building opportunities.
+              {openingMessage}
             </p>
             <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center gap-3 pt-2 w-full">
               <Link to="/publications" className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-2.5 bg-gold text-navy font-semibold rounded-lg hover:bg-gold/90 transition-all text-sm">

@@ -87,6 +87,14 @@ const FIELD_CONFIG = {
     { key: 'URL', label: 'URL', placeholder: 'App URL (optional)', type: 'text' },
     { key: 'Active', label: 'Active / Visible', type: 'checkbox' },
   ],
+  Site_Content: [
+    { key: 'Page', label: 'Page', placeholder: 'e.g. home, about', type: 'text', required: true },
+    { key: 'Section', label: 'Section', placeholder: 'e.g. hero, biography', type: 'text', required: true },
+    { key: 'Label', label: 'Label / Key', placeholder: 'e.g. siteName, openingMessage', type: 'text', required: true },
+    { key: 'Value', label: 'Value', placeholder: 'Enter the text content', type: 'text' },
+    { key: 'Active', label: 'Active / Visible', type: 'checkbox' },
+    { key: 'Order', label: 'Order', placeholder: 'Sort order', type: 'number' },
+  ],
 };
 
 function StatusMessage({ status }) {

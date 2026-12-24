@@ -6,6 +6,7 @@ import {
   galleryImages as localGalleryImages,
   trainingProgrammes as localTrainingProgrammes,
 } from '@/lib/publications-data';
+import { useState, useEffect } from 'react';
 
 const CACHE_PREFIX = 'osagie_cms_';
 const CACHE_TTL_MS = 10 * 60 * 1000;
@@ -19,9 +20,8 @@ const TAB_LOCAL_FALLBACKS = {
   Gallery: localGalleryImages,
   Training: localTrainingProgrammes,
   Admin_Apps: [],
+  Site_Content: [],
 };
-
-export const CMS_TABS = Object.keys(TAB_LOCAL_FALLBACKS);
 
 export function cmsCacheKey(tab) {
   return CACHE_PREFIX + tab;
@@ -184,3 +184,48 @@ export function fetchCmsPublications() {
     items.filter(isActive).map(normalizePublication)
   );
 }
+
+export function normalizeSiteContent(item) {
+  return {
+    id: item.Id || String(item.Label || '').replace(/\s+/g, '-').toLowerCase(),
+    page: item.Page || '',
+    section: item.Section || '',
+    label: item.Label || '',
+    value: item.Value || '',
+    active: isActive(item),
+    order: parseInt(item.Order, 10) || 0,
+  };
+}
+
+export function fetchCmsSiteContent({ page, section } = {}) {
+  return fetchCmsTab('Site_Content').then(items => {
+    let result = items.filter(isActive).map(normalizeSiteContent);
+    if (page) result = result.filter(i => i.page === page);
+    if (section) result = result.filter(i => i.section === section);
+    return result.sort((a, b) => a.order - b.order);
+  });
+}
+
+export function useSiteContent(page, section) {
+  const [data, setData] = useState({});
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetchCmsSiteContent({ page, section }).then(items => {
+      if (active) {
+        const map = {};
+        items.forEach(item => {
+          map[item.label] = item.value;
+        });
+        setData(map);
+        setLoaded(true);
+      }
+    });
+    return () => { active = false; };
+  }, [page, section]);
+
+  return { data, loaded };
+}
+
+export const CMS_TABS = Object.keys(TAB_LOCAL_FALLBACKS);

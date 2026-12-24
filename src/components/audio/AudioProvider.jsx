@@ -1,7 +1,8 @@
 import React, { createContext, useContext, useEffect, useRef, useState, useCallback } from "react";
 import { useLocation } from "react-router-dom";
 
-const TRACKS = ["/audio/music_ludovico_einaudi.mp3", "/audio/music_pearl_harbor.mp3"];
+const assetUrl = (path) => `${import.meta.env.BASE_URL || "/"}${path.replace(/^\//, "")}`;
+const TRACKS = [assetUrl("/audio/music_ludovico_einaudi.mp3"), assetUrl("/audio/music_pearl_harbor.mp3")];
 
 const LANDING_PAGE_VOLUME = 0.12;
 const OTHER_PAGE_VOLUME = 0.12;
@@ -26,11 +27,7 @@ export function AudioProvider({ children }) {
       audio.volume = volumeRef.current;
       audio.preload = "auto";
       audio.src = TRACKS[0];
-      
-      audio.addEventListener("canplaythrough", () => {
-        console.log("Audio can play through:", audio.src);
-      });
-      
+
       audio.addEventListener("ended", () => {
         trackIndexRef.current = (trackIndexRef.current + 1) % TRACKS.length;
         audio.src = TRACKS[trackIndexRef.current];
@@ -39,29 +36,23 @@ export function AudioProvider({ children }) {
           console.warn("Audio auto-play failed on track end:", e);
         });
       });
-      
+
       audio.addEventListener("error", (e) => {
         console.error("Audio error:", e, audio.src);
       });
-      
+
+      audio.load();
       audioRef.current = audio;
     }
     return audioRef.current;
   }, []);
 
+  // Call play() right away. The browser starts playback as soon as enough data has arrived,
+  // so there is no need to wait for the whole file (or a "canplay" event).
   const playAudio = useCallback(async (audio) => {
     try {
-      if (audio.readyState < 3) {
-        console.log("Audio not ready, waiting...");
-        await new Promise((resolve, reject) => {
-          audio.addEventListener("canplay", resolve, { once: true });
-          audio.addEventListener("error", reject, { once: true });
-          audio.load();
-        });
-      }
       await audio.play();
       setPlaying(true);
-      console.log("Audio playing:", audio.src);
     } catch (e) {
       console.warn("Audio play failed:", e);
       throw e;
@@ -69,12 +60,10 @@ export function AudioProvider({ children }) {
   }, []);
 
   const start = useCallback(async () => {
-    if (isLoading) return;
+    if (isLoading || playing) return;
     setIsLoading(true);
     try {
       const audio = ensureAudio();
-      trackIndexRef.current = 0;
-      audio.src = TRACKS[0];
       audio.volume = volumeRef.current;
       await playAudio(audio);
     } catch (e) {
@@ -82,7 +71,7 @@ export function AudioProvider({ children }) {
     } finally {
       setIsLoading(false);
     }
-  }, [ensureAudio, playAudio, isLoading]);
+  }, [ensureAudio, playAudio, isLoading, playing]);
 
   const toggleMuted = useCallback(() => {
     const audio = ensureAudio();
@@ -100,12 +89,12 @@ export function AudioProvider({ children }) {
 
   useEffect(() => {
     let mounted = true;
-    
+
     const handleInteraction = async () => {
       if (!mounted) return;
       await start();
     };
-    
+
     const startOnInteraction = () => {
       handleInteraction();
       document.removeEventListener("click", startOnInteraction);
@@ -113,12 +102,12 @@ export function AudioProvider({ children }) {
       document.removeEventListener("pointerdown", startOnInteraction);
       document.removeEventListener("keydown", startOnInteraction);
     };
-    
+
     document.addEventListener("click", startOnInteraction);
     document.addEventListener("touchstart", startOnInteraction);
     document.addEventListener("pointerdown", startOnInteraction);
     document.addEventListener("keydown", startOnInteraction);
-    
+
     return () => {
       mounted = false;
       document.removeEventListener("click", startOnInteraction);
@@ -129,10 +118,7 @@ export function AudioProvider({ children }) {
   }, [start]);
 
   useEffect(() => {
-    const initAudio = () => {
-      ensureAudio();
-    };
-    initAudio();
+    ensureAudio();
   }, [ensureAudio]);
 
   return (

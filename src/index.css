@@ -12,7 +12,7 @@
     --card-foreground: 222 47% 11%;
     --popover: 0 0% 100%;
     --popover-foreground: 222 47% 11%;
-    --primary: 350 55% 22%;
+    --primary: 295 77% 34%;
     --primary-foreground: 0 0% 100%;
     --secondary: 220 14% 96%;
     --secondary-foreground: 222 47% 11%;
@@ -43,7 +43,7 @@
     --sidebar-accent-foreground: 240 5.9% 10%;
     --sidebar-border: 220 13% 91%;
     --sidebar-ring: 217.2 91.2% 59.8%;
-    --gold: 350 55% 22%;
+    --gold: 295 77% 34%;
     --navy: 222 47% 20%;
     --navy-light: 222 30% 30%;
   }
@@ -296,8 +296,8 @@ html, body {
   --accent-foreground: 222 47% 11%;
   --border: 220 13% 91%;
   --input: 220 13% 91%;
-  --ring: 350 55% 22%;
-  --gold: 350 55% 22%;
+  --ring: 295 77% 34%;
+  --gold: 295 77% 34%;
   --navy: 222 47% 11%;
 }
 

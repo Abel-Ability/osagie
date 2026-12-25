@@ -9,10 +9,9 @@ const navLinks = [
   { label: "About", path: "/about" },
   { label: "Publications", path: "/publications" },
   { label: "Gallery", path: "/gallery" },
-  { label: "Software", path: "/software" },
+  { label: "Student Tools", path: "/software" },
   { label: "Services", path: "/services" },
-  { label: "Training", path: "/training" },
-  { label: "Payment", path: "/payment" }
+  { label: "Training", path: "/training" }
 ];
 
 export default function Header({ isDark, toggleTheme, onHireMe }) {
@@ -50,14 +49,14 @@ export default function Header({ isDark, toggleTheme, onHireMe }) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             {/* Logo */}
-            <Link to="/" className="flex items-center gap-2 shrink-0 min-w-0">
+            <Link to="/" className="flex items-center gap-2 shrink-0 min-w-0 mr-4">
               <span className="font-heading text-base sm:text-xl font-bold tracking-tight whitespace-nowrap">
                 Dr. Abel U. <span className="text-gold">OSAGIE</span>
               </span>
             </Link>
 
             {/* Desktop Nav */}
-            <nav className="hidden lg:flex items-center gap-1" aria-label="Main navigation">
+            <nav className="hidden lg:flex items-center gap-3" aria-label="Main navigation">
               {navLinks.map(link => (
                 <Link
                   key={link.path}
@@ -88,7 +87,7 @@ export default function Header({ isDark, toggleTheme, onHireMe }) {
                 className="hidden sm:flex items-center gap-1.5 px-3 py-2 border border-border text-foreground font-medium text-sm rounded-lg hover:border-gold/40 hover:text-gold transition-all duration-200"
               >
                 <Lock className="w-4 h-4" />
-                Admin Login
+                Admin
               </Link>
               <button
                 onClick={() => setMobileOpen(!mobileOpen)}
@@ -147,7 +146,7 @@ export default function Header({ isDark, toggleTheme, onHireMe }) {
             >
               <button
                 onClick={() => { setMobileOpen(false); onHireMe(); }}
-                className="flex items-center justify-center gap-2 w-full px-6 py-3.5 sm:py-4 bg-gold text-white dark:text-navy font-semibold text-base sm:text-lg rounded-xl"
+                className="flex items-center justify-center gap-2 px-6 py-3.5 sm:py-4 bg-gold text-white dark:text-navy font-semibold text-base sm:text-lg rounded-xl"
               >
                 <Sparkles className="w-5 h-5" />
                 Contact Me
@@ -157,7 +156,7 @@ export default function Header({ isDark, toggleTheme, onHireMe }) {
                 className="flex items-center justify-center gap-2 w-full mt-3 px-6 py-3 border border-border text-foreground font-medium text-base rounded-xl hover:border-gold/40 hover:text-gold transition-colors"
               >
                 <Lock className="w-5 h-5" />
-                Admin Login
+                Admin
               </Link>
             </motion.div>
           </motion.div>

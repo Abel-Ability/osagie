@@ -200,7 +200,7 @@ export default function Software() {
   return (
     <div className="py-12 sm:py-20 px-4 section-py">
       <div className="max-w-7xl mx-auto section-px">
-        <SectionHeading title="Software Solutions" subtitle="Custom tools built to support academic administration, student engagement, and educational assessment" />
+        <SectionHeading title="Student Tools" subtitle="Custom tools built to support academic administration, student engagement, and educational assessment" />
 
         <div className="bg-card border border-border rounded-xl p-4 sm:p-6 mb-10">
           <div className="flex items-start gap-3">

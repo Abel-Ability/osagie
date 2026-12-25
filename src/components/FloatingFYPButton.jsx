@@ -55,7 +55,7 @@ export default function FloatingFYPButton() {
 
   const actions = [
     {
-      label: "Uniabuja Student Tools",
+      label: "Student Assistance",
       mobileLabel: "Tools",
       href: "/software",
       color: "bg-green-700 text-white hover:bg-green-800",

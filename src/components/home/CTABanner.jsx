@@ -18,7 +18,7 @@ export default function CTABanner() {
         </p>
         <button
           onClick={() => openHireMe()}
-          className="inline-flex items-center gap-2 px-8 py-3 bg-gold text-navy font-bold rounded-lg hover:bg-gold/90 transition-all hover:shadow-lg hover:shadow-gold/20"
+          className="inline-flex items-center gap-2 px-8 py-3 bg-gold text-white dark:text-navy font-bold rounded-lg hover:bg-gold/90 transition-all hover:shadow-lg hover:shadow-gold/20"
         >
           <Sparkles className="w-5 h-5" /> Hire Me
         </button>

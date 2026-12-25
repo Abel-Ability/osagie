@@ -65,7 +65,7 @@ export default function FloatingFYPButton() {
       label: "Request a Service",
       mobileLabel: "Service",
       onClick: () => open('Service'),
-      color: "bg-gold text-navy hover:bg-gold/90",
+      color: "bg-gold text-white dark:text-navy hover:bg-gold/90",
       icon: Send,
     },
     {
@@ -111,3 +111,4 @@ export default function FloatingFYPButton() {
     </div>
   );
 }
+

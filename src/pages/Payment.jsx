@@ -270,7 +270,7 @@ export default function Payment() {
                 <p className="text-xs text-muted-foreground mt-1.5">Accepted: images or PDF (max 10 MB). File will be uploaded to secure storage.</p>
               </div>
               {error && <p className="text-sm text-red-500">{error}</p>}
-              <Button type="submit" disabled={sending || uploading} className="w-full bg-gold text-navy hover:bg-gold/90 font-semibold">
+              <Button type="submit" disabled={sending || uploading} className="w-full bg-gold text-white dark:text-navy hover:bg-gold/90 font-semibold">
                 {uploading ? "Uploading evidence..." : sending ? "Submitting..." : "Submit Confirmation"}
               </Button>
             </form>

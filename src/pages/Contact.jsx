@@ -194,7 +194,7 @@ export default function Contact() {
                   <Textarea id="contact-message" name="message" required rows={5} placeholder="Tell me about your project, research needs, or inquiry..." />
                 </div>
                 {error && <p className="text-sm text-red-500">{error}</p>}
-                <Button type="submit" disabled={sending} className="w-full bg-gold text-navy hover:bg-gold/90 font-semibold">
+                <Button type="submit" disabled={sending} className="w-full bg-gold text-white dark:text-navy hover:bg-gold/90 font-semibold">
                   {sending ? "Sending..." : <><Send className="w-4 h-4 mr-2" /> Send Message</>}
                 </Button>
               </form>
@@ -246,3 +246,4 @@ export default function Contact() {
     </div>
   );
 }
+

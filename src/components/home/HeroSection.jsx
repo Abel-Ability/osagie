@@ -172,7 +172,7 @@ export default function HeroSection() {
               {openingMessage}
             </p>
             <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center gap-3 pt-2 w-full">
-              <Link to="/publications" className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-2.5 bg-gold text-navy font-semibold rounded-lg hover:bg-gold/90 transition-all text-sm hover-scale">
+              <Link to="/publications" className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-2.5 bg-gold text-white dark:text-navy font-semibold rounded-lg hover:bg-gold/90 transition-all text-sm hover-scale">
                 <BookOpen className="w-4 h-4" /> View Publications
               </Link>
               <Link to="/gallery" className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-2.5 border border-border rounded-lg hover:border-gold hover:text-gold transition-all text-sm hover-scale">

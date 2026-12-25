@@ -366,7 +366,7 @@ export default function CmsEditor({ tab, token }) {
           <button
             type="submit"
             disabled={creating}
-            className="px-4 py-2 bg-gold text-navy font-semibold text-sm rounded-md hover:bg-gold/90 transition-colors disabled:opacity-60 col-span-1 sm:col-span-2 lg:col-span-4"
+            className="px-4 py-2 bg-gold text-white dark:text-navy font-semibold text-sm rounded-md hover:bg-gold/90 transition-colors disabled:opacity-60 col-span-1 sm:col-span-2 lg:col-span-4"
           >
             {creating ? (editingId ? 'Updating…' : 'Creating…') : (editingId ? 'Update Item' : 'Create Item')}
           </button>
@@ -441,7 +441,7 @@ export default function CmsEditor({ tab, token }) {
                                 onClick={handleUpdate}
                                 disabled={creating}
                                 title="Save changes"
-                                className="p-1.5 rounded-md bg-gold text-navy hover:bg-gold/90 transition-colors disabled:opacity-60"
+                                className="p-1.5 rounded-md bg-gold text-white dark:text-navy hover:bg-gold/90 transition-colors disabled:opacity-60"
                               >
                                 <CheckCircle2 className="w-4 h-4" />
                               </button>
@@ -522,3 +522,4 @@ export default function CmsEditor({ tab, token }) {
     </div>
   );
 }
+

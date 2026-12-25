@@ -1,13 +1,21 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Link } from 'react-router-dom';
 import { publications, researchAreas } from '@/lib/publications-data';
 import { fetchCmsPublications, useSiteContent } from '@/lib/cms-client';
-import { buildPublicationSlugMap, doiUrl, formatApaCitation, formatBibtexCitation } from '@/lib/publication-utils';
+import {
+  doiUrl,
+  downloadCitationFile,
+  formatApaCitation,
+  formatBibtexCitation,
+  formatEndnoteCitation,
+  formatRisCitation,
+  publicationSlug,
+} from '@/lib/publication-utils';
 import { renderAuthors, isLeadAuthor } from '@/components/publications/AuthorsText';
+import ScholarCitationsChart from '@/components/publications/ScholarCitationsChart';
 import { DEFAULT_HERO, DEFAULT_ABOUT, DEFAULT_CONTACT } from '@/lib/site-content-defaults';
 import abelPortrait from '@/assets/Abel_Osagie.jpeg';
 import AcademicProfileLinks from '@/components/shared/AcademicProfileLinks';
-import { Search, Download, ChevronDown, ChevronUp, BookOpen, Filter, Copy, RotateCcw, Mail } from 'lucide-react';
+import { Search, Download, ChevronDown, ChevronUp, BookOpen, Filter, Copy, RotateCcw, Mail, ExternalLink, Quote } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -24,15 +32,7 @@ const AREA_COLORS = {
 
 function downloadBibtex(items) {
   const content = items.map(formatBibtexCitation).join('\n\n');
-  const blob = new Blob([content], { type: 'application/x-bibtex;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'publications.bib';
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
+  downloadCitationFile(content, 'publications.bib', 'application/x-bibtex');
 }
 
 export default function Publications() {
@@ -181,6 +181,7 @@ export default function Publications() {
 
         <div className="flex flex-col lg:flex-row gap-6 items-start">
           <aside aria-label="Research area statistics" className="w-full lg:w-64 shrink-0 lg:sticky lg:top-20 space-y-4">
+            <ScholarCitationsChart />
             <div className="bg-card border border-border rounded-xl p-4 sm:p-5">
               <div className="flex items-center justify-between mb-3">
                 <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Research area</span>
@@ -244,6 +245,27 @@ export default function Publications() {
           </aside>
 
           <div className="flex-1 min-w-0 space-y-6">
+            <section className="bg-card border border-border rounded-xl p-4 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-6 sm:gap-10">
+                <div>
+                  <span className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">Google Scholar Citations</span>
+                  <span className="font-display text-3xl font-bold text-gold">126</span>
+                </div>
+                <div>
+                  <span className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">h-index</span>
+                  <span className="font-display text-3xl font-bold text-gold">6</span>
+                </div>
+              </div>
+              <a
+                href="https://scholar.google.com/citations?user=ia0zhwMAAAAJ&hl=en&authuser=1"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs text-gold hover:underline"
+              >
+                View Google Scholar <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </section>
+
             <div className="bg-card border border-border rounded-xl p-4 sm:p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
                 <div className="flex items-center gap-2">
@@ -336,7 +358,12 @@ export default function Publications() {
 
 function PublicationCard({ pub, expandedId, setExpandedId, copyCitation }) {
   const { ref, isVisible } = useScrollReveal();
+  const [citeOpen, setCiteOpen] = useState(false);
   const lead = isLeadAuthor(pub);
+  const titleUrl = doiUrl(pub.doi) || pub.download || '';
+  const apa = formatApaCitation(pub);
+  const baseName = publicationSlug(pub);
+
   return (
     <div
       ref={ref}
@@ -353,18 +380,26 @@ function PublicationCard({ pub, expandedId, setExpandedId, copyCitation }) {
           </span>
         )}
       </div>
-      <h3 className="font-heading text-xl font-semibold leading-tight mb-1">{pub.title}</h3>
-      <p className="text-sm text-foreground/90 mb-1">{renderAuthors(pub.authors)}</p>
+      <h3 className="font-heading text-xl font-semibold leading-tight mb-1">
+        {titleUrl ? (
+          <a
+            href={titleUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-gold hover:underline transition-colors hover-scale"
+          >
+            {pub.title}
+          </a>
+        ) : (
+          pub.title
+        )}
+      </h3>
+      <p className="text-sm text-gold/90 mb-1">{renderAuthors(pub.authors, 'font-semibold')}</p>
       <p className="text-[0.875rem] text-muted-foreground italic mb-1">
         {pub.journal}
         {pub.volume ? `, ${pub.volume}` : ''}
         {pub.pages ? `, pp. ${pub.pages}` : ''}
       </p>
-      {pub.doi && (
-        <a href={doiUrl(pub.doi)} target="_blank" rel="noopener noreferrer" className="text-[13px] text-gold hover:underline inline-block mb-1 hover-scale">
-          DOI: {pub.doi}
-        </a>
-      )}
 
       <button
         onClick={() => setExpandedId(expandedId === pub.id ? null : pub.id)}
@@ -392,19 +427,56 @@ function PublicationCard({ pub, expandedId, setExpandedId, copyCitation }) {
         )}
         <button
           type="button"
-          onClick={() => copyCitation(formatApaCitation(pub), 'APA')}
+          onClick={() => setCiteOpen(prev => !prev)}
           className="inline-flex items-center gap-0.5 text-[13px] px-2 py-1 border border-border rounded-sm text-muted-foreground hover:text-foreground hover:border-gold/40 transition-colors hover-scale"
         >
-          <Copy className="w-2.5 h-2.5" /> APA
-        </button>
-        <button
-          type="button"
-          onClick={() => copyCitation(formatBibtexCitation(pub), 'BibTeX')}
-          className="inline-flex items-center gap-0.5 text-[13px] px-2 py-1 border border-border rounded-sm text-muted-foreground hover:text-foreground hover:border-gold/40 transition-colors hover-scale"
-        >
-          <Copy className="w-2.5 h-2.5" /> BibTeX
+          <Quote className="w-2.5 h-2.5" /> Cite
         </button>
       </div>
+
+      {citeOpen && (
+        <div className="mt-3 p-3 sm:p-4 rounded-lg border border-border bg-muted/40 space-y-2">
+          <p className="text-sm font-semibold text-foreground">{pub.title}</p>
+          <p className="text-xs text-gold/90">{pub.authors}</p>
+          <p className="text-xs text-muted-foreground italic">
+            {pub.journal}{pub.volume ? `, ${pub.volume}` : ''}{pub.pages ? `, pp. ${pub.pages}` : ''} ({pub.year})
+          </p>
+          <div className="pt-2 border-t border-border">
+            <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1">APA 7th edition</span>
+            <p className="text-xs text-foreground/90 leading-relaxed break-words">{apa}</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5 pt-2">
+            <button
+              type="button"
+              onClick={() => copyCitation(apa, 'APA 7th')}
+              className="inline-flex items-center gap-1 text-xs px-2.5 py-1.5 bg-gold/10 text-gold rounded-md hover:bg-gold/20 transition-colors"
+            >
+              <Copy className="w-3 h-3" /> Copy citation
+            </button>
+            <button
+              type="button"
+              onClick={() => downloadCitationFile(formatBibtexCitation(pub), `${baseName}.bib`, 'application/x-bibtex')}
+              className="inline-flex items-center gap-1 text-xs px-2.5 py-1.5 border border-border rounded-md text-muted-foreground hover:text-gold hover:border-gold/40 transition-colors"
+            >
+              <Download className="w-3 h-3" /> BibTeX
+            </button>
+            <button
+              type="button"
+              onClick={() => downloadCitationFile(formatEndnoteCitation(pub), `${baseName}.enw`, 'application/x-endnote-refer')}
+              className="inline-flex items-center gap-1 text-xs px-2.5 py-1.5 border border-border rounded-md text-muted-foreground hover:text-gold hover:border-gold/40 transition-colors"
+            >
+              <Download className="w-3 h-3" /> EndNote
+            </button>
+            <button
+              type="button"
+              onClick={() => downloadCitationFile(formatRisCitation(pub), `${baseName}.ris`, 'application/x-research-info-systems')}
+              className="inline-flex items-center gap-1 text-xs px-2.5 py-1.5 border border-border rounded-md text-muted-foreground hover:text-gold hover:border-gold/40 transition-colors"
+            >
+              <Download className="w-3 h-3" /> RIS
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

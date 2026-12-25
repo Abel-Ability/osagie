@@ -53,3 +53,52 @@ export function formatBibtexCitation(pub) {
   if (pub.doi) fields.push(`  doi = {${doiUrl(pub.doi)}},`);
   return `@article{${key},\n${fields.join('\n')}\n}`;
 }
+
+function splitAuthors(authors) {
+  return String(authors || '')
+    .split(/\s*(?:,|;|&|\band\b)\s*/i)
+    .map(s => s.trim())
+    .filter(Boolean);
+}
+
+export function formatEndnoteCitation(pub) {
+  const lines = ['%0 Journal Article'];
+  splitAuthors(pub.authors).forEach(a => lines.push(`%A ${a}`));
+  lines.push(`%D ${pub.year || ''}`);
+  lines.push(`%T ${pub.title || ''}`);
+  if (pub.journal) lines.push(`%J ${pub.journal}`);
+  if (pub.volume) lines.push(`%V ${pub.volume}`);
+  if (pub.pages) lines.push(`%P ${pub.pages}`);
+  const url = doiUrl(pub.doi);
+  if (url) {
+    lines.push(`%R ${url}`);
+    lines.push(`%U ${url}`);
+  }
+  return lines.join('\n') + '\n';
+}
+
+export function formatRisCitation(pub) {
+  const lines = ['TY  - JOUR'];
+  splitAuthors(pub.authors).forEach(a => lines.push(`AU  - ${a}`));
+  if (pub.year) lines.push(`PY  - ${pub.year}`);
+  lines.push(`TI  - ${pub.title || ''}`);
+  if (pub.journal) lines.push(`JO  - ${pub.journal}`);
+  if (pub.volume) lines.push(`VL  - ${pub.volume}`);
+  if (pub.pages) lines.push(`SP  - ${pub.pages}`);
+  const url = doiUrl(pub.doi);
+  if (url) lines.push(`UR  - ${url}`);
+  lines.push('ER  - ');
+  return lines.join('\n') + '\n';
+}
+
+export function downloadCitationFile(content, filename, mime) {
+  const blob = new Blob([content], { type: `${mime};charset=utf-8` });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}

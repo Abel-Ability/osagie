@@ -1,15 +1,15 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 
 .ae-page {
-  --ae-paper: #ebeef1;
-  --ae-white: #f6f7f8;
-  --ae-ink: #171d21;
-  --ae-ink-2: #222a2b;
-  --ae-mute: #8a9097;
-  --ae-mute-2: #6b6e73;
+  --ae-paper: hsl(var(--background));
+  --ae-white: hsl(var(--card));
+  --ae-ink: hsl(var(--foreground));
+  --ae-ink-2: hsl(var(--muted-foreground));
+  --ae-mute: hsl(var(--muted-foreground));
+  --ae-mute-2: hsl(var(--muted-foreground));
   --ae-navy: #0d1f2c;
   --ae-gold: #c99a45;
-  --ae-line: rgba(23, 29, 33, 0.16);
+  --ae-line: hsl(var(--border));
   --ae-line-dark: rgba(235, 238, 241, 0.18);
   --ae-pad: clamp(16px, 2.4vw, 40px);
   --ae-cut: clamp(32px, 5vw, 76px);
@@ -396,16 +396,6 @@ a.ae-fact:hover .ae-fact-txt { text-decoration: underline; text-underline-offset
   color: var(--ae-mute-2);
 }
 .ae-index a:hover { color: var(--ae-ink); text-decoration: underline; text-underline-offset: 4px; }
-
-.dark .ae-page {
-  --ae-paper: #12191e;
-  --ae-white: #1a232a;
-  --ae-ink: #ebeef1;
-  --ae-ink-2: #cfd6db;
-  --ae-mute: #8a9097;
-  --ae-mute-2: #9aa3ab;
-  --ae-line: rgba(235, 238, 241, 0.16);
-}
 
 @media (max-width: 900px) {
   .ae-hero { min-height: auto; }

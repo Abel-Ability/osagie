@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { publications } from '@/lib/publications-data';
 import { fetchCmsPublications } from '@/lib/cms-client';
-import { buildPublicationSlugMap, formatApaCitation, formatBibtexCitation } from '@/lib/publication-utils';
+import { buildPublicationSlugMap, doiUrl, formatApaCitation, formatBibtexCitation } from '@/lib/publication-utils';
 import { renderAuthors } from '@/components/publications/AuthorsText';
 import { ArrowLeft, Copy, Download, ExternalLink, BookOpen } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
@@ -61,8 +61,8 @@ export default function PublicationDetail() {
   }
 
   const { pub } = entry;
-  const doiUrl = pub.doi ? `https://doi.org/${pub.doi}` : '';
-  const readUrl = doiUrl || pub.download || '';
+  const doiLink = doiUrl(pub.doi);
+  const readUrl = doiLink || pub.download || '';
   const apa = formatApaCitation(pub);
   const bibtex = formatBibtexCitation(pub);
 
@@ -98,9 +98,9 @@ export default function PublicationDetail() {
                 <BookOpen className="w-4 h-4" /> Read the paper
               </a>
             )}
-            {doiUrl && (
+            {doiLink && (
               <a
-                href={doiUrl}
+                href={doiLink}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 text-sm px-3 py-2 border border-border rounded-lg text-muted-foreground hover:text-gold hover:border-gold/40 transition-colors"
@@ -122,7 +122,7 @@ export default function PublicationDetail() {
 
           {pub.doi && (
             <p className="mt-4 text-xs sm:text-sm text-muted-foreground break-all">
-              DOI: <a href={doiUrl} target="_blank" rel="noopener noreferrer" className="text-gold hover:underline">{pub.doi}</a>
+              DOI: <a href={doiLink} target="_blank" rel="noopener noreferrer" className="text-gold hover:underline">{pub.doi}</a>
             </p>
           )}
 

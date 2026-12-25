@@ -81,6 +81,7 @@ const FIELD_CONFIG = {
     { key: 'Category', label: 'Category', placeholder: 'Category / Research Area (optional)', type: 'text' },
     { key: 'Abstract', label: 'Abstract', placeholder: 'Abstract', type: 'text', multiline: true },
     { key: 'URL', label: 'URL', placeholder: 'Download URL (optional)', type: 'text' },
+    { key: 'DOI', label: 'DOI', placeholder: 'DOI URL (optional)', type: 'text' },
     { key: 'Active', label: 'Active / Visible', type: 'checkbox' },
   ],
   Gallery: [

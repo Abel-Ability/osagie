@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { publications, researchAreas } from '@/lib/publications-data';
 import { fetchCmsPublications, useSiteContent } from '@/lib/cms-client';
-import { buildPublicationSlugMap, formatApaCitation, formatBibtexCitation } from '@/lib/publication-utils';
+import { buildPublicationSlugMap, doiUrl, formatApaCitation, formatBibtexCitation } from '@/lib/publication-utils';
 import { renderAuthors, isLeadAuthor } from '@/components/publications/AuthorsText';
 import { DEFAULT_HERO, DEFAULT_ABOUT, DEFAULT_CONTACT } from '@/lib/site-content-defaults';
 import abelPortrait from '@/assets/Abel_Osagie.jpeg';
@@ -361,7 +361,7 @@ function PublicationCard({ pub, expandedId, setExpandedId, copyCitation }) {
         {pub.pages ? `, pp. ${pub.pages}` : ''}
       </p>
       {pub.doi && (
-        <a href={`https://doi.org/${pub.doi}`} target="_blank" rel="noopener noreferrer" className="text-[13px] text-gold hover:underline inline-block mb-1 hover-scale">
+        <a href={doiUrl(pub.doi)} target="_blank" rel="noopener noreferrer" className="text-[13px] text-gold hover:underline inline-block mb-1 hover-scale">
           DOI: {pub.doi}
         </a>
       )}

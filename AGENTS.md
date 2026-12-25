@@ -35,7 +35,7 @@ Each CMS tab has its own column set. Headers are auto-created by `cmsSheet_()` /
 | `Announcements` | Id, Date, Title, Content, Category, Notes, Active |
 | `Software_Tools` | Id, Title, Content, Image, Notes, URL, Active |
 | `Tutorial_Videos` | Id, Title, URL, Active |
-| `Publications` | Id, Year, Authors, Title, Journal, Category, Abstract, URL, Active |
+| `Publications` | Id, Year, Authors, Title, Journal, Category, Abstract, URL, DOI, Active |
 | `Gallery` | Id, Title, Content, Category, Notes, URL, Active |
 | `Training` | Id, Title, Content, Notes, Active |
 | `Admin_Apps` | Id, Title, Content, Notes, URL, Active |

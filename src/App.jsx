@@ -21,7 +21,6 @@ import Gallery from '@/pages/Gallery';
 import Software from '@/pages/Software';
 import Services from '@/pages/Services';
 import Training from '@/pages/Training';
-import Payment from '@/pages/Payment';
 import Contact from '@/pages/Contact';
 import Terms from '@/pages/Terms';
 import Admin from '@/pages/Admin';
@@ -46,7 +45,6 @@ function App() {
                   <Route path="/software" element={<Software />} />
                   <Route path="/services" element={<Services />} />
                   <Route path="/training" element={<Training />} />
-                  <Route path="/payment" element={<Payment />} />
                   <Route path="/contact" element={<Contact />} />
                   <Route path="/terms" element={<Terms />} />
                   <Route path="/admin" element={<Admin />} />

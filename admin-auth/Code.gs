@@ -8,20 +8,6 @@ const LOCKOUT_SEC = 15 * 60;
 const HASH_ROUNDS = 1000;
 const SESS_PREFIX = 'osagie_sess_';
 const FAIL_PREFIX = 'osagie_fail_';
-const SCHOLAR_USER_ID = 'ia0zhwMAAAAJ';
-const SCHOLAR_PROP_KEY = 'SCHOLAR_METRICS';
-const SCHOLAR_FALLBACK = {
-  citations: 126,
-  hIndex: 6,
-  i10Index: 4,
-  byYear: [
-    { year: 2013, count: 1 }, { year: 2014, count: 1 }, { year: 2015, count: 2 },
-    { year: 2016, count: 2 }, { year: 2017, count: 2 }, { year: 2018, count: 4 },
-    { year: 2019, count: 3 }, { year: 2020, count: 5 }, { year: 2021, count: 6 },
-    { year: 2022, count: 15 }, { year: 2023, count: 11 }, { year: 2024, count: 14 },
-    { year: 2025, count: 27 }, { year: 2026, count: 30 },
-  ],
-};
 const ERR_SESSION = { success: false, error: 'SESSION_INVALID', message: 'Your session has expired. Please sign in again.' };
 const ERR_FORBIDDEN = { success: false, error: 'FORBIDDEN', message: 'You do not have access to this resource.' };
 
@@ -73,8 +59,6 @@ function doPost(e) {
       case 'resetUserPassword': return output_(resetUserPassword(body.token, body.username, body.newPassword));
       case 'revokeUserSessions': return output_(revokeUserSessions(body.token, body.username));
       case 'cmsList': return output_(cmsList(body.tab));
-      case 'scholarMetrics': return output_(scholarMetrics());
-      case 'scholarRefresh': return output_(scholarRefresh());
       case 'cmsAdd': return output_(cmsAdd(body.token, body.tab, body.item));
       case 'cmsUpdate': return output_(cmsUpdate(body.token, body.tab, body.id, body.updates));
       case 'cmsDelete': return output_(cmsDelete(body.token, body.tab, body.id));
@@ -425,82 +409,6 @@ function cmsNewId_() {
 
 function cmsStamp_() {
   return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm:ss');
-}
-
-function scholarMetric_(html, label) {
-  const re = new RegExp(label + '<\\/a>[\\s\\S]*?<td class="gsc_rsb_std">(\\d+)', 'i');
-  const m = html.match(re);
-  return m ? parseInt(m[1], 10) : null;
-}
-
-function scholarParse_(html) {
-  const citations = scholarMetric_(html, 'Citations');
-  const hIndex = scholarMetric_(html, 'h-index');
-  const i10Index = scholarMetric_(html, 'i10-index');
-  const yearMap = {};
-  const yearRe = /class="gsc_g_t" style="right:(\d+)px">(\d{4})<\/span>/g;
-  let m;
-  while ((m = yearRe.exec(html)) !== null) yearMap[String(parseInt(m[1], 10) - 5)] = parseInt(m[2], 10);
-  const byYear = [];
-  const barRe = /class="gsc_g_a" style="right:(\d+)px;[^"]*"><span class="gsc_g_al">(\d+)<\/span>/g;
-  while ((m = barRe.exec(html)) !== null) {
-    const year = yearMap[String(parseInt(m[1], 10))];
-    if (year) byYear.push({ year: year, count: parseInt(m[2], 10) });
-  }
-  byYear.sort(function (a, b) { return a.year - b.year; });
-  if (citations === null || hIndex === null || byYear.length === 0) return null;
-  return { citations: citations, hIndex: hIndex, i10Index: i10Index, byYear: byYear };
-}
-
-function scholarRefresh() {
-  try {
-    const url = 'https://scholar.google.com/citations?user=' + SCHOLAR_USER_ID + '&hl=en&authuser=1';
-    const res = UrlFetchApp.fetch(url, {
-      muteHttpExceptions: true,
-      followRedirects: true,
-      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36' },
-    });
-    const code = res.getResponseCode();
-    const html = res.getContentText();
-    if (code !== 200) return { success: false, message: 'Google Scholar returned HTTP ' + code, snippet: html.slice(0, 300) };
-    const parsed = scholarParse_(html);
-    if (!parsed) {
-      return {
-        success: false,
-        message: 'Could not parse Google Scholar profile.',
-        metrics: { citations: scholarMetric_(html, 'Citations'), hIndex: scholarMetric_(html, 'h-index') },
-        years: (html.match(/gsc_g_t/g) || []).length,
-        bars: (html.match(/gsc_g_a/g) || []).length,
-        snippet: html.slice(0, 300),
-      };
-    }
-    PropertiesService.getScriptProperties().setProperty(SCHOLAR_PROP_KEY, JSON.stringify(parsed));
-    return { success: true, data: parsed };
-  } catch (e) {
-    return { success: false, message: e.message };
-  }
-}
-
-function scholarMetrics() {
-  try {
-    const raw = PropertiesService.getScriptProperties().getProperty(SCHOLAR_PROP_KEY);
-    if (raw) {
-      const data = JSON.parse(raw);
-      if (data && Array.isArray(data.byYear) && data.byYear.length > 0) {
-        return { success: true, data: data, source: 'scholar' };
-      }
-    }
-  } catch (e) {}
-  return { success: true, data: SCHOLAR_FALLBACK, source: 'fallback' };
-}
-
-function setupScholarTrigger() {
-  const triggers = ScriptApp.getProjectTriggers();
-  for (let i = 0; i < triggers.length; i++) {
-    if (triggers[i].getHandlerFunction() === 'scholarRefresh') ScriptApp.deleteTrigger(triggers[i]);
-  }
-  ScriptApp.newTrigger('scholarRefresh').timeBased().everyDays(1).create();
-  return scholarRefresh();
 }
 
 function cmsList(tab) {

@@ -1,7 +1,4 @@
-import { adminRequest } from './admin-auth';
-
-const CACHE_KEY = 'osagie_scholar_metrics';
-const CACHE_TTL = 1000 * 60 * 60 * 6;
+import { fetchCmsSiteContent } from './cms-client';
 
 export const SCHOLAR_FALLBACK = {
   citations: 126,
@@ -25,23 +22,29 @@ export const SCHOLAR_FALLBACK = {
   ],
 };
 
+function parseByYear(raw) {
+  const pairs = String(raw || '')
+    .split(';')
+    .map(part => part.trim().match(/^(\d{4})\s*:\s*(\d+)$/))
+    .filter(Boolean)
+    .map(m => ({ year: parseInt(m[1], 10), count: parseInt(m[2], 10) }));
+  return pairs.sort((a, b) => a.year - b.year);
+}
+
 export async function fetchScholarMetrics() {
   try {
-    const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
-    if (cached?.data?.byYear?.length && Date.now() - cached.at < CACHE_TTL) {
-      return cached.data;
-    }
-  } catch {}
-
-  try {
-    const res = await adminRequest('scholarMetrics');
-    if (res?.data?.byYear?.length) {
-      try {
-        localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data: res.data }));
-      } catch {}
-      return res.data;
-    }
-  } catch {}
-
-  return SCHOLAR_FALLBACK;
+    const items = await fetchCmsSiteContent({ page: 'publications', section: 'scholar' });
+    const map = {};
+    items.forEach(item => { map[item.label] = item.value; });
+    const byYear = parseByYear(map.byYear);
+    if (byYear.length === 0 && !map.citations && !map.hIndex) return SCHOLAR_FALLBACK;
+    return {
+      citations: parseInt(map.citations, 10) || SCHOLAR_FALLBACK.citations,
+      hIndex: parseInt(map.hIndex, 10) || SCHOLAR_FALLBACK.hIndex,
+      i10Index: parseInt(map.i10Index, 10) || SCHOLAR_FALLBACK.i10Index,
+      byYear: byYear.length ? byYear : SCHOLAR_FALLBACK.byYear,
+    };
+  } catch {
+    return SCHOLAR_FALLBACK;
+  }
 }

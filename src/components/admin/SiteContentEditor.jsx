@@ -11,6 +11,7 @@ import {
   DEFAULT_CONTACT,
   DEFAULT_FOOTER,
 } from '@/lib/site-content-defaults';
+import { SCHOLAR_FALLBACK as SCHOLAR_DEFAULTS } from '@/lib/scholar-client';
 
 const FIELD_SEP = '|';
 
@@ -95,6 +96,17 @@ const GROUPS = [
       simpleField(DEFAULT_CONTACT, 'institution', 'Institution'),
       simpleField(DEFAULT_CONTACT, 'successMessage', 'Message after sending', 'textarea'),
     ],
+  },
+  {
+    title: 'Publications — Google Scholar',
+    page: 'publications',
+    section: 'scholar',
+    fields: [
+      simpleField(SCHOLAR_DEFAULTS, 'citations', 'Total citations'),
+      simpleField(SCHOLAR_DEFAULTS, 'hIndex', 'h-index'),
+      simpleField(SCHOLAR_DEFAULTS, 'byYear', 'Citations per year', 'textarea', 'Semicolon-separated Year:Count pairs, e.g. 2024:14; 2025:27; 2026:30'),
+    ],
+    note: 'Update these when your Google Scholar metrics change. The Publications page bar chart and headline numbers read from here.',
   },
   {
     title: 'Footer',

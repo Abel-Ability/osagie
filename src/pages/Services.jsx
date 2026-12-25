@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { services as defaultServices } from '@/lib/publications-data';
-import { useCmsItems, normalizeServiceCard, fetchCmsTraining } from '@/lib/cms-client';
+import { useCmsItems, normalizeServiceCard, fetchCmsTraining, useSiteContent } from '@/lib/cms-client';
+import SectionHeading from '@/components/shared/SectionHeading';
 import { DEFAULT_SERVICES_TEXT } from '@/lib/site-content-defaults';
 import { Map, Activity, BarChart3, Briefcase, GraduationCap, Users, FolderKanban, Globe, ChevronDown, ChevronUp, Send, ArrowRight, X, Loader2, Sparkles, Clock } from 'lucide-react';
 import { useScrollReveal } from '@/hooks/useScrollReveal';

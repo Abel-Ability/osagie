@@ -12,6 +12,7 @@ import {
 } from '@/lib/publication-utils';
 import { renderAuthors, isLeadAuthor } from '@/components/publications/AuthorsText';
 import ScholarCitationsChart from '@/components/publications/ScholarCitationsChart';
+import { fetchScholarMetrics, SCHOLAR_FALLBACK } from '@/lib/scholar-client';
 import { DEFAULT_HERO, DEFAULT_ABOUT, DEFAULT_CONTACT } from '@/lib/site-content-defaults';
 import abelPortrait from '@/assets/Abel_Osagie.jpeg';
 import AcademicProfileLinks from '@/components/shared/AcademicProfileLinks';
@@ -43,6 +44,7 @@ export default function Publications() {
   const [sortBy, setSortBy] = useState('newest');
   const [expandedId, setExpandedId] = useState(null);
   const [pubs, setPubs] = useState([...publications].sort((a, b) => b.year - a.year));
+  const [scholar, setScholar] = useState(SCHOLAR_FALLBACK);
 
   const { data: heroContent } = useSiteContent('home', 'hero');
   const { data: aboutContent } = useSiteContent('about', '');
@@ -58,6 +60,9 @@ export default function Publications() {
     let active = true;
     fetchCmsPublications().then(items => {
       if (active) setPubs([...items].sort((a, b) => b.year - a.year));
+    });
+    fetchScholarMetrics().then(data => {
+      if (active) setScholar(data);
     });
     return () => { active = false; };
   }, []);
@@ -181,7 +186,7 @@ export default function Publications() {
 
         <div className="flex flex-col lg:flex-row gap-6 items-start">
           <aside aria-label="Research area statistics" className="w-full lg:w-64 shrink-0 lg:sticky lg:top-20 space-y-4">
-            <ScholarCitationsChart />
+            <ScholarCitationsChart byYear={scholar.byYear} />
             <div className="bg-card border border-border rounded-xl p-4 sm:p-5">
               <div className="flex items-center justify-between mb-3">
                 <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Research area</span>
@@ -249,11 +254,11 @@ export default function Publications() {
               <div className="flex items-center gap-6 sm:gap-10">
                 <div>
                   <span className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">Google Scholar Citations</span>
-                  <span className="font-display text-3xl font-bold text-gold">126</span>
+                  <span className="font-display text-3xl font-bold text-gold">{scholar.citations}</span>
                 </div>
                 <div>
                   <span className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">h-index</span>
-                  <span className="font-display text-3xl font-bold text-gold">6</span>
+                  <span className="font-display text-3xl font-bold text-gold">{scholar.hIndex}</span>
                 </div>
               </div>
               <a

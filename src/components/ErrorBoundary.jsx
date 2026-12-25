@@ -39,7 +39,7 @@ export default class ErrorBoundary extends React.Component {
             onClick={() => window.location.reload()}
             style={{
               padding: '0.75rem 1.5rem',
-              background: 'hsl(45 93% 58%)',
+              background: 'hsl(var(--gold))',
               color: 'hsl(222 47% 20%)',
               border: 'none',
               borderRadius: '0.5rem',

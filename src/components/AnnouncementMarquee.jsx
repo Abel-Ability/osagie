@@ -23,7 +23,7 @@ function MarqueeItem({ item, dark }) {
   const navy = dark ? "hsl(222 20% 85%)" : "hsl(222 47% 20%)";
   const navyMuted = dark ? "hsl(222 20% 70%)" : "hsl(222 47% 20% / 0.7)";
   const badgeBg = dark ? "hsl(222 20% 25%)" : "hsl(222 47% 20%)";
-  const badgeFg = dark ? "hsl(45 93% 58%)" : "hsl(142 70% 35%)";
+  const badgeFg = dark ? "hsl(45 93% 58%)" : "hsl(var(--gold))";
 
   const Tag = item.link ? "a" : "span";
   const linkProps = item.link
@@ -103,7 +103,7 @@ function MarqueeItem({ item, dark }) {
           style={{
             fontSize: "12px",
             fontWeight: 600,
-            color: dark ? "hsl(45 93% 58%)" : "hsl(142 70% 35%)",
+            color: dark ? "hsl(45 93% 58%)" : "hsl(var(--gold))",
             marginLeft: "0.25rem",
             whiteSpace: "nowrap",
           }}

@@ -14,6 +14,34 @@ const iconMap = { Map, Activity, BarChart3, Briefcase, GraduationCap, Users, Fol
 
 const assetUrl = (path) => `${import.meta.env.BASE_URL || "/"}${path.replace(/^\//, "")}`;
 
+/*
+ * Image files go in public/services/ (4:3, e.g. 1600x1200).
+ * Until a file exists, that service shows its icon fallback.
+ *
+ * Append this shared style to every prompt:
+ *   "Realistic editorial photograph, university and research consulting setting,
+ *    soft natural daylight, clean modern composition, muted navy tones with warm
+ *    gold accents, 35mm lens, 4:3, centred subject, no text, logos or watermarks."
+ *
+ * gis-mapping.jpg: a geospatial analyst studying layered satellite imagery and
+ *   terrain maps on two large monitors.
+ * geophysical-surveys.jpg: a field team in safety vests laying out electrodes and
+ *   cables beside a resistivity meter on open ground.
+ * data-analytics.jpg: a researcher reviewing charts and dashboards on a wide
+ *   monitor, screen content abstract and unreadable.
+ * consultancy.jpg: an adviser and two clients discussing documents at a table in a
+ *   bright office.
+ * training-capacity-building.jpg: a facilitator leading a hands-on computer
+ *   workshop with adult trainees.
+ * conference-management.jpg: a speaker on stage in a full conference hall, seen
+ *   from behind the audience.
+ * project-management.jpg: a small team planning around a wall board with a Gantt
+ *   timeline and sticky notes.
+ * web-design.jpg: a designer's desk with a website layout on a laptop, code on a
+ *   second screen and paper wireframes.
+ * free-qti.jpg: a teacher at a laptop building a multiple-choice quiz, printed
+ *   question papers alongside, screen showing a simple quiz layout.
+ */
 const SERVICE_IMAGES = {
   'gis-mapping': 'gis-mapping.jpg',
   'geophysical-surveys': 'geophysical-surveys.jpg',
@@ -58,6 +86,7 @@ function ServiceRow({ item, index }) {
   const Icon = iconMap[item.icon] || Globe;
   const reverse = index % 2 === 1;
   const imageSrc = item.image ? assetUrl(`/services/${item.image}`) : null;
+  const [failedSrc, setFailedSrc] = useState(null);
 
   return (
     <article
@@ -113,12 +142,16 @@ function ServiceRow({ item, index }) {
       </div>
 
       <div className={reverse ? 'md:order-1' : ''}>
-        {imageSrc ? (
+        {imageSrc && imageSrc !== failedSrc ? (
           <div className="rounded-2xl overflow-hidden border border-border bg-muted aspect-[4/3] shadow-sm">
             <img
               src={imageSrc}
               alt={item.title}
+              width="1600"
+              height="1200"
               loading="lazy"
+              decoding="async"
+              onError={() => setFailedSrc(imageSrc)}
               className="w-full h-full object-cover"
             />
           </div>
@@ -133,7 +166,6 @@ function ServiceRow({ item, index }) {
     </article>
   );
 }
-
 
 function TrainingCard({ programme }) {
   const { ref, isVisible } = useScrollReveal();
@@ -252,7 +284,6 @@ export default function Services() {  const [qtiModalOpen, setQtiModalOpen] = us
           ))}
         </div>
 
-
         {/* Training Programmes */}
         <section className="mt-16 sm:mt-20">
           <SectionHeading title="Training Programmes" subtitle="Professional development and capacity building opportunities" />
@@ -330,4 +361,3 @@ export default function Services() {  const [qtiModalOpen, setQtiModalOpen] = us
     </div>
   );
 }
-

@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
+const MotionLink = motion(Link);
 import portrait from '@/assets/Abel_Osagie.jpeg';
 import '@/styles/about-editorial.css';
 import AcademicProfileLinks from '@/components/shared/AcademicProfileLinks';
@@ -33,36 +35,66 @@ import {
 
 const assetUrl = (path) => `${import.meta.env.BASE_URL || '/'}${path.replace(/^\//, '')}`;
 
+const fadeUp = {
+  hidden: { opacity: 0, y: 40 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] } },
+};
+
+const stagger = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren: 0.08, delayChildren: 0.15, duration: 0.6, ease: [0.22, 1, 0.36, 1] },
+  },
+};
+
+const item = {
+  hidden: { opacity: 0, y: 20 },
+  visible: { opacity: 1, y: 0 },
+};
+
 function Block({ id, index, title, lead, children }) {
   return (
-    <section className="ae-block" id={id}>
+    <motion.section
+      className="ae-block"
+      id={id}
+      variants={fadeUp}
+      initial="hidden"
+      animate="visible"
+      whileInView="visible"
+      viewport={{ once: true, margin: '-120px' }}
+    >
       <div className="ae-h">
         <span className="ae-mono ae-label">{index}</span>
         <h2 className="ae-h2">{title}</h2>
         {lead && <p className="ae-h-lead">{lead}</p>}
       </div>
       <div>{children}</div>
-    </section>
+    </motion.section>
   );
 }
 
 function ThesisGroups({ groups }) {
-  return groups.map(group => (
-    <React.Fragment key={group.session}>
-      <p className="ae-subhead">{group.session}</p>
-      <ul className="ae-list">
-        {group.theses.map((item, i) => (
-          <li key={i}>
-            <span className="ae-yr">{group.session.split('/')[0]}</span>
-            <div>
-              <b>{item.title}</b>
-              <span className="ae-by">by {item.by}</span>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </React.Fragment>
-  ));
+  return (
+    <motion.div variants={stagger} initial="hidden" animate="visible" whileInView="visible" viewport={{ once: true }}>
+      {groups.map(group => (
+        <React.Fragment key={group.session}>
+          <p className="ae-subhead">{group.session}</p>
+          <ul className="ae-list">
+            {group.theses.map((item, i) => (
+              <motion.li key={i} variants={item} initial="hidden" animate="visible">
+                <span className="ae-yr">{group.session.split('/')[0]}</span>
+                <div>
+                  <b>{item.title}</b>
+                  <span className="ae-by">by {item.by}</span>
+                </div>
+              </motion.li>
+            ))}
+          </ul>
+        </React.Fragment>
+      ))}
+    </motion.div>
+  );
 }
 
 export default function About() {
@@ -83,27 +115,42 @@ export default function About() {
 
   return (
     <div className="ae-page">
-      <header className="ae-hero">
+      <motion.header className="ae-hero" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8 }}>
         <img className="ae-hero-bg" src={assetUrl('/services/geophysical-surveys.jpg')} alt="" aria-hidden="true" />
         <div className="ae-hero-shade" aria-hidden="true" />
         <div className="ae-hero-inner">
-          <div className="ae-crumbs ae-mono">
+          <motion.div className="ae-crumbs ae-mono" variants={item} initial="hidden" animate="visible">
             <Link to="/">Home</Link>
             <span>/</span>
             <span aria-current="page">About</span>
             <span className="ae-idx ae-label">01</span>
-          </div>
+          </motion.div>
 
           <div className="ae-hero-main">
-            <h1 className="ae-h1">Abel U. Osagie</h1>
+            <motion.h1 className="ae-h1" variants={item} initial="hidden" animate="visible">
+              Abel U. Osagie
+            </motion.h1>
             <div className="ae-hero-side">
-              <p className="ae-hero-role ae-mono">Dr. Abel Uyimwen Osagie</p>
-              <p className="ae-hero-lead">Associate Professor of Geophysics, University of Abuja, Nigeria.</p>
-              <Link to="/publications" className="ae-btn dark">Read the work <span>↘</span></Link>
+              <motion.p className="ae-hero-role ae-mono" variants={item} initial="hidden" animate="visible" style={{ delay: 0.1 }}>
+                Dr. Abel Uyimwen Osagie
+              </motion.p>
+              <motion.p className="ae-hero-lead" variants={item} initial="hidden" animate="visible" style={{ delay: 0.18 }}>
+                Associate Professor of Geophysics, University of Abuja, Nigeria.
+              </motion.p>
+              <MotionLink
+                to="/publications"
+                className="ae-btn dark"
+                variants={item}
+                initial="hidden"
+                animate="visible"
+                style={{ delay: 0.3 }}
+              >
+                Read the work <span>↘</span>
+              </MotionLink>
             </div>
           </div>
 
-          <div className="ae-facts" style={{ '--ae-n': 4 }}>
+          <motion.div className="ae-facts" style={{ '--ae-n': 4 }} variants={stagger} initial="hidden" animate="visible" whileInView="visible" viewport={{ once: true }}>
             <Link to="/publications" className="ae-fact">
               <span className="ae-fact-k ae-mono">Publications</span>
               <span className="ae-fact-num">{pubCount}</span>
@@ -128,89 +175,95 @@ export default function About() {
               <span className="ae-fact-txt">Degrees &amp; certificates</span>
               <span className="ae-arr">↘</span>
             </a>
-          </div>
+          </motion.div>
         </div>
-      </header>
+      </motion.header>
 
       <div className="ae-body">
-        <section className="ae-intro" id="biography">
+        <motion.section className="ae-intro" id="biography" variants={fadeUp} initial="hidden" animate="visible" whileInView="visible" viewport={{ once: true }}>
           <figure className="ae-portrait">
-            <img src={portrait} alt="Dr. Abel Uyimwen Osagie" />
+            <motion.img src={portrait} alt="Dr. Abel Uyimwen Osagie" layout="initial" />
             <figcaption className="ae-mono">Associate Professor of Geophysics · University of Abuja</figcaption>
           </figure>
           <div className="ae-text">
-            <p className="ae-big">Geophysicist, educator and university leader.</p>
+            <motion.p className="ae-big" variants={item} initial="hidden" animate="visible" style={{ delay: 0.1 }}>
+              Geophysicist, educator and university leader.
+            </motion.p>
             <div className="ae-prose">
-              {ABOUT_INTRO_PARAGRAPHS.map((text, i) => <p key={i}>{text}</p>)}
-              <p dangerouslySetInnerHTML={{ __html: bioPara1 }} />
-              <p dangerouslySetInnerHTML={{ __html: bioPara2 }} />
+              {ABOUT_INTRO_PARAGRAPHS.map((text, i) => (
+                <motion.p key={i} variants={item} initial="hidden" animate="visible" style={{ delay: 0.2 + i * 0.08 }}>
+                  {text}
+                </motion.p>
+              ))}
+              <motion.p variants={item} initial="hidden" animate="visible" style={{ delay: 0.35 }} dangerouslySetInnerHTML={{ __html: bioPara1 }} />
+              <motion.p variants={item} initial="hidden" animate="visible" style={{ delay: 0.42 }} dangerouslySetInnerHTML={{ __html: bioPara2 }} />
             </div>
-            <div className="ae-ctas">
+            <motion.div className="ae-ctas" variants={item} initial="hidden" animate="visible" style={{ delay: 0.5 }}>
               <Link to="/publications" className="ae-btn">Read his work <span>↘</span></Link>
               <Link to="/contact" className="ae-btn">Get in touch <span>↘</span></Link>
-            </div>
+            </motion.div>
           </div>
-        </section>
+        </motion.section>
 
         <div className="ae-gallery">
-          <figure className="wide">
+          <motion.figure variants={item} initial="hidden" animate="visible" whileInView="visible" viewport={{ once: true }} className="wide">
             <img src={assetUrl('/services/geophysical-surveys.jpg')} alt="Geophysical field surveys" />
             <figcaption className="ae-mono">[01] Geophysical field surveys and subsurface investigation</figcaption>
-          </figure>
-          <figure className="tall">
+          </motion.figure>
+          <motion.figure variants={item} initial="hidden" animate="visible" whileInView="visible" viewport={{ once: true, delay: 0.08 }} className="tall">
             <img src={assetUrl('/services/gis-mapping.jpg')} alt="GIS and spatial mapping" />
             <figcaption className="ae-mono">[02] GIS, remote sensing and spatial analysis</figcaption>
-          </figure>
+          </motion.figure>
         </div>
 
         <Block id="education" index="02" title="Education" lead="Degrees and certificates from Benin City, Abuja, South Korea and Malaysia.">
-          <ul className="ae-list">
+          <motion.ul className="ae-list" variants={stagger} initial="hidden" animate="visible" whileInView="visible" viewport={{ once: true }}>
             {qualifications.map((q, i) => (
-              <li key={`q-${i}`}>
+              <motion.li key={`q-${i}`} variants={item}>
                 <span className="ae-yr">{q.year}</span>
                 <div>
                   <b>{q.degree}, {q.field}</b>
                   <span className="ae-sub">{q.institution}</span>
                 </div>
-              </li>
+              </motion.li>
             ))}
             {ADDITIONAL_QUALIFICATIONS.map(q => (
-              <li key={q.degree}>
+              <motion.li key={q.degree} variants={item}>
                 <span className="ae-yr">{q.year}</span>
                 <div>
                   <b>{q.degree}</b>
                   <span className="ae-sub">{q.institution}</span>
                 </div>
-              </li>
+              </motion.li>
             ))}
-          </ul>
+          </motion.ul>
         </Block>
 
         <Block id="career" index="03" title="Career" lead="Teaching, leadership and service at the University of Abuja.">
           <p className="ae-subhead">Academic rank</p>
-          <ul className="ae-list">
+          <motion.ul className="ae-list" variants={stagger} initial="hidden" animate="visible" whileInView="visible" viewport={{ once: true }}>
             {WORKING_EXPERIENCE.map(item => (
-              <li key={item.role}>
+              <motion.li key={item.role} variants={item}>
                 <span className="ae-yr">{item.period}</span>
                 <div>
                   <b>{item.role}</b>
                   <span className="ae-sub">{item.place}</span>
                 </div>
-              </li>
+              </motion.li>
             ))}
-          </ul>
+          </motion.ul>
           <p className="ae-subhead">Administrative responsibilities</p>
-          <ul className="ae-list compact">
+          <motion.ul className="ae-list compact" variants={stagger} initial="hidden" animate="visible" whileInView="visible" viewport={{ once: true }}>
             {ADMINISTRATIVE_RESPONSIBILITIES.map(item => (
-              <li key={item.role}>
+              <motion.li key={item.role} variants={item}>
                 <span className="ae-yr">{item.period}</span>
                 <div>
                   <b>{item.role}</b>
                   <span className="ae-sub">{item.place}</span>
                 </div>
-              </li>
+              </motion.li>
             ))}
-          </ul>
+          </motion.ul>
         </Block>
 
         <Block id="supervision" index="04" title="Supervision & Examination" lead="Postgraduate theses supervised and examined.">
@@ -222,22 +275,22 @@ export default function About() {
 
         <Block id="teaching" index="05" title="Teaching & Associations" lead="Courses taught, professional membership and research interests.">
           <p className="ae-subhead">Undergraduate courses</p>
-          <ul className="ae-pills">
-            {COURSES_UNDERGRADUATE.map(course => <li key={course}>{course}</li>)}
-          </ul>
+          <motion.ul className="ae-pills" variants={stagger} initial="hidden" animate="visible" whileInView="visible" viewport={{ once: true }}>
+            {COURSES_UNDERGRADUATE.map(course => <motion.li key={course} variants={item}>{course}</motion.li>)}
+          </motion.ul>
           <p className="ae-subhead">Postgraduate courses</p>
-          <ul className="ae-pills">
-            {COURSES_POSTGRADUATE.map(course => <li key={course}>{course}</li>)}
-          </ul>
+          <motion.ul className="ae-pills" variants={stagger} initial="hidden" animate="visible" whileInView="visible" viewport={{ once: true }}>
+            {COURSES_POSTGRADUATE.map(course => <motion.li key={course} variants={item}>{course}</motion.li>)}
+          </motion.ul>
           <p className="ae-subhead">Professional associations</p>
-          <ul className="ae-list compact">
+          <motion.ul className="ae-list compact" variants={stagger} initial="hidden" animate="visible" whileInView="visible" viewport={{ once: true }}>
             {associations.map((a, i) => (
-              <li key={a.id || i}>
+              <motion.li key={a.id || i} variants={item}>
                 <span className="ae-yr">Member</span>
                 <div><b>{a.name}</b></div>
-              </li>
+              </motion.li>
             ))}
-          </ul>
+          </motion.ul>
           <p className="ae-subhead">Research interests</p>
           <div className="ae-interest-buttons">
             {researchInterests.map(interest => (
@@ -252,59 +305,61 @@ export default function About() {
             ))}
           </div>
           {activeInterest ? (
-            <div className="ae-interest-panel" aria-live="polite">
+            <motion.div className="ae-interest-panel" variants={item} initial="hidden" animate="visible" aria-live="polite">
               <strong>{activeInterest.name}</strong>
               <p>{activeInterest.description}</p>
-            </div>
+            </motion.div>
           ) : (
-            <p className="ae-h-lead">Select an interest above to read more.</p>
+            <motion.p variants={item} initial="hidden" animate="visible" className="ae-h-lead">
+              Select an interest above to read more.
+            </motion.p>
           )}
         </Block>
 
         <Block id="service" index="06" title="Service & Committees" lead="Book chapters, conferences, workshops and university appointments.">
           <p className="ae-subhead">Contribution to books</p>
-          <ul className="ae-list compact">
+          <motion.ul className="ae-list compact" variants={stagger} initial="hidden" animate="visible" whileInView="visible" viewport={{ once: true }}>
             {BOOK_CHAPTERS.map(ch => (
-              <li key={ch.title}>
+              <motion.li key={ch.title} variants={item}>
                 <span className="ae-yr">{ch.year}</span>
                 <div>
                   <b>{ch.title}</b>
                   <span className="ae-sub">{ch.authors}</span>
                   <span className="ae-sub"><em>In {ch.book}</em> ({ch.pages}), {ch.publisher}</span>
                 </div>
-              </li>
+              </motion.li>
             ))}
-          </ul>
+          </motion.ul>
           <p className="ae-subhead">Conferences organised / attended</p>
-          <ul className="ae-list compact">
+          <motion.ul className="ae-list compact" variants={stagger} initial="hidden" animate="visible" whileInView="visible" viewport={{ once: true }}>
             {CONFERENCES.map((c, i) => (
-              <li key={i}>
+              <motion.li key={i} variants={item}>
                 <span className="ae-yr">Conference</span>
                 <div><b>{c}</b></div>
-              </li>
+              </motion.li>
             ))}
-          </ul>
+          </motion.ul>
           <p className="ae-subhead">Workshops</p>
-          <ul className="ae-list compact">
+          <motion.ul className="ae-list compact" variants={stagger} initial="hidden" animate="visible" whileInView="visible" viewport={{ once: true }}>
             {WORKSHOPS.map((w, i) => (
-              <li key={i}>
+              <motion.li key={i} variants={item}>
                 <span className="ae-yr">Workshop</span>
                 <div><b>{w}</b></div>
-              </li>
+              </motion.li>
             ))}
-          </ul>
+          </motion.ul>
           <p className="ae-subhead">Community service — appointments</p>
           {APPOINTMENTS.map(group => (
             <React.Fragment key={group.year}>
               <p className="ae-subhead">{group.year}</p>
-              <ul className="ae-list compact">
+              <motion.ul className="ae-list compact" variants={stagger} initial="hidden" animate="visible" whileInView="visible" viewport={{ once: true }}>
                 {group.committees.map((committee, i) => (
-                  <li key={i}>
+                  <motion.li key={i} variants={item}>
                     <span className="ae-yr">{group.year}</span>
                     <div><b>{committee}</b></div>
-                  </li>
+                  </motion.li>
                 ))}
-              </ul>
+              </motion.ul>
             </React.Fragment>
           ))}
         </Block>

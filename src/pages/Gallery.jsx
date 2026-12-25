@@ -13,16 +13,16 @@ function GalleryCard({ img, onClick }) {
     <div
       ref={ref}
       onClick={onClick}
-      className={`group relative rounded-xl overflow-hidden cursor-pointer card-clean transition-all duration-500 ${
+      className={`group relative rounded-xl overflow-hidden cursor-pointer card-clean transition-all duration-500 break-inside-avoid mb-3 sm:mb-4 ${
         isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
       }`}
     >
       
-      <div className="aspect-square relative">
+      <div className="relative">
         <img
           src={img.src}
           alt={img.title}
-          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+          className="block w-full h-auto transition-transform duration-500 group-hover:scale-110"
           loading="lazy"
           draggable="false" />
         {/* Watermark overlay */}
@@ -112,7 +112,7 @@ export default function Gallery() {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="columns-2 sm:columns-3 lg:columns-4 gap-3 sm:gap-4">
           {filtered.map((img, idx) =>
           <GalleryCard key={img.id} img={img} onClick={() => openLightbox(idx)} />
           )}

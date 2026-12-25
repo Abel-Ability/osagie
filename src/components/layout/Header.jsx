@@ -81,6 +81,16 @@ export default function Header({ isDark, toggleTheme, onHireMe }) {
                 Contact Me
               </button>
               <ThemeToggle isDark={isDark} toggle={toggleTheme} />
+              <Link
+                to="/admin"
+                className={`hidden lg:inline-flex px-3 py-2 text-sm font-medium rounded-md transition-colors ${
+                  location.pathname === '/admin'
+                    ? 'text-gold bg-gold/10'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                }`}
+              >
+                Admin
+              </Link>
               <button
                 onClick={() => setMobileOpen(!mobileOpen)}
                 className="lg:hidden p-2 rounded-md hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
@@ -129,6 +139,24 @@ export default function Header({ isDark, toggleTheme, onHireMe }) {
                 </motion.div>
               ))}
             </div>
+
+            <motion.div
+              initial={{ opacity: 0, x: -30 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: navLinks.length * 0.05 }}
+            >
+              <Link
+                to="/admin"
+                className={`block py-2 sm:py-3 text-2xl sm:text-3xl font-heading font-bold transition-colors focus-visible:outline-none focus-visible:text-gold ${
+                  location.pathname === '/admin'
+                    ? 'text-gold'
+                    : 'text-foreground hover:text-gold'
+                }`}
+                aria-current={location.pathname === '/admin' ? 'page' : undefined}
+              >
+                Admin
+              </Link>
+            </motion.div>
 
             <motion.div
               initial={{ opacity: 0, y: 20 }}

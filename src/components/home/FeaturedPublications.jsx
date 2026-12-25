@@ -13,8 +13,10 @@ const stepVariants = {
 
 const STEP_INTERVAL = 5500;
 
+const sortByNewest = list => [...list].sort((a, b) => (b.year || 0) - (a.year || 0));
+
 export default function FeaturedPublications() {
-  const [items, setItems] = useState(() => [...publications].sort((a, b) => b.year - a.year));
+  const [items, setItems] = useState(() => sortByNewest(publications));
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
 
@@ -22,7 +24,7 @@ export default function FeaturedPublications() {
     let active = true;
     fetchCmsPublications()
       .then(list => {
-        if (active && list.length > 0) setItems(list);
+        if (active && list.length > 0) setItems(sortByNewest(list));
       })
       .catch(() => {});
     return () => { active = false; };
@@ -76,10 +78,20 @@ export default function FeaturedPublications() {
                 transition={{ duration: 0.9, ease: 'easeInOut' }}
                 className="w-full"
               >
-                <div className="text-center bg-card border border-border rounded-2xl px-5 py-4 sm:px-8 sm:py-5">
-                  <span className="inline-block text-[10px] sm:text-xs font-semibold uppercase tracking-[0.2em] text-gold/80 mb-1.5">
-                    {pub?.tag} · {pub?.year}
-                  </span>
+                <div className="text-left bg-card border border-border rounded-2xl px-5 py-4 sm:px-8 sm:py-5">
+                  <div className="flex items-start justify-between gap-4 mb-2">
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-sm sm:text-base text-gold">
+                        {pub?.year}
+                      </span>
+                      <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.2em] text-gold/80">
+                        {pub?.tag}
+                      </span>
+                    </div>
+                    <span className="font-bold text-sm sm:text-base text-gold tabular-nums">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+                  </div>
                   <h3 className="font-display font-bold text-lg md:text-2xl text-foreground mb-2 leading-snug">
                     {pub?.title}
                   </h3>
@@ -89,7 +101,7 @@ export default function FeaturedPublications() {
                   <p className="text-muted-foreground text-xs md:text-sm italic mb-2.5">
                     {pub?.journal}{pub?.volume ? `, ${pub?.volume}` : ''}{pub?.pages ? `, pp. ${pub?.pages}` : ''}
                   </p>
-                  <div className="flex flex-wrap items-center justify-center gap-3">
+                  <div className="flex flex-wrap items-center gap-3">
                     {pub?.doi && (
                       <a
                         href={`https://doi.org/${pub.doi}`}

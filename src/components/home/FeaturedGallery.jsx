@@ -13,14 +13,14 @@ export default function FeaturedGallery() {
       title={<>Featured <span className="text-gold">Maps</span></>}
       items={featured}
       className="py-8 md:py-10"
-      contentClassName="max-w-md"
+      contentClassName="max-w-2xl"
       dotLabel="map"
       headerClassName="mb-6"
       dotsClassName="mt-4"
       footerClassName="mt-4"
       renderSlide={img => (
         <div className="flex flex-col items-center text-center bg-card border border-border rounded-2xl py-3 px-1 sm:py-4 sm:px-1">
-            <div className="relative w-[288px] h-[288px] sm:w-[336px] sm:h-[336px] md:w-[360px] md:h-[360px]">
+            <div className="relative w-[min(432px,100%)] aspect-square sm:w-[504px] sm:h-[504px] md:w-[540px] md:h-[540px]">
             <div className="w-full h-full rounded-2xl overflow-hidden shadow-2xl border-4 border-gold/30 bg-muted">
               <img
                 src={img.src}

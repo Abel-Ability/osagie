@@ -227,7 +227,7 @@ export default function Services() {
             <div className="flex flex-col sm:flex-row gap-3">
               <button
                 onClick={() => openServiceModal('Service')}
-                className="inline-flex items-center justify-center gap-2 px-7 py-3 bg-gold text-navy font-bold rounded-lg hover:bg-gold/90 transition-all hover:shadow-lg hover:shadow-gold/20"
+                className="inline-flex items-center justify-center gap-2 px-7 py-3 bg-gold text-white dark:text-navy font-bold rounded-lg hover:bg-gold/90 transition-all hover:shadow-lg hover:shadow-gold/20"
               >
                 <Send className="w-4 h-4" /> Request a Service
               </button>
@@ -277,3 +277,4 @@ export default function Services() {
     </div>
   );
 }
+

@@ -107,7 +107,7 @@ export default function ServiceRequestModal({ isOpen, onClose, type = 'Service' 
               </p>
               <button
                 onClick={onClose}
-                className="mt-2 px-6 py-2.5 bg-gold text-navy font-semibold rounded-lg hover:bg-gold/90 transition-colors"
+                className="mt-2 px-6 py-2.5 bg-gold text-white dark:text-navy font-semibold rounded-lg hover:bg-gold/90 transition-colors"
               >
                 Close
               </button>
@@ -183,7 +183,7 @@ export default function ServiceRequestModal({ isOpen, onClose, type = 'Service' 
                 <button
                   type="submit"
                   disabled={sending}
-                  className="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-gold text-navy text-sm font-semibold hover:bg-gold/90 transition-colors disabled:opacity-60"
+                  className="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-gold text-white dark:text-navy text-sm font-semibold hover:bg-gold/90 transition-colors disabled:opacity-60"
                 >
                   {sending && <Loader2 className="w-4 h-4 animate-spin" />}
                   {sending ? 'Sending…' : 'Send request'}
@@ -196,3 +196,4 @@ export default function ServiceRequestModal({ isOpen, onClose, type = 'Service' 
     </div>
   );
 }
+

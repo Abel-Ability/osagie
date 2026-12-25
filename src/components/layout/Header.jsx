@@ -78,7 +78,7 @@ export default function Header({ isDark, toggleTheme, onHireMe }) {
               <ThemeToggle isDark={isDark} toggle={toggleTheme} />
               <button
                 onClick={onHireMe}
-                className="hidden sm:flex items-center gap-1.5 px-4 py-2 bg-gold text-navy font-semibold text-sm rounded-lg hover:bg-gold/90 transition-all duration-200 hover:shadow-lg hover:shadow-gold/20"
+                className="hidden sm:flex items-center gap-1.5 px-4 py-2 bg-gold text-white dark:text-navy font-semibold text-sm rounded-lg hover:bg-gold/90 transition-all duration-200 hover:shadow-lg hover:shadow-gold/20"
               >
                 <Sparkles className="w-4 h-4" />
                 Contact Me
@@ -147,7 +147,7 @@ export default function Header({ isDark, toggleTheme, onHireMe }) {
             >
               <button
                 onClick={() => { setMobileOpen(false); onHireMe(); }}
-                className="flex items-center justify-center gap-2 w-full px-6 py-3.5 sm:py-4 bg-gold text-navy font-semibold text-base sm:text-lg rounded-xl"
+                className="flex items-center justify-center gap-2 w-full px-6 py-3.5 sm:py-4 bg-gold text-white dark:text-navy font-semibold text-base sm:text-lg rounded-xl"
               >
                 <Sparkles className="w-5 h-5" />
                 Contact Me
@@ -166,3 +166,4 @@ export default function Header({ isDark, toggleTheme, onHireMe }) {
     </>
   );
 }
+

@@ -502,7 +502,7 @@ export default function SiteContentEditor({ token }) {
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-gold text-navy font-semibold text-sm rounded-md hover:bg-gold/90 transition-colors disabled:opacity-60"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-gold text-white dark:text-navy font-semibold text-sm rounded-md hover:bg-gold/90 transition-colors disabled:opacity-60"
           >
             <Save className="w-4 h-4" /> {saving ? 'Saving…' : 'Save Changes'}
           </button>
@@ -511,3 +511,4 @@ export default function SiteContentEditor({ token }) {
     </div>
   );
 }
+

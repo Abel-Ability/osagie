@@ -130,7 +130,7 @@ function LoginForm({ onSuccess }) {
           <button
             type="submit"
             disabled={loading}
-            className="w-full h-11 rounded-lg bg-gold text-navy font-semibold hover:bg-gold/90 transition-colors disabled:opacity-60"
+            className="w-full h-11 rounded-lg bg-gold text-white dark:text-navy font-semibold hover:bg-gold/90 transition-colors disabled:opacity-60"
           >
             {loading ? 'Signing in…' : 'Sign In'}
           </button>
@@ -247,7 +247,7 @@ function UserManagement({ token }) {
         <button
           type="submit"
           disabled={creating}
-          className="px-5 py-2 bg-gold text-navy font-semibold text-sm rounded-lg hover:bg-gold/90 transition-colors disabled:opacity-60"
+          className="px-5 py-2 bg-gold text-white dark:text-navy font-semibold text-sm rounded-lg hover:bg-gold/90 transition-colors disabled:opacity-60"
         >
           {creating ? 'Creating…' : 'Create User'}
         </button>
@@ -407,7 +407,7 @@ function UserManagement({ token }) {
                 <button
                   type="submit"
                   disabled={resetSaving}
-                  className="px-4 py-2 bg-gold text-navy font-semibold text-sm rounded-lg hover:bg-gold/90 transition-colors disabled:opacity-60"
+                  className="px-4 py-2 bg-gold text-white dark:text-navy font-semibold text-sm rounded-lg hover:bg-gold/90 transition-colors disabled:opacity-60"
                 >
                   {resetSaving ? 'Resetting…' : 'Reset Password'}
                 </button>
@@ -490,7 +490,7 @@ function ChangePassword({ token, onChanged }) {
         <button
           type="submit"
           disabled={saving}
-          className="px-5 py-2 bg-gold text-navy font-semibold text-sm rounded-lg hover:bg-gold/90 transition-colors disabled:opacity-60"
+          className="px-5 py-2 bg-gold text-white dark:text-navy font-semibold text-sm rounded-lg hover:bg-gold/90 transition-colors disabled:opacity-60"
         >
           {saving ? 'Updating…' : 'Update Password'}
         </button>
@@ -754,7 +754,7 @@ function AdminAppCard({ app, delay, openModal }) {
       <div className="flex items-center gap-1 mt-auto">
         <button
           onClick={() => openModal(app)}
-          className="flex-1 px-3 py-1.5 bg-gold text-navy font-semibold text-xs rounded hover:bg-gold/90 transition-colors"
+          className="flex-1 px-3 py-1.5 bg-gold text-white dark:text-navy font-semibold text-xs rounded hover:bg-gold/90 transition-colors"
         >
           Open Dashboard
         </button>
@@ -865,7 +865,7 @@ export default function Admin() {
                 key={item.id}
                 onClick={() => setTab(item.id)}
                 className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                  tab === item.id ? 'bg-gold text-navy' : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                  tab === item.id ? 'bg-gold text-white dark:text-navy' : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                 }`}
               >
                 <Icon className="w-4 h-4" />
@@ -945,3 +945,4 @@ export default function Admin() {
     </div>
   );
 }
+

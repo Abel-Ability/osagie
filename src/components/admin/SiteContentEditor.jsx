@@ -8,6 +8,7 @@ import {
   DEFAULT_STATS,
   DEFAULT_ABOUT,
   DEFAULT_SERVICES_TEXT,
+  DEFAULT_HOME_TOOLS,
   DEFAULT_CONTACT,
   DEFAULT_FOOTER,
 } from '@/lib/site-content-defaults';
@@ -20,7 +21,6 @@ import {
   INTERNAL_EXAMINATION,
   COURSES_UNDERGRADUATE,
   COURSES_POSTGRADUATE,
-  BOOK_CHAPTERS,
   CONFERENCES,
   WORKSHOPS,
   APPOINTMENTS,
@@ -75,7 +75,7 @@ const ABOUT_DEFAULTS = {
   internalExamination: serializeGroups(INTERNAL_EXAMINATION.map(g => ({ session: g.session, items: g.theses }))),
   undergraduateCourses: serializeCourses(COURSES_UNDERGRADUATE),
   postgraduateCourses: serializeCourses(COURSES_POSTGRADUATE),
-  bookChapter: serializeBookChapter(BOOK_CHAPTERS[0]),
+  bookChapter: serializeBookChapter([]),
   conferences: serializeCourses(CONFERENCES),
   workshops: serializeCourses(WORKSHOPS),
   appointments: serializeAppointments(APPOINTMENTS),
@@ -105,12 +105,21 @@ const GROUPS = [
     ],
   },
   {
+    title: 'Home — Student Tools',
+    page: 'home',
+    section: 'tools',
+    fields: [
+      simpleField(DEFAULT_HOME_TOOLS, 'heading', 'Section heading'),
+      simpleField(DEFAULT_HOME_TOOLS, 'subtitle', 'Section description', 'textarea'),
+    ],
+    note: 'The tool cards shown here come from the Software_Tools tab.',
+  },
+  {
     title: 'About Page',
     page: 'about',
     section: '',
     fields: [
       aboutField('biographyParagraph1', 'Biography — paragraph 1', 'textarea', 'Basic HTML tags such as <em>…</em> are allowed.'),
-      aboutField('biographyParagraph2', 'Biography — paragraph 2', 'textarea', 'Basic HTML tags such as <em>…</em> are allowed.'),
       aboutField('teachingYears', 'Teaching years'),
       aboutField('teachingDescription', 'Teaching description', 'textarea'),
     ],
@@ -212,12 +221,12 @@ const GROUPS = [
     page: 'about',
     section: 'service',
     fields: [
-      simpleField(ABOUT_DEFAULTS, 'bookChapter', 'Book chapter', 'textarea', 'Year | Title | Authors | In Book (pp.), Publisher'),
+      listField('bookChapter', 'Book chapters', 'One per line: Year | Title | Authors | In Book (pp.), Publisher'),
       listField('conferences', 'Conferences', 'One conference per line.'),
       listField('workshops', 'Workshops', 'One workshop per line.'),
       listField('appointments', 'Committee appointments', 'One per line: Year | Committee.'),
     ],
-    note: 'Book chapter is a single text field; everything else is a line list.',
+    note: 'Each line is one book chapter in format: Year | Title | Authors | In Book pp. Publisher'
   },
   {
     title: 'Footer',

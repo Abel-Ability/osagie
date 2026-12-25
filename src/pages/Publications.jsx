@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { publications, researchAreas } from '@/lib/publications-data';
+import { BOOK_CHAPTERS } from '@/lib/about-data';
 import { fetchCmsPublications, useSiteContent } from '@/lib/cms-client';
 import {
   doiUrl,
@@ -45,9 +46,11 @@ export default function Publications() {
   const [expandedId, setExpandedId] = useState(null);
   const [pubs, setPubs] = useState([...publications].sort((a, b) => b.year - a.year));
   const [scholar, setScholar] = useState(SCHOLAR_FALLBACK);
+  const [expandedYears, setExpandedYears] = useState([]);
 
   const { data: heroContent } = useSiteContent('home', 'hero');
   const { data: aboutContent } = useSiteContent('about', '');
+  const { data: aboutService } = useSiteContent('about', 'service');
   const { data: contactContent } = useSiteContent('contact');
 
   const siteName = heroContent.siteName || DEFAULT_HERO.siteName;
@@ -55,6 +58,15 @@ export default function Publications() {
   const email = contactContent.email || DEFAULT_CONTACT.email;
   const teachingDescription = aboutContent.teachingDescription || DEFAULT_ABOUT.teachingDescription;
   const nameMatch = siteName.match(/^(.*?)(OSAGIE)(.*)$/i);
+
+  const parseList = (raw) => String(raw || '').split('\n').map(s => s.trim()).filter(Boolean).map(s => s.split('|').map(p => p.trim()));
+  const getField = (data, label) => (data || {})[label] || '';
+  const serviceMap = aboutService || {};
+  const bookChapterRaw = getField(serviceMap, 'bookChapter');
+  const bookChaptersRaw = bookChapterRaw ? parseList(bookChapterRaw) : [];
+  const bookChapters = bookChaptersRaw.length
+    ? bookChaptersRaw.map(entry => ({ year: entry[0], title: entry[1], authors: entry[2], book: entry[3], pages: entry[4] || '', publisher: entry[5] || '' }))
+    : BOOK_CHAPTERS;
 
   useEffect(() => {
     let active = true;
@@ -327,26 +339,50 @@ export default function Publications() {
           {grouped.map(group => (
             <section key={group.year} className="relative pl-6 sm:pl-8 border-l-2 border-gold/20">
               <span className="absolute -left-[7px] top-2.5 w-3 h-3 rounded-full bg-gold ring-4 ring-background" />
-              <div className="sticky top-16 z-10 flex items-center gap-3 bg-background/95 backdrop-blur py-1.5">
+              <div className="sticky top-16 z-10 flex items-center gap-3 bg-background/95 backdrop-blur py-1.5 cursor-pointer" onClick={() => setExpandedYears(prev => {
+                if (prev.includes(group.year)) return prev.filter(y => y !== group.year);
+                return [...prev, group.year];
+              })}>
                 <h2 className="font-heading text-xl sm:text-2xl font-bold">{group.year}</h2>
+                <ChevronDown className="w-3.5 h-3.5 ml-2 opacity-50 transition-transform" style={{ transform: expandedYears.includes(group.year) ? 'rotate(180deg)' : 'rotate(0deg)' }} />
                 <span className="text-xs text-muted-foreground">
                   {group.items.length} paper{group.items.length !== 1 ? 's' : ''}
                 </span>
               </div>
-              <div className="mt-3 space-y-2">
-                {group.items.map(pub => (
-                  <PublicationCard
-                    key={pub.id}
-                    pub={pub}
-                    expandedId={expandedId}
-                    setExpandedId={setExpandedId}
-                    copyCitation={copyCitation}
-                  />
-                ))}
-              </div>
+              {expandedYears.includes(group.year) && (
+                <div className="mt-3 space-y-2">
+                  {group.items.map(pub => (
+                    <PublicationCard
+                      key={pub.id}
+                      pub={pub}
+                      expandedId={expandedId}
+                      setExpandedId={setExpandedId}
+                      copyCitation={copyCitation}
+                    />
+                  ))}
+                </div>
+              )}
             </section>
           ))}
         </div>
+
+            {bookChapters && bookChapters.length > 0 && (
+              <section className="bg-card border border-border rounded-xl p-4 sm:p-6 space-y-4">
+                <h2 className="font-heading text-xl sm:text-2xl font-bold">Contribution to Books</h2>
+                <ul className="space-y-4">
+                  {bookChapters.map((ch, i) => (
+                    <li key={i} className="border-b border-border/50 pb-4 last:border-0 last:pb-0">
+                      <p className="text-sm text-muted-foreground font-mono mb-1">{ch.year}</p>
+                      <h3 className="font-heading text-lg font-semibold leading-tight mb-1">{ch.title}</h3>
+                      <p className="text-sm text-gold/90 mb-1">{ch.authors}</p>
+                      <p className="text-sm text-muted-foreground italic">
+                        In <em>{ch.book}</em>{ch.pages ? ` (${ch.pages})` : ''}, {ch.publisher}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
 
             {filtered.length === 0 && (
               <div className="text-center py-16 text-muted-foreground">

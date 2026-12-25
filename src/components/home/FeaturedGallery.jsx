@@ -1,11 +1,22 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { galleryImages } from '@/lib/publications-data';
+import { fetchCmsGallery } from '@/lib/cms-client';
 import { ArrowRight } from 'lucide-react';
 import FeaturedCarousel from '@/components/home/FeaturedCarousel';
 
 export default function FeaturedGallery() {
-  const featured = galleryImages.slice(0, 4);
+  const [images, setImages] = useState(galleryImages);
+
+  useEffect(() => {
+    let active = true;
+    fetchCmsGallery().then(items => {
+      if (active && items.length > 0) setImages(items);
+    });
+    return () => { active = false; };
+  }, []);
+
+  const featured = images;
 
   return (
     <FeaturedCarousel

@@ -173,7 +173,7 @@ export function normalizePublication(item) {
     volume: '',
     pages: '',
     year: parseInt(item.Year || item.year, 10) || new Date().getFullYear(),
-    doi: '',
+    doi: item.DOI || item.doi || '',
     download: item.URL || item.url || '',
     tag: item.Category || item.category || 'Other',
     abstract: item.Abstract || item.content || item.description || '',

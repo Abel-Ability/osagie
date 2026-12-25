@@ -20,7 +20,7 @@ const CMS_HEADERS = {
   Software_Tools: ['Id', 'Title', 'Content', 'Image', 'Notes', 'URL', 'Active'],
   Courses: ['Id', 'Code', 'Title', 'URL', 'Active'],
   Tutorial_Videos: ['Id', 'Title', 'URL', 'Active'],
-  Publications: ['Id', 'Year', 'Authors', 'Title', 'Journal', 'Category', 'Abstract', 'URL', 'Active'],
+  Publications: ['Id', 'Year', 'Authors', 'Title', 'Journal', 'Category', 'Abstract', 'URL', 'DOI', 'Active'],
   Gallery: ['Id', 'Title', 'Content', 'Category', 'Notes', 'URL', 'Active'],
   Training: ['Id', 'Title', 'Content', 'Notes', 'Active'],
   Admin_Apps: ['Id', 'Title', 'Content', 'Notes', 'URL', 'Active'],

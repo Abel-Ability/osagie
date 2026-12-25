@@ -22,13 +22,20 @@ export function buildPublicationSlugMap(pubs) {
   });
 }
 
+export function doiUrl(doi) {
+  const value = String(doi || '').trim();
+  if (!value) return '';
+  return /^https?:\/\//i.test(value) ? value : `https://doi.org/${value}`;
+}
+
 export function formatApaCitation(pub) {
   const parts = [`${pub.authors} (${pub.year}). ${pub.title}.`];
   let venue = pub.journal;
   if (pub.volume) venue += `, ${pub.volume}`;
   if (pub.pages) venue += `, ${pub.pages}`;
   parts.push(`${venue}.`);
-  if (pub.doi) parts.push(`https://doi.org/${pub.doi}`);
+  const url = doiUrl(pub.doi);
+  if (url) parts.push(url);
   return parts.join(' ');
 }
 
@@ -43,6 +50,6 @@ export function formatBibtexCitation(pub) {
   ];
   if (pub.volume) fields.push(`  volume = {${pub.volume}},`);
   if (pub.pages) fields.push(`  pages = {${pub.pages}},`);
-  if (pub.doi) fields.push(`  doi = {${pub.doi}},`);
+  if (pub.doi) fields.push(`  doi = {${doiUrl(pub.doi)}},`);
   return `@article{${key},\n${fields.join('\n')}\n}`;
 }

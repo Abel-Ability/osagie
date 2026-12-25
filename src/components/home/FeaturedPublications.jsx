@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { publications } from '@/lib/publications-data';
 import { fetchCmsPublications } from '@/lib/cms-client';
 import { Download, ArrowRight } from 'lucide-react';
+import { doiUrl } from '@/lib/publication-utils';
 
 const stepVariants = {
   enter: { y: 48, opacity: 0 },
@@ -95,7 +96,7 @@ export default function FeaturedPublications() {
                   <h3 className="font-display font-bold text-lg md:text-2xl text-foreground mb-2 leading-snug">
                     {pub?.doi ? (
                       <a
-                        href={`https://doi.org/${pub.doi}`}
+                        href={doiUrl(pub.doi)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="hover:text-gold hover:underline transition-colors hover-scale"
@@ -115,7 +116,7 @@ export default function FeaturedPublications() {
                   <div className="flex flex-wrap items-center gap-3">
                     {pub?.doi && (
                       <a
-                        href={`https://doi.org/${pub.doi}`}
+                        href={doiUrl(pub.doi)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-[11px] md:text-xs text-gold hover:underline hover-scale"

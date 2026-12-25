@@ -28,8 +28,6 @@ export const DEFAULT_STATS = {
 export const DEFAULT_ABOUT = {
   biographyParagraph1:
     'Born in Benin City, Nigeria, where I spent childhood and teenage life. I also lived briefly in other parts of Nigeria. I benefited from a supporting family and from an environment of diverse culture and ideologies which provided opportunities for personal growth. My aim is to develop this approach to life and share it with others by my own positive example. I hope to inspire a creative and positive way of dealing with the various challenges that are part of our lives. The motto which sums up my approach to life is: <em>"A good life is one inspired by love and guided by knowledge"</em>.',
-  biographyParagraph2:
-    'I resonate strongly with the words of Dr. John G. Hibben that "Education is the ability to meet life\'s situations." Since education is a transformative process, I believe in fostering an inclusive and stimulating learning environment that inspires intellectual curiosity and critical thinking. I am committed to cultivating a deep understanding of the natural world and inspiring a passion for scientific inquiry.',
   teachingYears: '20+',
   teachingDescription:
     'Extensive experience teaching undergraduate and postgraduate courses in Physics and Geophysics, with a focus on practical applications, field methods, and computational techniques.',
@@ -112,6 +110,12 @@ export const DEFAULT_SERVICES_TEXT = {
   proSubtitle: 'Comprehensive solutions spanning research, technology, training, and consultancy',
   ctaHeading: 'Let’s discuss your project',
   ctaSubtitle: 'Tell me what you need. I will reply with a clear plan, a fair price and the next step.',
+};
+
+export const DEFAULT_HOME_TOOLS = {
+  heading: 'Tools for my students',
+  subtitle:
+    'Easy digital tools to help my students learn, practise and manage their coursework.',
 };
 
 export const DEFAULT_CONTACT = {

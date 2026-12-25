@@ -37,6 +37,13 @@ Run `lint -> typecheck -> build`. All must pass. If build fails with `spawn EFTY
 
 Push to `main` triggers GitHub Pages (`.github/workflows/deploy-github-pages.yml`, uses pnpm, `VITE_BASE_PATH=/osagie/`) and Cloudflare Workers (`abel.osagie.workers.dev`, serves `./dist`, SPA fallback). No manual Wrangler deploy. GitHub Pages can transiently fail with "No artifacts named github-pages were found"; re-run the job or push an empty commit.
 
+## Local review before commit / push
+
+1. Run `npm run dev` and review changes at `http://localhost:5173/` (or 5174).
+2. Run `lint -> typecheck -> build`; all must pass.
+3. Show the changes and **wait for my explicit OK** before committing.
+4. Only after approval: stage changed files (`git add <changed files>`, never `git add .`), commit (`git commit -m "descriptive message"`), push (`git push origin main`).
+
 ## Git / commit workflow
 
 - Do NOT commit or push without explicit user approval. Each change set stays uncommitted until confirmed.

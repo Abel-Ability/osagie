@@ -1,9 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { services as defaultServices } from '@/lib/publications-data';
-import { useSiteContent, useCmsItems, normalizeServiceCard } from '@/lib/cms-client';
+import { useCmsItems, normalizeServiceCard, fetchCmsTraining } from '@/lib/cms-client';
 import { DEFAULT_SERVICES_TEXT } from '@/lib/site-content-defaults';
-import { Map, Activity, BarChart3, Briefcase, GraduationCap, Users, FolderKanban, Globe, ChevronDown, ChevronUp, Send, ArrowRight, X, Loader2, Sparkles } from 'lucide-react';
+import { Map, Activity, BarChart3, Briefcase, GraduationCap, Users, FolderKanban, Globe, ChevronDown, ChevronUp, Send, ArrowRight, X, Loader2, Sparkles, Clock } from 'lucide-react';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
 import { useServiceRequest } from '@/context/ServiceRequestContext';
 
@@ -133,13 +133,32 @@ function ServiceRow({ item, index }) {
   );
 }
 
-export default function Services() {
-  const [qtiModalOpen, setQtiModalOpen] = useState(false);
+
+function TrainingCard({ programme }) {
+  const { ref, isVisible } = useScrollReveal();
+  return (
+    <div
+      ref={ref}
+      className={`bg-card border border-border rounded-xl p-6 hover:border-gold/40 hover:shadow-md transition-all duration-500 flex flex-col ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
+    >
+      <h3 className="text-display-sm font-semibold mb-2">{programme.title}</h3>
+      <p className="text-sm text-muted-foreground mb-4 flex-1">{programme.description}</p>
+      <div className="flex items-center gap-2 text-sm text-muted-foreground mb-5">
+        <Clock className="w-4 h-4 text-gold" />
+        <span>{programme.duration}</span>
+      </div>
+    </div>
+  );
+}
+
+export default function Services() {  const [qtiModalOpen, setQtiModalOpen] = useState(false);
   const [qtiLoading, setQtiLoading] = useState(true);
   const iframeRef = useRef(null);
   const { open: openServiceModal } = useServiceRequest();
   const { data: content } = useSiteContent('services');
   const services = useCmsItems('Services', normalizeServiceCard, defaultServices);
+  const [trainingProgrammes, setTrainingProgrammes] = useState([]);
+  const [trainingLoaded, setTrainingLoaded] = useState(false);
 
   const heading = content.servicesHeading || DEFAULT_SERVICES_TEXT.servicesHeading;
   const subtitle = content.servicesSubtitle || DEFAULT_SERVICES_TEXT.servicesSubtitle;
@@ -156,6 +175,15 @@ export default function Services() {
   }, [qtiModalOpen]);
 
   useEffect(() => () => { document.body.style.overflow = ""; }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetchCmsTraining().then(items => {
+      if (active) setTrainingProgrammes(items);
+      setTrainingLoaded(true);
+    });
+    return () => { active = false; };
+  }, []);
 
   function openQtiModal() {
     setQtiLoading(true);
@@ -217,6 +245,25 @@ export default function Services() {
             <ServiceRow key={item.key} item={item} index={i} />
           ))}
         </div>
+
+
+        {/* Training Programmes */}
+        <section className="mt-16 sm:mt-20">
+          <SectionHeading title="Training Programmes" subtitle="Professional development and capacity building opportunities" />
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {trainingProgrammes.map(p => (
+              <TrainingCard key={p.title} programme={p} />
+            ))}
+          </div>
+          <div className="mt-10 text-center">
+            <button
+              onClick={() => openServiceModal('Interest')}
+              className="inline-flex items-center gap-2 px-8 py-3 bg-gold text-white dark:text-navy font-bold rounded-lg hover:bg-gold/90 transition-all hover:shadow-lg hover:shadow-gold/20"
+            >
+              <Send className="w-4 h-4" /> Register Interest
+            </button>
+          </div>
+        </section>
 
         {/* Closing call to action */}
         <section className="mt-12 sm:mt-16 rounded-2xl bg-navy text-white p-8 sm:p-12 relative overflow-hidden">

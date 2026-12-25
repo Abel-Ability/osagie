@@ -3,6 +3,7 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Header from './Header';
 import Footer from './Footer';
 import FloatingFYPButton from '@/components/FloatingFYPButton';
+import AdminFloatingButton from '@/components/layout/AdminFloatingButton';
 import ServiceRequestModal from '@/components/ServiceRequestModal';
 import { ServiceRequestProvider, useServiceRequest } from '@/context/ServiceRequestContext';
 import { useTheme } from '@/lib/ThemeProvider';
@@ -44,6 +45,7 @@ function LayoutInner() {
   return (
     <div className="min-h-screen flex flex-col">
       <Header isDark={dark} toggleTheme={toggle} onHireMe={() => openHireMe()} />
+      {location.pathname !== '/admin' && <AdminFloatingButton />}
       {location.pathname === '/' && <FloatingFYPButton />}
       <main className="flex-1 pt-16">
         <Outlet context={{ openHireMe }} />

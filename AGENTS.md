@@ -1,126 +1,50 @@
 # AGENTS.md
 
-## Project Context
+Frontend portfolio for Dr. Abel U. Osagie. React 18 + Vite 6 + Tailwind CSS. Google Apps Script backend for admin auth + CMS data. Deploys to GitHub Pages and Cloudflare Workers on push to `main`.
 
-This is a frontend application for Dr. Abel U. Osagie's portfolio. Treat it as user-owned application code, keep changes focused on the user's request, and preserve existing project conventions.
+## Commands
 
-## Key Files
+- `npm run dev` — dev server (localhost:5173, or 5174). Hot-reloads.
+- `npm run build` — `vite build` then copies `dist/index.html` → `dist/404.html` (SPA fallback).
+- `npm run lint` — ESLint (`eslint . --quiet`). Lints `src/components`, `src/pages`, `src/Layout.jsx` only; ignores `src/lib` and `src/components/ui`.
+- `npm run typecheck` — `tsc -p ./jsconfig.json`. Checks `src/components`, `src/pages`, `src/Layout.jsx` only (excludes `src/lib`, `src/components/ui`, `src/api`). Pre-existing JSX prop errors exist; do not attribute new ones to your change.
+- `npm run preview` — preview production build.
 
-- `src/`: frontend application source.
-- `src/lib/admin-config.js`: `VITE_ADMIN_API_URL`, `ADMIN_SESSION_KEY`, `ADMIN_SESSION_DURATION`, and `ADMIN_APPS` (admin-only Apps Script link registry with `roles`).
-- `src/lib/admin-auth.js`: client API calls to the admin Apps Script endpoint and session handling (`adminRequest`, `verifyAdmin`, `createAdminSession`, `getAdminSession`, `verifyAdmin`, `validateSession`, `logoutAdmin`, `listAdminUsers`, `addAdminUser`, `setAdminUserActive`, `resetAdminUserPassword`, `revokeAdminUserSessions`, `changeAdminPassword`, `cmsList`, `cmsAdd`, `cmsUpdate`, `cmsDelete`, `cmsReorder`).
-- `src/lib/cms-client.js`: public CMS fetch with localStorage caching (`fetchCmsTab`, `fetchCmsSoftwareTools`, `fetchCmsTutorialVideos`, `fetchCmsGallery`, `fetchCmsTraining`, `fetchCmsPublications`, `fetchAllCms`, `getCachedCms`, `setCachedCms`, `cmsCacheKey`, `isActive`) plus per-tab normalizers (`normalizeSoftwareTool`, `normalizeTutorialVideo`, `normalizeGalleryImage`, `normalizeTrainingProgramme`, `normalizePublication`).
-- `src/components/admin/CmsEditor.jsx`: admin CMS editor component — generic add/edit/delete/toggle/reorder UI for all 7 CMS tabs, driven by `FIELD_CONFIG` per tab.
-- `src/context/AdminAuthContext.jsx`: session context (`isAuthenticated` requires `session?.token`; validates stored sessions against the backend).
-- `admin-auth/Code.gs`: standalone Apps Script auth backend for Sheet `1JGIBmQpX9rauJZipAf81g2AkwxhWP2wpQBzkUtwLQck` (`Dashboard_Users` tab, salted SHA-256 hashes, CacheService sessions, roles `admin`/`coordinator`) PLUS protected CMS CRUD endpoints (`cmsList` public; `cmsAdd`/`cmsUpdate`/`cmsDelete`/`cmsReorder` admin-only via `dashAuth_(token, ['admin'])`) backed by sheet tabs `Announcements`, `Software_Tools`, `Tutorial_Videos`, `Publications`, `Gallery`, `Training`, `Admin_Apps`.
-- `src/components/AnnouncementMarquee.jsx`: scrolling ticker that reads announcements from the CMS `Announcements` tab.
-- `src/pages/Admin.jsx`: `/admin` login, dashboard, user management, password change, and CMS editor tabs (admin-only).
-- `src/pages/Software.jsx`: `/software` Student Tools (University of Abuja) cards + Tutorial Videos grid; fetches from CMS with local fallback.
-- `src/pages/Training.jsx`: `/training` programmes grid; fetches from CMS with local fallback.
-- `src/pages/Gallery.jsx`: `/gallery` map gallery; fetches from CMS with local fallback.
-- `src/pages/Publications.jsx`: `/publications` peer-reviewed listings with filters, citations, pagination; fetches from CMS with local fallback.
-- `src/lib/publications-data.js`: local fallback data for publications, gallery images, software tools, tutorial videos, training programmes, services, research areas, academic profiles.
-- `vite.config.js`: Vite configuration (uses `VITE_BASE_PATH`, defaults to `/`).
-- `public/_headers`: security/CSP headers for static hosting.
-- `wrangler.jsonc`: Cloudflare Workers Assets config (project `abel`, serves `./dist`, SPA fallback).
-- `.github/workflows/deploy-github-pages.yml`: GitHub Pages deploy on push to `main`.
-- `package.json`: dependencies and scripts.
+No test command exists; there are no test files.
 
-## CMS Sheet Tab Schema
+## Setup
 
-Each CMS tab has its own column set. Headers are auto-created by `cmsSheet_()` / `cmsEnsureHeaders_()` if missing:
+1. `npm install` (if esbuild postinstall fails: `node node_modules/esbuild/install.js`).
+2. Create `.env` with `VITE_ADMIN_API_URL=<Apps Script Web App URL>` (needed for `/admin`; skip for public-page work). `VITE_WEB3FORMS_KEY` is also in `.env`.
+3. `npm run dev` — open `http://localhost:5173/`.
 
-| Tab | Columns |
-|-----|---------|
-| `Announcements` | Id, Date, Title, Content, Category, Notes, Active |
-| `Software_Tools` | Id, Title, Content, Image, Notes, URL, Active |
-| `Tutorial_Videos` | Id, Title, URL, Active |
-| `Publications` | Id, Year, Authors, Title, Journal, Category, Abstract, URL, DOI, Active |
-| `Gallery` | Id, Title, Content, Category, Notes, URL, Active |
-| `Training` | Id, Title, Content, Notes, Active |
-| `Admin_Apps` | Id, Title, Content, Notes, URL, Active |
+## Checks before finishing
 
-`Active` column values: `yes`/`no`. Items with `Active=no` are filtered out on public pages.
+Run `lint -> typecheck -> build`. All must pass. If build fails with `spawn EFTYPE`, run `node node_modules/esbuild/install.js`.
 
-## Local Development & Testing
+## Architecture
 
-### Setup (first time)
+- `src/App.jsx` — React Router routes (`/`, `/about`, `/publications`, `/publications/:slug`, `/gallery`, `/software`, `/services`, `/contact`, `/terms`, `/admin`). `basename` = `import.meta.env.BASE_URL` (defaults `/`; CI sets `/osagie/`).
+- `src/lib/admin-auth.js` — client calls to the Apps Script backend (`adminRequest`, `verifyAdmin`, `createAdminSession`, `cmsList/Add/Update/Delete/Reorder`, etc.).
+- `src/lib/cms-client.js` — public CMS fetch with localStorage caching (10 min TTL), 3s slow-fetch timeout, fallback to `src/lib/publications-data.js`.
+- `src/context/AdminAuthContext.jsx` — `isAuthenticated` requires `session?.token`. `verifyAdmin` returns `{ success: false, message }` on failure; check `session?.token`, not `!session`.
+- `admin-auth/Code.gs` — Apps Script backend (Sheet `1JGIBmQpX9rauJZipAf81g2AkwxhWP2wpQBzkUtwLQck`, `Dashboard_Users` tab). Deploy as Web App (Execute as: Me, Anyone). Run `setupFirstAdmin()` once to migrate legacy credentials; then restrict Sheet sharing to owner.
+- CMS tabs: `Announcements`, `Software_Tools`, `Tutorial_Videos`, `Publications`, `Gallery`, `Training`, `Admin_Apps`. `Active` = `yes`/`no`; `no` is filtered out on public pages.
+- Admin tabs are admin-only; coordinators see only `Admin_Apps`.
+- Google Scholar metrics edited in `/admin` → Site Content (`Site_Content` tab, `Page=publications`, `Section=scholar`, labels `citations`, `hIndex`, `byYear` as `Year:Count` pairs). Falls back to `SCHOLAR_FALLBACK` in `src/lib/scholar-client.js`.
 
-1. Clone the repo: `git clone https://github.com/Abel-Ability/osagie.git`
-2. Enter the project folder: `cd osagie`
-3. Install dependencies: `npm install`
-4. If `esbuild` postinstall fails, run: `node node_modules/esbuild/install.js`
-5. Create a `.env` file in the project root with `VITE_ADMIN_API_URL=<your Apps Script URL>` (needed for admin login; skip if only working on public pages).
-6. Start the dev server: `npm run dev`
-7. Open `http://localhost:5173/` (or `http://localhost:5174/` if port 5173 is in use).
+## Deployment
 
-### Making changes
+Push to `main` triggers GitHub Pages (`.github/workflows/deploy-github-pages.yml`, uses pnpm, `VITE_BASE_PATH=/osagie/`) and Cloudflare Workers (`abel.osagie.workers.dev`, serves `./dist`, SPA fallback). No manual Wrangler deploy. GitHub Pages can transiently fail with "No artifacts named github-pages were found"; re-run the job or push an empty commit.
 
-1. Edit the relevant files in `src/`.
-2. The dev server hot-reloads. Check the page in the browser.
-3. Ask the user to review the change locally before proceeding.
+## Git / commit workflow
 
-### Running checks
+- Do NOT commit or push without explicit user approval. Each change set stays uncommitted until confirmed.
+- Stage only changed files: `git add <changed files>` (never `git add .`).
+- Commit: `git commit -m "descriptive message"` (1-2 sentences, why).
+- Push: `git push origin main`.
+- Git auth uses Git Credential Manager OAuth; browser must be signed into the `Abel-Ability` GitHub account (a `cbs-workspace` session yields 403 on push).
 
-Run all three checks before finishing any code change:
+## Do NOT commit
 
-1. `npm run lint` — ESLint. Must pass with no errors.
-2. `npm run typecheck` — TypeScript. Only pre-existing JSX prop errors in `Publications.jsx` and `Services.jsx` are acceptable. No new errors should appear.
-3. `npm run build` — Vite build. Must succeed.
-
-If `npm run build` fails with `spawn EFTYPE`, reinstall esbuild: `node node_modules/esbuild/install.js`.
-
-### Important notes for agents
-
-- Do NOT commit or push without explicit user approval.
-- The user reviews changes locally at `http://localhost:5173/` (or `5174`) before any push.
-- `npm run typecheck` has pre-existing JSX prop errors across several pages. Note them rather than attributing them to a new change.
-- Keep replies brief and in simple English (ASD-STE100).
-- Each change set stays uncommitted until the user confirms it.
-- Never weaken tests or hide errors to make checks pass. Fix the root cause.
-
-## Working Notes
-
-- Use `npm run dev` for local development.
-- Run the relevant checks from `package.json` before finishing code changes: `npm run lint`, `npm run typecheck`, `npm run build`.
-- `npm run typecheck` currently reports pre-existing JSX prop errors across several pages; note them rather than attributing them to a new change.
-- `esbuild` requires its postinstall to succeed; if `npm run build` fails with `spawn EFTYPE`, reinstall `esbuild` or run `node node_modules/esbuild/install.js`.
-- Pushing to `main` on `https://github.com/Abel-Ability/osagie` triggers both the GitHub Pages workflow and the connected Cloudflare deployment (`abel.osagie.workers.dev`); no manual Wrangler deploy is needed.
-- GitHub Pages (`actions/deploy-pages@v4`) can occasionally fail transiently with `No artifacts named "github-pages" were found` even when the build and upload succeed (while Cloudflare still deploys); re-run the failed job in GitHub Actions or push an empty commit to recover.
-- `verifyAdmin` returns `{ success: false, message }` on failure or missing token — callers must check `session?.token` (and `session.success !== false`) rather than `!session`.
-- Git auth uses Git Credential Manager OAuth with the default browser; make sure the browser is signed into the `Abel-Ability` GitHub account (a `cbs-workspace` session yields 403 on push).
-- Admin auth requires deploying `admin-auth/Code.gs` as a Web App (Execute as: Me, Anyone) and setting `VITE_ADMIN_API_URL` in GitHub Actions secrets for Pages and in the Cloudflare build environment if Cloudflare Git integration does not read GitHub Actions secrets. For local dev, put it in `.env`.
-- Google Scholar metrics on `/publications` are edited manually in `/admin` → Site Content → “Publications — Google Scholar” (`Site_Content` tab, `Page=publications`, `Section=scholar`, labels `citations`, `hIndex`, `byYear`). `byYear` uses semicolon-separated `Year:Count` pairs (e.g. `2025:27; 2026:30`). The site falls back to `SCHOLAR_FALLBACK` in `src/lib/scholar-client.js` if no CMS values are set.
-- Run `setupFirstAdmin()` once in the Apps Script editor to migrate legacy plaintext credentials into `Dashboard_Users` and clear the old cells; then restrict the Sheet's sharing to the owner only.
-- After deploying `Code.gs`, open each CMS tab in `/admin` once so `cmsEnsureHeaders_()` creates/validates the sheet headers. Then import the matching `cms_*.csv` file (kept locally, not committed) into each tab via File → Import → Upload → Replace data.
-- The CMS tabs in `/admin` are admin-only. Coordinators see only the Admin Apps tab.
-- Public pages fetch live JSON from Apps Script with localStorage caching (10 min TTL) and a 3-second slow-fetch timeout, falling back to `src/lib/publications-data.js` if the network is slow or unavailable.
-- Git Credential Manager OAuth with the default browser; make sure the browser is signed into the `Abel-Ability` GitHub account.
-- Files intentionally kept locally but NOT committed: `Personal website features.txt`, `Prompt-GAS ServiceTrainingForm.txt`, `cms_*.csv` (added to `.gitignore`).
-
-## Commit & Push Workflow
-
-**Only proceed after the user explicitly approves the changes.**
-
-1. Make your code changes.
-2. Run `npm run lint`, `npm run typecheck`, `npm run build` — all must pass.
-3. Show the user the changes and wait for explicit approval.
-4. Stage only the changed files: `git add <changed files>` (never `git add .` blindly).
-5. Commit with a descriptive message: `git commit -m "descriptive message"` (1-2 sentences, why the change was made).
-6. Push to main: `git push origin main` — triggers GitHub Pages + Cloudflare deployment automatically.
-7. Confirm to the user that the push succeeded.
-
-### Do NOT commit
-
-- `cms_*.csv` — sheet import files kept locally only.
-- `Personal website features.txt`, `Prompt-GAS ServiceTrainingForm.txt` — reference notes.
-- `.env` — contains `VITE_ADMIN_API_URL` secret.
-- `dist/`, `node_modules/`, `.wrangler/` — build artifacts.
-- Any file the user has not approved for commit.
-
-## Do Not Commit
-
-- `cms_*.csv` — sheet import files kept locally only.
-- `Personal website features.txt`, `Prompt-GAS ServiceTrainingForm.txt` — reference notes.
-- `.env` — contains `VITE_ADMIN_API_URL` secret.
-- `dist/`, `node_modules/`, `.wrangler/` — build artifacts.
+- `.env` (secrets), `cms_*.csv` (local sheet imports), `Personal website features.txt`, `Prompt-GAS ServiceTrainingForm.txt`, `dist/`, `node_modules/`, `.wrangler/`.

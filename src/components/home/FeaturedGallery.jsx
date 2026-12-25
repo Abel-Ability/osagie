@@ -19,8 +19,8 @@ export default function FeaturedGallery() {
       dotsClassName="mt-4"
       footerClassName="mt-4"
       renderSlide={img => (
-        <div className="flex flex-col items-center text-center bg-card border border-border rounded-2xl p-3 sm:p-4">
-            <div className="relative w-48 h-48 sm:w-56 sm:h-56 md:w-[240px] md:h-[240px]">
+        <div className="flex flex-col items-center text-center bg-card border border-border rounded-2xl py-3 px-1 sm:py-4 sm:px-1">
+            <div className="relative w-[288px] h-[288px] sm:w-[336px] sm:h-[336px] md:w-[360px] md:h-[360px]">
             <div className="w-full h-full rounded-2xl overflow-hidden shadow-2xl border-4 border-gold/30 bg-muted">
               <img
                 src={img.src}

@@ -1,8 +1,4 @@
-export const ABOUT_INTRO_PARAGRAPHS = [
-  'Dr. Abel Uyimwen Osagie is an Associate Professor of Geophysics at the University of Abuja, where he has taught physics and geophysics since 2008. His work spans seismic interpretation, hydrogeophysics, mineral exploration, and geospatial analysis, combining field surveys with computational methods to address groundwater, mineral, and environmental questions across Nigeria.',
-  'He holds a PhD in Geophysics from Universiti Sains Malaysia, an M.Sc. in Geophysics from Gyeongsang National University in South Korea, and a B.Sc. in Physics from the University of Abuja. Beyond teaching and research, he has supervised PhD and MSc theses, served as an internal examiner, and coordinated university-wide initiatives in digital pedagogy, innovation, and CBT administration.',
-  'His university service includes leadership of the Postgraduate Coordination office, the Directorate of Innovation Hub and Creative Technologies, and numerous committees on academic planning, ICT development, and institutional reform. He is a member of the Nigeria Institute of Physics, the Society of Exploration Geophysicists, and the Society of Geophysicists and Computational Geoscientists.',
-];
+export const ABOUT_INTRO_PARAGRAPHS = [];
 
 export const ADDITIONAL_QUALIFICATIONS = [
   { degree: 'WAEC', field: 'Secondary School Certificate', institution: 'Institute of Continuing Education (ICE), Benin City', year: '1997' },

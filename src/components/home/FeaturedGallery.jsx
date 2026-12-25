@@ -31,17 +31,17 @@ export default function FeaturedGallery() {
       footerClassName="mt-4"
       renderSlide={img => (
         <div className="flex flex-col items-center text-center bg-card border border-border rounded-2xl py-3 px-1 sm:py-4 sm:px-1">
-            <div className="relative w-[min(432px,100%)] aspect-square sm:w-[504px] sm:h-[504px] md:w-[540px] md:h-[540px]">
-            <div className="w-full h-full rounded-2xl overflow-hidden shadow-2xl border-4 border-gold/30 bg-muted">
+            <div className="relative inline-block max-w-full">
+            <div className="rounded-2xl overflow-hidden shadow-2xl border-4 border-gold/30 bg-muted">
               <img
                 src={img.src}
                 alt={img.title}
-                className="w-full h-full object-cover"
+                className="block w-auto h-auto max-w-[min(540px,calc(100vw-3.5rem))] max-h-[min(540px,70vh)]"
                 referrerPolicy="no-referrer"
                 loading="lazy"
               />
             </div>
-            <div className="absolute -inset-2 rounded-2xl border-2 border-gold/20 animate-pulse" />
+            <div className="absolute -inset-2 rounded-2xl border-2 border-gold/20 animate-pulse pointer-events-none" />
           </div>
           <div className="mt-4 w-full">
             <span className="inline-block text-[10px] sm:text-xs font-semibold uppercase tracking-[0.2em] text-gold/80 mb-1">

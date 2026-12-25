@@ -131,12 +131,18 @@ export default function HeroSection() {
               <div className="absolute -inset-4 bg-gradient-to-br from-gold/20 to-transparent rounded-full blur-2xl" />
               <div
                 data-hero-portrait
-                className="relative w-40 h-40 sm:w-48 sm:h-48 md:w-64 md:h-64 rounded-full overflow-hidden border-4 border-gold/30 shadow-2xl"
+                className="relative w-40 h-40 sm:w-48 sm:h-48 md:w-64 md:h-64 rounded-full overflow-hidden border-4 border-gold/30 shadow-2xl bg-muted"
               >
                 <img
                   src={abelPortrait}
+                  alt=""
+                  aria-hidden="true"
+                  className="absolute inset-0 w-full h-full object-cover scale-110 blur-xl"
+                />
+                <img
+                  src={abelPortrait}
                   alt={siteName}
-                  className="w-full h-full object-cover"
+                  className="relative w-full h-full object-contain"
                 />
               </div>
 

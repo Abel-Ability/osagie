@@ -16,6 +16,7 @@ import PageTransition from '@/components/layout/PageTransition';
 import Home from '@/pages/Home';
 import About from '@/pages/About';
 import Publications from '@/pages/Publications';
+import PublicationDetail from '@/pages/PublicationDetail';
 import Gallery from '@/pages/Gallery';
 import Software from '@/pages/Software';
 import Services from '@/pages/Services';
@@ -40,6 +41,7 @@ function App() {
                   <Route path="/" element={<Home />} />
                   <Route path="/about" element={<About />} />
                   <Route path="/publications" element={<Publications />} />
+                  <Route path="/publications/:slug" element={<PublicationDetail />} />
                   <Route path="/gallery" element={<Gallery />} />
                   <Route path="/software" element={<Software />} />
                   <Route path="/services" element={<Services />} />

@@ -1,6 +1,9 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { publications, researchAreas } from '@/lib/publications-data';
 import { fetchCmsPublications, useSiteContent } from '@/lib/cms-client';
+import { buildPublicationSlugMap, formatApaCitation, formatBibtexCitation } from '@/lib/publication-utils';
+import { renderAuthors, isLeadAuthor } from '@/components/publications/AuthorsText';
 import { DEFAULT_HERO, DEFAULT_ABOUT, DEFAULT_CONTACT } from '@/lib/site-content-defaults';
 import abelPortrait from '@/assets/Abel_Osagie.jpeg';
 import AcademicProfileLinks from '@/components/shared/AcademicProfileLinks';
@@ -10,8 +13,6 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
 
-const OWN_NAME_RE = /(Abel[^,;&]*?Osagie|Osagie\s+Abel(?:\s+Uyimwen|\s+[AU]\.?\s*[AU]\.?)?|Osagie\s+[AU]\.?\s*[AU]\.?)/i;
-
 const AREA_COLORS = {
   'Seismology': '#1f4e63',
   'GIS/Remote Sensing': '#b4532a',
@@ -20,47 +21,6 @@ const AREA_COLORS = {
   'Educational Technology': '#6b5b95',
   'Other': '#8b8b8b',
 };
-
-function formatApaCitation(pub) {
-  const parts = [`${pub.authors} (${pub.year}). ${pub.title}.`];
-  let venue = pub.journal;
-  if (pub.volume) venue += `, ${pub.volume}`;
-  if (pub.pages) venue += `, ${pub.pages}`;
-  parts.push(`${venue}.`);
-  if (pub.doi) parts.push(`https://doi.org/${pub.doi}`);
-  return parts.join(' ');
-}
-
-function formatBibtexCitation(pub) {
-  const firstAuthor = (pub.authors.split(/[,;&]/)[0] || 'author').trim().split(/\s+/).pop().replace(/[^a-zA-Z]/g, '').toLowerCase() || 'ref';
-  const key = `${firstAuthor}${pub.year}_${pub.id}`;
-  const fields = [
-    `  author = {${pub.authors}},`,
-    `  title = {${pub.title}},`,
-    `  journal = {${pub.journal}},`,
-    `  year = {${pub.year}},`,
-  ];
-  if (pub.volume) fields.push(`  volume = {${pub.volume}},`);
-  if (pub.pages) fields.push(`  pages = {${pub.pages}},`);
-  if (pub.doi) fields.push(`  doi = {${pub.doi}},`);
-  return `@article{${key},\n${fields.join('\n')}\n}`;
-}
-
-function renderAuthors(authors) {
-  const text = String(authors || '');
-  return text.split(new RegExp(`(${OWN_NAME_RE.source})`, 'gi')).map((part, i) =>
-    OWN_NAME_RE.test(part) ? (
-      <strong key={i} className="font-semibold text-foreground">{part}</strong>
-    ) : (
-      <React.Fragment key={i}>{part}</React.Fragment>
-    )
-  );
-}
-
-function isLeadAuthor(pub) {
-  const firstAuthor = String(pub.authors || '').split(/\s*(?:,|;|&|\band\b)\s*/i)[0];
-  return OWN_NAME_RE.test(firstAuthor);
-}
 
 function downloadBibtex(items) {
   const content = items.map(formatBibtexCitation).join('\n\n');

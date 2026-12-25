@@ -5,7 +5,7 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { useServiceRequest } from "@/context/ServiceRequestContext";
 
 const ACTION_BASE_CLASS =
-  "inline-flex items-center justify-center gap-1.5 font-semibold rounded-full shadow-lg hover:shadow-xl opacity-75 hover:opacity-100 focus:opacity-100 focus-visible:opacity-100 transition-all whitespace-nowrap cursor-pointer " +
+  "pointer-events-auto inline-flex items-center justify-center gap-1.5 font-semibold rounded-full shadow-lg hover:shadow-xl opacity-75 hover:opacity-100 focus:opacity-100 focus-visible:opacity-100 transition-all whitespace-nowrap cursor-pointer " +
   "text-[10px] px-2 py-1.5 sm:text-xs sm:px-2.5 sm:py-2 md:text-sm lg:text-base md:px-4 md:py-2.5 lg:px-5 lg:py-3";
 
 const BOTTOM_MARGIN = 16;
@@ -78,7 +78,7 @@ export default function FloatingFYPButton() {
   ];
 
   return (
-    <div className="fixed right-1.5 sm:right-3 md:right-4 top-0 z-[60] max-w-[calc(100vw-1.5rem)] pointer-events-auto">
+    <div className="fixed right-1.5 sm:right-3 md:right-4 top-0 z-[60] max-w-[calc(100vw-1.5rem)] pointer-events-none">
       <motion.div ref={stackRef} style={{ y }} className="flex flex-col items-end gap-1 md:gap-2">
         {actions.map((a) => {
           const content = (

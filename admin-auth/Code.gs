@@ -74,6 +74,7 @@ function doPost(e) {
       case 'revokeUserSessions': return output_(revokeUserSessions(body.token, body.username));
       case 'cmsList': return output_(cmsList(body.tab));
       case 'scholarMetrics': return output_(scholarMetrics());
+      case 'scholarRefresh': return output_(scholarRefresh());
       case 'cmsAdd': return output_(cmsAdd(body.token, body.tab, body.item));
       case 'cmsUpdate': return output_(cmsUpdate(body.token, body.tab, body.id, body.updates));
       case 'cmsDelete': return output_(cmsDelete(body.token, body.tab, body.id));
@@ -453,11 +454,26 @@ function scholarParse_(html) {
 
 function scholarRefresh() {
   try {
-    const url = 'https://scholar.google.com/citations?user=' + SCHOLAR_USER_ID + '&hl=en';
-    const res = UrlFetchApp.fetch(url, { muteHttpExceptions: true, followRedirects: true });
-    if (res.getResponseCode() !== 200) return { success: false, message: 'Google Scholar returned HTTP ' + res.getResponseCode() };
-    const parsed = scholarParse_(res.getContentText());
-    if (!parsed) return { success: false, message: 'Could not parse Google Scholar profile.' };
+    const url = 'https://scholar.google.com/citations?user=' + SCHOLAR_USER_ID + '&hl=en&authuser=1';
+    const res = UrlFetchApp.fetch(url, {
+      muteHttpExceptions: true,
+      followRedirects: true,
+      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36' },
+    });
+    const code = res.getResponseCode();
+    const html = res.getContentText();
+    if (code !== 200) return { success: false, message: 'Google Scholar returned HTTP ' + code, snippet: html.slice(0, 300) };
+    const parsed = scholarParse_(html);
+    if (!parsed) {
+      return {
+        success: false,
+        message: 'Could not parse Google Scholar profile.',
+        metrics: { citations: scholarMetric_(html, 'Citations'), hIndex: scholarMetric_(html, 'h-index') },
+        years: (html.match(/gsc_g_t/g) || []).length,
+        bars: (html.match(/gsc_g_a/g) || []).length,
+        snippet: html.slice(0, 300),
+      };
+    }
     PropertiesService.getScriptProperties().setProperty(SCHOLAR_PROP_KEY, JSON.stringify(parsed));
     return { success: true, data: parsed };
   } catch (e) {

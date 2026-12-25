@@ -93,7 +93,18 @@ export default function FeaturedPublications() {
                     </span>
                   </div>
                   <h3 className="font-display font-bold text-lg md:text-2xl text-foreground mb-2 leading-snug">
-                    {pub?.title}
+                    {pub?.doi ? (
+                      <a
+                        href={`https://doi.org/${pub.doi}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="hover:text-gold hover:underline transition-colors hover-scale"
+                      >
+                        {pub?.title}
+                      </a>
+                    ) : (
+                      pub?.title
+                    )}
                   </h3>
                   <p className="text-muted-foreground text-xs md:text-[13px] mb-0.5">
                     {pub?.authors}

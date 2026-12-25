@@ -1,10 +1,11 @@
 import React from 'react';
 
 const OWN_NAME_RE = /(Abel[^,;&]*?Osagie|Osagie\s+Abel(?:\s+Uyimwen|\s+[AU]\.?\s*[AU]\.?)?|Osagie\s+[AU]\.?\s*[AU]\.?)/i;
+const OWN_NAME_SPLIT_RE = new RegExp(OWN_NAME_RE.source, 'gi');
 
 export function renderAuthors(authors, highlightClassName = 'font-semibold text-foreground') {
   const text = String(authors || '');
-  return text.split(new RegExp(`(${OWN_NAME_RE.source})`, 'gi')).map((part, i) =>
+  return text.split(OWN_NAME_SPLIT_RE).map((part, i) =>
     OWN_NAME_RE.test(part) ? (
       <strong key={i} className={highlightClassName}>{part}</strong>
     ) : (

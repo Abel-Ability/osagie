@@ -114,16 +114,6 @@ export default function FeaturedPublications() {
                     {pub?.journal}{pub?.volume ? `, ${pub?.volume}` : ''}{pub?.pages ? `, pp. ${pub?.pages}` : ''}
                   </p>
                   <div className="flex flex-wrap items-center gap-3">
-                    {pub?.doi && (
-                      <a
-                        href={doiUrl(pub.doi)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-[11px] md:text-xs text-gold hover:underline hover-scale"
-                      >
-                        DOI: {pub.doi}
-                      </a>
-                    )}
                     {pub?.download && (
                       <a
                         href={pub.download}

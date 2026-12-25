@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Sparkles, Lock } from 'lucide-react';
+import { Menu, X, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import ThemeToggle from './ThemeToggle';
 
@@ -8,10 +8,9 @@ const navLinks = [
   { label: "Home", path: "/" },
   { label: "About", path: "/about" },
   { label: "Publications", path: "/publications" },
-  { label: "Gallery", path: "/gallery" },
   { label: "Student Tools", path: "/software" },
-  { label: "Services", path: "/services" },
-  { label: "Training", path: "/training" }
+  { label: "Gallery", path: "/gallery" },
+  { label: "Services", path: "/services" }
 ];
 
 export default function Header({ isDark, toggleTheme, onHireMe }) {
@@ -74,21 +73,14 @@ export default function Header({ isDark, toggleTheme, onHireMe }) {
 
             {/* Right actions */}
             <div className="flex items-center gap-2">
-              <ThemeToggle isDark={isDark} toggle={toggleTheme} />
               <button
                 onClick={onHireMe}
-                className="hidden sm:flex items-center gap-1.5 px-4 py-2 bg-gold text-white dark:text-navy font-semibold text-sm rounded-lg hover:bg-gold/90 transition-all duration-200 hover:shadow-lg hover:shadow-gold/20"
+                className="hidden sm:flex items-center gap-1.5 px-3 py-2 text-muted-foreground font-medium text-sm rounded-md hover:text-foreground hover:bg-muted transition-all duration-200"
               >
                 <Sparkles className="w-4 h-4" />
                 Contact Me
               </button>
-              <Link
-                to="/admin"
-                className="hidden sm:flex items-center gap-1.5 px-3 py-2 border border-border text-foreground font-medium text-sm rounded-lg hover:border-gold/40 hover:text-gold transition-all duration-200"
-              >
-                <Lock className="w-4 h-4" />
-                Admin
-              </Link>
+              <ThemeToggle isDark={isDark} toggle={toggleTheme} />
               <button
                 onClick={() => setMobileOpen(!mobileOpen)}
                 className="lg:hidden p-2 rounded-md hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
@@ -146,18 +138,11 @@ export default function Header({ isDark, toggleTheme, onHireMe }) {
             >
               <button
                 onClick={() => { setMobileOpen(false); onHireMe(); }}
-                className="flex items-center justify-center gap-2 px-6 py-3.5 sm:py-4 bg-gold text-white dark:text-navy font-semibold text-base sm:text-lg rounded-xl"
+                className="flex items-center justify-center gap-2 px-6 py-3 bg-gold text-white dark:text-navy font-semibold text-base sm:text-lg rounded-xl"
               >
                 <Sparkles className="w-5 h-5" />
                 Contact Me
               </button>
-              <Link
-                to="/admin"
-                className="flex items-center justify-center gap-2 w-full mt-3 px-6 py-3 border border-border text-foreground font-medium text-base rounded-xl hover:border-gold/40 hover:text-gold transition-colors"
-              >
-                <Lock className="w-5 h-5" />
-                Admin
-              </Link>
             </motion.div>
           </motion.div>
         )}

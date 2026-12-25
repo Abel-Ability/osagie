@@ -115,6 +115,7 @@ export async function fetchAllCms() {
 }
 
 export function isActive(item) {
+  if (!item) return false;
   const value = item.Active !== undefined ? item.Active : item.active;
   if (value === undefined || value === null || value === '') return true;
   if (typeof value === 'boolean') return value;

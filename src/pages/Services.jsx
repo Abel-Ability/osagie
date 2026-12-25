@@ -141,11 +141,11 @@ function TrainingCard({ programme }) {
       ref={ref}
       className={`bg-card border border-border rounded-xl p-6 hover:border-gold/40 hover:shadow-md transition-all duration-500 flex flex-col ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
     >
-      <h3 className="text-display-sm font-semibold mb-2">{programme.title}</h3>
-      <p className="text-sm text-muted-foreground mb-4 flex-1">{programme.description}</p>
+      <h3 className="text-display-sm font-semibold mb-2">{programme?.title || 'Untitled'}</h3>
+      <p className="text-sm text-muted-foreground mb-4 flex-1">{programme?.description || ''}</p>
       <div className="flex items-center gap-2 text-sm text-muted-foreground mb-5">
         <Clock className="w-4 h-4 text-gold" />
-        <span>{programme.duration}</span>
+        <span>{programme?.duration || ''}</span>
       </div>
     </div>
   );
@@ -178,10 +178,15 @@ export default function Services() {  const [qtiModalOpen, setQtiModalOpen] = us
 
   useEffect(() => {
     let active = true;
-    fetchCmsTraining().then(items => {
-      if (active) setTrainingProgrammes(items);
-      setTrainingLoaded(true);
-    });
+    fetchCmsTraining()
+      .then(items => {
+        if (active) setTrainingProgrammes(Array.isArray(items) ? items : []);
+        setTrainingLoaded(true);
+      })
+      .catch(() => {
+        if (active) setTrainingProgrammes([]);
+        setTrainingLoaded(true);
+      });
     return () => { active = false; };
   }, []);
 
@@ -251,8 +256,8 @@ export default function Services() {  const [qtiModalOpen, setQtiModalOpen] = us
         <section className="mt-16 sm:mt-20">
           <SectionHeading title="Training Programmes" subtitle="Professional development and capacity building opportunities" />
           <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {trainingProgrammes.map(p => (
-              <TrainingCard key={p.title} programme={p} />
+            {trainingProgrammes.filter(Boolean).map(p => (
+              <TrainingCard key={p?.title || p?.id} programme={p} />
             ))}
           </div>
           <div className="mt-10 text-center">

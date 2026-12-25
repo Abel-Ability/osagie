@@ -42,6 +42,43 @@ Each CMS tab has its own column set. Headers are auto-created by `cmsSheet_()` /
 
 `Active` column values: `yes`/`no`. Items with `Active=no` are filtered out on public pages.
 
+## Local Development & Testing
+
+### Setup (first time)
+
+1. Clone the repo: `git clone https://github.com/Abel-Ability/osagie.git`
+2. Enter the project folder: `cd osagie`
+3. Install dependencies: `npm install`
+4. If `esbuild` postinstall fails, run: `node node_modules/esbuild/install.js`
+5. Create a `.env` file in the project root with `VITE_ADMIN_API_URL=<your Apps Script URL>` (needed for admin login; skip if only working on public pages).
+6. Start the dev server: `npm run dev`
+7. Open `http://localhost:5173/` (or `http://localhost:5174/` if port 5173 is in use).
+
+### Making changes
+
+1. Edit the relevant files in `src/`.
+2. The dev server hot-reloads. Check the page in the browser.
+3. Ask the user to review the change locally before proceeding.
+
+### Running checks
+
+Run all three checks before finishing any code change:
+
+1. `npm run lint` — ESLint. Must pass with no errors.
+2. `npm run typecheck` — TypeScript. Only pre-existing JSX prop errors in `Publications.jsx` and `Services.jsx` are acceptable. No new errors should appear.
+3. `npm run build` — Vite build. Must succeed.
+
+If `npm run build` fails with `spawn EFTYPE`, reinstall esbuild: `node node_modules/esbuild/install.js`.
+
+### Important notes for agents
+
+- Do NOT commit or push without explicit user approval.
+- The user reviews changes locally at `http://localhost:5173/` (or `5174`) before any push.
+- `npm run typecheck` has pre-existing JSX prop errors across several pages. Note them rather than attributing them to a new change.
+- Keep replies brief and in simple English (ASD-STE100).
+- Each change set stays uncommitted until the user confirms it.
+- Never weaken tests or hide errors to make checks pass. Fix the root cause.
+
 ## Working Notes
 
 - Use `npm run dev` for local development.
@@ -63,11 +100,23 @@ Each CMS tab has its own column set. Headers are auto-created by `cmsSheet_()` /
 
 ## Commit & Push Workflow
 
+**Only proceed after the user explicitly approves the changes.**
+
 1. Make your code changes.
 2. Run `npm run lint`, `npm run typecheck`, `npm run build` — all must pass.
-3. `git add <changed files>`
-4. `git commit -m "descriptive message"`
-5. `git push origin main` — triggers GitHub Pages + Cloudflare deployment automatically.
+3. Show the user the changes and wait for explicit approval.
+4. Stage only the changed files: `git add <changed files>` (never `git add .` blindly).
+5. Commit with a descriptive message: `git commit -m "descriptive message"` (1-2 sentences, why the change was made).
+6. Push to main: `git push origin main` — triggers GitHub Pages + Cloudflare deployment automatically.
+7. Confirm to the user that the push succeeded.
+
+### Do NOT commit
+
+- `cms_*.csv` — sheet import files kept locally only.
+- `Personal website features.txt`, `Prompt-GAS ServiceTrainingForm.txt` — reference notes.
+- `.env` — contains `VITE_ADMIN_API_URL` secret.
+- `dist/`, `node_modules/`, `.wrangler/` — build artifacts.
+- Any file the user has not approved for commit.
 
 ## Do Not Commit
 

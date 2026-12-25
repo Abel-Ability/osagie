@@ -1,112 +1,148 @@
-# Dr. Abel U. Osagie — Portfolio
+# Abel Osagie Portfolio
+
+Frontend application for Dr. Abel U. Osagie's academic portfolio website. Built with React, Vite, and Tailwind CSS. Deploys to GitHub Pages and Cloudflare Workers.
 
 ## Tech Stack
 
-- **Framework:** React 18 + Vite
-- **Styling:** Tailwind CSS
-- **Animation:** Framer Motion
-- **Routing:** React Router v6
-- **Package Manager:** npm (CI uses pnpm)
+- **React 18** — UI framework
+- **Vite 6** — build tool and dev server
+- **Tailwind CSS** — styling
+- **Framer Motion** — animations
+- **React Router** — client-side routing
+- **Google Apps Script** — backend for admin auth and CMS data
 
-## Prerequisites
+## Project Structure
 
-- Node.js >= 22
-- npm (or pnpm for CI)
-
-## Run Locally
-
-```bash
-npm install
-npm run dev
+```
+src/
+  pages/          # Route pages (About, Home, Publications, etc.)
+  components/     # Reusable components
+  lib/            # Utilities, data, CMS client
+  styles/         # CSS files
+  context/        # React contexts
+  hooks/          # Custom hooks
+admin-auth/
+  Code.gs         # Apps Script backend (deploy as Web App)
+public/
+  _headers        # Security/CSP headers
 ```
 
-Set `VITE_ADMIN_API_URL` in `.env` to your deployed Apps Script Web App URL for admin/CMS functionality.
+## Getting Started
 
-## Checks
+### Prerequisites
 
-```bash
-npm run lint
-npm run typecheck
-npm run build
-```
-
-`npm run typecheck` currently reports pre-existing JSX prop errors across several pages.
-
-## Build for Production
-
-```bash
-npm run build
-```
-
-Set `VITE_BASE_PATH` for subpath hosting (e.g. `/osagie/` for GitHub Pages). The build outputs to `dist/` and copies `index.html` to `404.html` for SPA fallback.
-
-## Deployment
-
-Pushing to `main` on `https://github.com/Abel-Ability/osagie` automatically deploys via:
-
-- **Cloudflare Workers Assets** (`abel.osagie.workers.dev`), configured in `wrangler.jsonc` (project `abel`, serves `./dist`).
-- **GitHub Pages** via `.github/workflows/deploy-github-pages.yml` (builds with `VITE_BASE_PATH=/osagie/`).
-
-If GitHub Pages fails transiently on `actions/deploy-pages@v4` with `No artifacts named "github-pages" were found` (while Cloudflare succeeds), re-run the failed workflow job on GitHub or push an empty commit to re-trigger it.
-
-Manual Cloudflare deploy (requires `npx wrangler login` or `CLOUDFLARE_API_TOKEN`):
-
-```bash
-npm run build
-npx wrangler deploy
-```
-
-## Student Tools & Tutorial Videos
-
-Student Tools cards on `/software` are defined in `softwareTools` inside `src/lib/publications-data.js`:
-
-- Add a Google Drive `videoUrl` to a tool entry (`Assignment Submission (UG)`, `FYP Submission`, etc.) to show a compact Play button bar at the bottom of that card.
-- Leave `videoUrl: ""` to keep the Play button hidden until a video is available (currently set as a placeholder on `Course Participation (UG)`).
-- Other standalone tutorial videos remain in `tutorialVideos` in the same file.
-
-## Admin Access
-
-`/admin` provides a username/password login, restricted Apps Script dashboard, user management (admin), password change, and CMS editor tabs (admin-only). The link registry is `src/lib/admin-config.js` (`ADMIN_APPS`, with `roles: ['admin', 'coordinator']`); add future admin-only deployments there.
+- Node.js 18+ and npm
+- Git
 
 ### Setup
 
-1. In the credentials Sheet (`1JGIBmQpX9rauJZipAf81g2AkwxhWP2wpQBzkUtwLQck`), create an Apps Script project and paste `admin-auth/Code.gs` into `Code.gs`.
-2. Run `setupFirstAdmin()` once from the Apps Script editor. It creates the `Dashboard_Users` tab with a salted SHA-256 hash of the existing credentials and clears the legacy plaintext cells.
-3. Deploy as a Web App (**Execute as: Me**, **Who has access: Anyone**) and copy the `/exec` URL.
-4. Restrict the Sheet's sharing to yourself only.
-5. Set `VITE_ADMIN_API_URL` to the `/exec` URL as a GitHub Actions secret for Pages and in the Cloudflare project's build environment variables if Cloudflare Git integration does not read GitHub Actions secrets; for local development, put it in `.env`.
-6. Open each CMS tab in `/admin` once so `cmsEnsureHeaders_()` creates/validates the sheet headers. Then import the matching `cms_*.csv` file (kept locally, not committed) into each tab via File → Import → Upload → Replace data.
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/Abel-Ability/osagie.git
+   cd osagie
+   ```
 
-### CMS Tabs
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
 
-The Admin dashboard includes CMS editor tabs (admin-only) for:
+3. If the esbuild postinstall fails (common on Windows), run:
+   ```bash
+   node node_modules/esbuild/install.js
+   ```
 
-- **Announcements** — scrolling ticker on homepage
-- **Software Tools** — cards on `/software`
-- **Tutorial Videos** — grid on `/software`
-- **Publications** — peer-reviewed listings on `/publications`
-- **Gallery** — map gallery on `/gallery`
-- **Training Programmes** — grid on `/training`
-- **Admin Apps CMS** — CMS-managed Admin Apps links
+4. Create a `.env` file in the project root (needed for admin features):
+   ```
+   VITE_ADMIN_API_URL=<your Apps Script Web App URL>
+   ```
 
-Each tab supports add, edit, toggle active/hidden, reorder, and delete. Items with `Active=no` are hidden on public pages.
+   Skip this step if you only work on public pages.
 
-## Public Pages & CMS
+### Running locally
 
-Public pages (`/software`, `/training`, `/gallery`, `/publications`, homepage marquee) fetch live JSON from the Apps Script CMS endpoint with localStorage caching (10 min TTL) and a 3-second slow-fetch timeout, falling back to `src/lib/publications-data.js` if the network is slow or unavailable.
+```bash
+npm run dev
+```
 
-## Local Reference Files
+Open `http://localhost:5173/` (or `5174` if 5173 is in use).
 
-The following files are kept locally for reference but are **not committed** to GitHub:
+The dev server hot-reloads on file changes.
 
-- `Personal website features.txt`
-- `Prompt-GAS ServiceTrainingForm.txt`
-- `cms_*.csv` — sheet import files
+## Available Scripts
 
-## Commit & Push Workflow
+| Command | Description |
+|---------|-------------|
+| `npm run dev` | Start dev server |
+| `npm run build` | Production build (outputs to `dist/`) |
+| `npm run lint` | Run ESLint |
+| `npm run typecheck` | Run TypeScript type checking |
+| `npm run preview` | Preview production build locally |
 
-1. Make your code changes.
-2. Run `npm run lint`, `npm run typecheck`, `npm run build` — all must pass.
-3. `git add <changed files>`
-4. `git commit -m "descriptive message"`
-5. `git push origin main` — triggers GitHub Pages + Cloudflare deployment automatically.
+## Testing & Quality Checks
+
+Run all three checks before finishing any code change:
+
+```bash
+npm run lint        # Must pass with no errors
+npm run typecheck   # Only pre-existing JSX prop errors in Publications.jsx and Services.jsx are acceptable
+npm run build       # Must succeed
+```
+
+### Notes
+
+- `npm run typecheck` reports pre-existing JSX prop errors across several pages. Note them rather than attributing them to a new change.
+- Never weaken tests or hide errors to make checks pass. Fix the root cause.
+- If `npm run build` fails with `spawn EFTYPE`, run `node node_modules/esbuild/install.js`.
+
+## Development Workflow
+
+1. Make your code changes in `src/`.
+2. Check the page in the browser (hot-reload).
+3. Ask the project owner to review locally.
+4. Run all three quality checks (lint, typecheck, build).
+5. **Wait for explicit approval** before committing.
+6. Stage only changed files: `git add <changed files>`
+7. Commit: `git commit -m "descriptive message"`
+8. Push: `git push origin main`
+
+### Rules
+
+- Do NOT commit or push without explicit user approval.
+- Each change set stays uncommitted until the user confirms it.
+- Keep replies brief and in simple English (ASD-STE100).
+- Preserve existing project conventions.
+- Edit existing files before creating new ones.
+
+## Deployment
+
+Pushing to `main` triggers two deployments automatically:
+
+1. **GitHub Pages** — via `.github/workflows/deploy-github-pages.yml`
+2. **Cloudflare Workers** — connected deployment (`abel.osagie.workers.dev`)
+
+No manual Wrangler deploy is needed.
+
+### Notes
+
+- GitHub Pages can occasionally fail transiently with "No artifacts named github-pages were found". Re-run the failed job or push an empty commit to recover.
+- Cloudflare deploys even when GitHub Pages fails.
+
+## Files NOT to Commit
+
+- `cms_*.csv` — sheet import files (kept locally only)
+- `Personal website features.txt`, `Prompt-GAS ServiceTrainingForm.txt` — reference notes
+- `.env` — contains `VITE_ADMIN_API_URL` secret
+- `dist/`, `node_modules/`, `.wrangler/` — build artifacts
+
+## Admin & CMS
+
+The admin panel is at `/admin`. It requires:
+- `VITE_ADMIN_API_URL` set in `.env` (local) or GitHub Actions secrets (production)
+- Apps Script backend deployed as a Web App (see `admin-auth/Code.gs`)
+
+CMS tabs (Announcements, Software_Tools, Tutorial_Videos, Publications, Gallery, Training, Admin_Apps) are edited via the admin panel. Public pages fetch live data with localStorage caching (10 min TTL) and fall back to local data if unavailable.
+
+## License
+
+Private project. All rights reserved.

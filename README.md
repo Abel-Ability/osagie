@@ -95,22 +95,18 @@ npm run build       # Must succeed
 - Never weaken tests or hide errors to make checks pass. Fix the root cause.
 - If `npm run build` fails with `spawn EFTYPE`, run `node node_modules/esbuild/install.js`.
 
-## Development Workflow
+## Local review before commit / push
 
 1. Make your code changes in `src/`.
-2. Check the page in the browser (hot-reload).
-3. Ask the project owner to review locally.
-4. Run all three quality checks (lint, typecheck, build).
-5. **Wait for explicit approval** before committing.
-6. Stage only changed files: `git add <changed files>`
-7. Commit: `git commit -m "descriptive message"`
-8. Push: `git push origin main`
+2. Run `npm run dev` and review at `http://localhost:5173/` (or 5174).
+3. Run all three quality checks (lint, typecheck, build); all must pass.
+4. **Wait for explicit approval** before committing.
+5. Only after approval: stage only changed files (`git add <changed files>`), commit (`git commit -m "descriptive message"`), push (`git push origin main`).
 
 ### Rules
 
-- Do NOT commit or push without explicit user approval.
-- Each change set stays uncommitted until the user confirms it.
-- Keep replies brief and in simple English (ASD-STE100).
+- Do NOT commit or push without explicit user approval. Each change set stays uncommitted until confirmed.
+- Stage only changed files; never `git add .`.
 - Preserve existing project conventions.
 - Edit existing files before creating new ones.
 

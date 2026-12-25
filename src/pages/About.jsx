@@ -20,7 +20,6 @@ import {
 } from '@/lib/site-content-defaults';
 import {
   ABOUT_INTRO_PARAGRAPHS,
-  ADDITIONAL_QUALIFICATIONS,
   WORKING_EXPERIENCE,
   ADMINISTRATIVE_RESPONSIBILITIES,
   POSTGRADUATE_SUPERVISION,
@@ -52,6 +51,28 @@ const item = {
   hidden: { opacity: 0, y: 20 },
   visible: { opacity: 1, y: 0 },
 };
+
+function parseList(raw) {
+  return String(raw || '')
+    .split('\n')
+    .map(s => s.trim())
+    .filter(Boolean)
+    .map(s => s.split('|').map(p => p.trim()));
+}
+
+function groupList(rows) {
+  const map = new Map();
+  rows.forEach(([session, title, by]) => {
+    if (!session || !title) return;
+    if (!map.has(session)) map.set(session, []);
+    map.get(session).push({ title, by });
+  });
+  return Array.from(map.entries()).map(([session, theses]) => ({ session, theses }));
+}
+
+function getField(data, label) {
+  return (data || {})[label] || '';
+}
 
 function Block({ id, index, title, lead, children }) {
   return (
@@ -103,14 +124,81 @@ export default function About() {
   const qualifications = useCmsItems('About_Qualifications', normalizeQualification, DEFAULT_QUALIFICATIONS);
   const associations = useCmsItems('About_Associations', normalizeAssociation, DEFAULT_ASSOCIATIONS);
   const researchInterests = useCmsItems('About_Interests', normalizeInterest, DEFAULT_INTERESTS);
-  const publications = useCmsItems('Publications', item => item, []);
+
+  const aboutBio = useSiteContent('about', 'bio');
+  const aboutQual = useSiteContent('about', 'qualifications');
+  const aboutCareer = useSiteContent('about', 'career');
+  const aboutAdmin = useSiteContent('about', 'administration');
+  const aboutSupervision = useSiteContent('about', 'supervision-examination');
+  const aboutTeaching = useSiteContent('about', 'teaching');
+  const aboutService = useSiteContent('about', 'service');
 
   const bioPara1 = aboutContent.biographyParagraph1 || DEFAULT_ABOUT.biographyParagraph1;
   const bioPara2 = aboutContent.biographyParagraph2 || DEFAULT_ABOUT.biographyParagraph2;
   const teachingYears = aboutContent.teachingYears || DEFAULT_ABOUT.teachingYears;
-  const pubCount = publications.length || 32;
-  const thesesCount = POSTGRADUATE_SUPERVISION.reduce((n, g) => n + g.theses.length, 0)
-    + INTERNAL_EXAMINATION.reduce((n, g) => n + g.theses.length, 0);
+
+  const storyMap = aboutBio.data || {};
+  const storyParagraphs = [
+    getField(storyMap, 'storyParagraph1'),
+    getField(storyMap, 'storyParagraph2'),
+    getField(storyMap, 'storyParagraph3'),
+  ].filter(Boolean);
+  const introParagraphs = storyParagraphs.length ? storyParagraphs : ABOUT_INTRO_PARAGRAPHS;
+
+  const additionalQuals = parseList(getField(aboutQual.data, 'additionalQualifications')).map(
+    ([degree, field, institution, year]) => ({ degree, field, institution, year })
+  );
+
+  const careerRows = parseList(getField(aboutCareer.data, 'workingExperience'));
+  const workingExperience = careerRows.length
+    ? careerRows.map(([period, role, place]) => ({ period, role, place }))
+    : WORKING_EXPERIENCE;
+  const adminRows = parseList(getField(aboutAdmin.data, 'adminResponsibilities'));
+  const adminResponsibilities = adminRows.length
+    ? adminRows.map(([period, role, place]) => ({ period, role, place }))
+    : ADMINISTRATIVE_RESPONSIBILITIES;
+
+  const postgraduateSupervision =
+    parseList(getField(aboutSupervision.data, 'postgraduateSupervision')).length > 0
+      ? groupList(parseList(getField(aboutSupervision.data, 'postgraduateSupervision')))
+      : POSTGRADUATE_SUPERVISION;
+  const internalExamination =
+    parseList(getField(aboutSupervision.data, 'internalExamination')).length > 0
+      ? groupList(parseList(getField(aboutSupervision.data, 'internalExamination')))
+      : INTERNAL_EXAMINATION;
+
+  const teachingMap = aboutTeaching.data || {};
+  const undergraduateCourses =
+    parseList(getField(teachingMap, 'undergraduateCourses')).length > 0
+      ? parseList(getField(teachingMap, 'undergraduateCourses'))
+      : COURSES_UNDERGRADUATE;
+  const postgraduateCourses =
+    parseList(getField(teachingMap, 'postgraduateCourses')).length > 0
+      ? parseList(getField(teachingMap, 'postgraduateCourses'))
+      : COURSES_POSTGRADUATE;
+
+  const serviceMap = aboutService.data || {};
+  const [bYear, bTitle, bAuthors, bBook, bPages, bPublisher] = parseList(getField(serviceMap, 'bookChapter'))[0] || [];
+  const bookChapters =
+    bYear
+      ? [{ year: bYear, title: bTitle, authors: bAuthors, book: bBook, pages: bPages, publisher: bPublisher }]
+      : BOOK_CHAPTERS;
+  const conferences =
+    parseList(getField(serviceMap, 'conferences')).length > 0
+      ? parseList(getField(serviceMap, 'conferences'))
+      : CONFERENCES;
+  const workshops =
+    parseList(getField(serviceMap, 'workshops')).length > 0
+      ? parseList(getField(serviceMap, 'workshops'))
+      : WORKSHOPS;
+  const apptRows = parseList(getField(serviceMap, 'appointments'));
+  const apptMap = new Map();
+  apptRows.forEach(([year, committee]) => {
+    if (!apptMap.has(year)) apptMap.set(year, []);
+    apptMap.get(year).push(committee);
+  });
+  const appointments = apptRows.length ? Array.from(apptMap.entries()).map(([year, committees]) => ({ year, committees })) : APPOINTMENTS;
+
   const activeInterest = researchInterests.find(i => i.name === openInterest);
 
   return (
@@ -151,12 +239,11 @@ export default function About() {
           </div>
 
           <motion.div className="ae-facts" style={{ '--ae-n': 4 }} variants={stagger} initial="hidden" animate="visible" whileInView="visible" viewport={{ once: true }}>
-            <Link to="/publications" className="ae-fact">
-              <span className="ae-fact-k ae-mono">Publications</span>
-              <span className="ae-fact-num">{pubCount}</span>
-              <span className="ae-fact-txt">Papers &amp; chapter</span>
-              <span className="ae-arr">↘</span>
-            </Link>
+            <div className="ae-fact">
+              <span className="ae-fact-k ae-mono">Qualifications</span>
+              <span className="ae-fact-num">{String(qualifications.length + additionalQuals.length).padStart(2, '0')}</span>
+              <span className="ae-fact-txt">Degrees &amp; certificates</span>
+            </div>
             <div className="ae-fact">
               <span className="ae-fact-k ae-mono">Years teaching</span>
               <span className="ae-fact-num">{teachingYears}</span>
@@ -165,7 +252,10 @@ export default function About() {
             </div>
             <div className="ae-fact">
               <span className="ae-fact-k ae-mono">Theses</span>
-              <span className="ae-fact-num">{String(thesesCount).padStart(2, '0')}</span>
+              <span className="ae-fact-num">{String(
+                postgraduateSupervision.reduce((n, g) => n + g.theses.length, 0) +
+                  internalExamination.reduce((n, g) => n + g.theses.length, 0)
+              ).padStart(2, '0')}</span>
               <span className="ae-fact-txt">Supervised &amp; examined</span>
               <span className="ae-fact-note">PhD and MSc</span>
             </div>
@@ -190,7 +280,7 @@ export default function About() {
               Geophysicist, educator and university leader.
             </motion.p>
             <div className="ae-prose">
-              {ABOUT_INTRO_PARAGRAPHS.map((text, i) => (
+              {introParagraphs.map((text, i) => (
                 <motion.p key={i} variants={item} initial="hidden" animate="visible" style={{ delay: 0.2 + i * 0.08 }}>
                   {text}
                 </motion.p>
@@ -227,7 +317,7 @@ export default function About() {
                 </div>
               </motion.li>
             ))}
-            {ADDITIONAL_QUALIFICATIONS.map(q => (
+            {additionalQuals.map(q => (
               <motion.li key={q.degree} variants={item}>
                 <span className="ae-yr">{q.year}</span>
                 <div>
@@ -242,7 +332,7 @@ export default function About() {
         <Block id="career" index="03" title="Career" lead="Teaching, leadership and service at the University of Abuja.">
           <p className="ae-subhead">Academic rank</p>
           <motion.ul className="ae-list" variants={stagger} initial="hidden" animate="visible" whileInView="visible" viewport={{ once: true }}>
-            {WORKING_EXPERIENCE.map(item => (
+            {workingExperience.map(item => (
               <motion.li key={item.role} variants={item}>
                 <span className="ae-yr">{item.period}</span>
                 <div>
@@ -254,7 +344,7 @@ export default function About() {
           </motion.ul>
           <p className="ae-subhead">Administrative responsibilities</p>
           <motion.ul className="ae-list compact" variants={stagger} initial="hidden" animate="visible" whileInView="visible" viewport={{ once: true }}>
-            {ADMINISTRATIVE_RESPONSIBILITIES.map(item => (
+            {adminResponsibilities.map(item => (
               <motion.li key={item.role} variants={item}>
                 <span className="ae-yr">{item.period}</span>
                 <div>
@@ -268,19 +358,19 @@ export default function About() {
 
         <Block id="supervision" index="04" title="Supervision & Examination" lead="Postgraduate theses supervised and examined.">
           <p className="ae-subhead">Postgraduate supervision</p>
-          <ThesisGroups groups={POSTGRADUATE_SUPERVISION} />
+          <ThesisGroups groups={postgraduateSupervision} />
           <p className="ae-subhead">Internal examination</p>
-          <ThesisGroups groups={INTERNAL_EXAMINATION} />
+          <ThesisGroups groups={internalExamination} />
         </Block>
 
         <Block id="teaching" index="05" title="Teaching & Associations" lead="Courses taught, professional membership and research interests.">
           <p className="ae-subhead">Undergraduate courses</p>
           <motion.ul className="ae-pills" variants={stagger} initial="hidden" animate="visible" whileInView="visible" viewport={{ once: true }}>
-            {COURSES_UNDERGRADUATE.map(course => <motion.li key={course} variants={item}>{course}</motion.li>)}
+            {undergraduateCourses.map(course => <motion.li key={course} variants={item}>{course}</motion.li>)}
           </motion.ul>
           <p className="ae-subhead">Postgraduate courses</p>
           <motion.ul className="ae-pills" variants={stagger} initial="hidden" animate="visible" whileInView="visible" viewport={{ once: true }}>
-            {COURSES_POSTGRADUATE.map(course => <motion.li key={course} variants={item}>{course}</motion.li>)}
+            {postgraduateCourses.map(course => <motion.li key={course} variants={item}>{course}</motion.li>)}
           </motion.ul>
           <p className="ae-subhead">Professional associations</p>
           <motion.ul className="ae-list compact" variants={stagger} initial="hidden" animate="visible" whileInView="visible" viewport={{ once: true }}>
@@ -319,7 +409,7 @@ export default function About() {
         <Block id="service" index="06" title="Service & Committees" lead="Book chapters, conferences, workshops and university appointments.">
           <p className="ae-subhead">Contribution to books</p>
           <motion.ul className="ae-list compact" variants={stagger} initial="hidden" animate="visible" whileInView="visible" viewport={{ once: true }}>
-            {BOOK_CHAPTERS.map(ch => (
+            {bookChapters.map(ch => (
               <motion.li key={ch.title} variants={item}>
                 <span className="ae-yr">{ch.year}</span>
                 <div>
@@ -332,7 +422,7 @@ export default function About() {
           </motion.ul>
           <p className="ae-subhead">Conferences organised / attended</p>
           <motion.ul className="ae-list compact" variants={stagger} initial="hidden" animate="visible" whileInView="visible" viewport={{ once: true }}>
-            {CONFERENCES.map((c, i) => (
+            {conferences.map((c, i) => (
               <motion.li key={i} variants={item}>
                 <span className="ae-yr">Conference</span>
                 <div><b>{c}</b></div>
@@ -341,7 +431,7 @@ export default function About() {
           </motion.ul>
           <p className="ae-subhead">Workshops</p>
           <motion.ul className="ae-list compact" variants={stagger} initial="hidden" animate="visible" whileInView="visible" viewport={{ once: true }}>
-            {WORKSHOPS.map((w, i) => (
+            {workshops.map((w, i) => (
               <motion.li key={i} variants={item}>
                 <span className="ae-yr">Workshop</span>
                 <div><b>{w}</b></div>
@@ -349,7 +439,7 @@ export default function About() {
             ))}
           </motion.ul>
           <p className="ae-subhead">Community service — appointments</p>
-          {APPOINTMENTS.map(group => (
+          {appointments.map(group => (
             <React.Fragment key={group.year}>
               <p className="ae-subhead">{group.year}</p>
               <motion.ul className="ae-list compact" variants={stagger} initial="hidden" animate="visible" whileInView="visible" viewport={{ once: true }}>

@@ -11,6 +11,20 @@ import {
   DEFAULT_CONTACT,
   DEFAULT_FOOTER,
 } from '@/lib/site-content-defaults';
+import {
+  ABOUT_INTRO_PARAGRAPHS,
+  ADDITIONAL_QUALIFICATIONS,
+  WORKING_EXPERIENCE,
+  ADMINISTRATIVE_RESPONSIBILITIES,
+  POSTGRADUATE_SUPERVISION,
+  INTERNAL_EXAMINATION,
+  COURSES_UNDERGRADUATE,
+  COURSES_POSTGRADUATE,
+  BOOK_CHAPTERS,
+  CONFERENCES,
+  WORKSHOPS,
+  APPOINTMENTS,
+} from '@/lib/about-data';
 import { SCHOLAR_FALLBACK as SCHOLAR_DEFAULTS } from '@/lib/scholar-client';
 
 const FIELD_SEP = '|';
@@ -34,6 +48,38 @@ const simpleField = (defaults, label, title, type = 'text', hint) => ({
   label, title, type, hint,
   default: defaults[label],
 });
+
+const listField = (label, title, hint) => ({
+  label, title, type: 'list', hint,
+  default: '',
+});
+
+const serializeQualifications = (list) => list.map(q => `${q.degree}|${q.field}|${q.institution}|${q.year}`).join('\n');
+const serializeCareer = (list) => list.map(e => `${e.period}|${e.role}|${e.place}`).join('\n');
+const serializeGroups = (groups) => groups.flatMap(g => g.items.map(i => `${g.session}|${i.title}|${i.by}`)).join('\n');
+const serializeCourses = (list) => list.join('\n');
+const serializeBookChapter = (ch) => `${ch.year}|${ch.title}|${ch.authors}|${ch.book}|${ch.pages}|${ch.publisher}`;
+const serializeAppointments = (groups) => groups.flatMap(g => g.committees.map(c => `${g.year}|${c}`)).join('\n');
+
+const ABOUT_BIO_DEFAULTS = {
+  storyParagraph1: ABOUT_INTRO_PARAGRAPHS[0],
+  storyParagraph2: ABOUT_INTRO_PARAGRAPHS[1],
+  storyParagraph3: ABOUT_INTRO_PARAGRAPHS[2],
+};
+
+const ABOUT_DEFAULTS = {
+  additionalQualifications: serializeQualifications(ADDITIONAL_QUALIFICATIONS),
+  workingExperience: serializeCareer(WORKING_EXPERIENCE),
+  adminResponsibilities: serializeCareer(ADMINISTRATIVE_RESPONSIBILITIES),
+  postgraduateSupervision: serializeGroups(POSTGRADUATE_SUPERVISION.map(g => ({ session: g.session, items: g.theses }))),
+  internalExamination: serializeGroups(INTERNAL_EXAMINATION.map(g => ({ session: g.session, items: g.theses }))),
+  undergraduateCourses: serializeCourses(COURSES_UNDERGRADUATE),
+  postgraduateCourses: serializeCourses(COURSES_POSTGRADUATE),
+  bookChapter: serializeBookChapter(BOOK_CHAPTERS[0]),
+  conferences: serializeCourses(CONFERENCES),
+  workshops: serializeCourses(WORKSHOPS),
+  appointments: serializeAppointments(APPOINTMENTS),
+};
 
 const GROUPS = [
   {
@@ -107,6 +153,71 @@ const GROUPS = [
       simpleField(SCHOLAR_DEFAULTS, 'byYear', 'Citations per year', 'textarea', 'Semicolon-separated Year:Count pairs, e.g. 2024:14; 2025:27; 2026:30'),
     ],
     note: 'Update these when your Google Scholar metrics change. The Publications page bar chart and headline numbers read from here.',
+  },
+  {
+    title: 'About Me — Narrative',
+    page: 'about',
+    section: 'bio',
+    fields: [
+      simpleField(ABOUT_BIO_DEFAULTS, 'storyParagraph1', 'Biography paragraph 1', 'textarea'),
+      simpleField(ABOUT_BIO_DEFAULTS, 'storyParagraph2', 'Biography paragraph 2', 'textarea'),
+      simpleField(ABOUT_BIO_DEFAULTS, 'storyParagraph3', 'Biography paragraph 3', 'textarea'),
+    ],
+    note: 'CV-based narrative shown at the top of the About page. Leave blank to use the document defaults.',
+  },
+  {
+    title: 'About Me — Additional Qualifications',
+    page: 'about',
+    section: 'qualifications',
+    fields: [
+      listField('additionalQualifications', 'Additional qualifications', 'One per line: Degree | Field | Institution | Year. These append to the Qualifications tab entries.'),
+    ],
+  },
+  {
+    title: 'About Me — Career',
+    page: 'about',
+    section: 'career',
+    fields: [
+      listField('workingExperience', 'Academic career', 'One per line: Period | Role | Place.'),
+    ],
+  },
+  {
+    title: 'About Me — Administration',
+    page: 'about',
+    section: 'administration',
+    fields: [
+      listField('adminResponsibilities', 'Administrative responsibilities', 'One per line: Period | Role | Place.'),
+    ],
+  },
+  {
+    title: 'About Me — Supervision & Examination',
+    page: 'about',
+    section: 'supervision-examination',
+    fields: [
+      listField('postgraduateSupervision', 'Postgraduate supervision', 'One per line: Session | Thesis title | by Name.'),
+      listField('internalExamination', 'Internal examination', 'One per line: Session | Thesis title | by Name.'),
+    ],
+  },
+  {
+    title: 'About Me — Teaching',
+    page: 'about',
+    section: 'teaching',
+    fields: [
+      listField('undergraduateCourses', 'Undergraduate courses', 'One course per line.'),
+      listField('postgraduateCourses', 'Postgraduate courses', 'One course per line.'),
+    ],
+  },
+  {
+    title: 'About Me — Service',
+    page: 'about',
+    section: 'service',
+    fields: [
+      simpleField(ABOUT_DEFAULTS, 'bookChapter', 'Book chapter', 'textarea', 'Year | Title | Authors | In Book (pp.), Publisher'),
+      listField('conferences', 'Conferences', 'One conference per line.'),
+      listField('workshops', 'Workshops', 'One workshop per line.'),
+      listField('appointments', 'Committee appointments', 'One per line: Year | Committee.'),
+    ],
+    note: 'Book chapter is a single text field; everything else is a line list.',
   },
   {
     title: 'Footer',
@@ -287,16 +398,16 @@ export default function SiteContentEditor({ token }) {
     const k = fieldKey(group, field.label);
     const value = values[k];
 
-    if (field.type === 'textarea') {
+    if (field.type === 'textarea' || field.type === 'list') {
       return (
         <div key={k} className="space-y-1.5">
           <label htmlFor={k} className="block text-sm font-medium">{field.title}</label>
           <textarea
             id={k}
-            rows={String(field.default || '').length > 180 ? 5 : 3}
+            rows={field.type === 'list' ? 6 : (String(field.default || '').length > 180 ? 5 : 3)}
             value={value || ''}
             onChange={e => setValue(k, e.target.value)}
-            className={`${inputClass} leading-relaxed`}
+            className={`${inputClass} leading-relaxed font-mono`}
           />
           {field.hint && <p className="text-xs text-muted-foreground">{field.hint}</p>}
         </div>

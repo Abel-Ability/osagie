@@ -1,25 +1,7 @@
-"""CPD-EST - Curie-Point Depth Estimator: merged Streamlit web application.
-Combines the calculation engine, headless pipeline, and web interface in one file.
-"""
+# CPD-EST - Curie-Point Depth Estimator: merged Streamlit web application.
+# Combines the calculation engine, headless pipeline, and web interface in one file.
 import sys
 e = r = sys.modules[__name__]
-
-#!/usr/bin/env python3
-"""
-cpd_est.py - Curie-Point Depth (CPD) Estimator GUI
-
-Single-window Curie-Point Depth estimation from aeromagnetic data.
-
-Uses Windowed Fourier Transform (WFT) or Continuous Wavelet Transform (CWT)
-on a single gridded window for quick CPD estimates.
-
-Pipeline flow:
-  Load data -> Grid -> Detrend -> RASS (radially averaged spectrum) ->
-  Fractal correction -> Select wavenumber ranges -> Linear fit ->
-  CPD = 2*Z0 - Zt - altitude
-
-Dependencies: numpy, matplotlib, scipy, shapefile (pyshp)
-"""
 
 # =============================================================================
 # CPD-EST CODE READING GUIDE AND LITERATURE

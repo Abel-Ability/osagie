@@ -4574,7 +4574,7 @@ def map_figure(grid_tuple, title, unit='km'):
 # =============================================================================
 # APP SHELL: desktop-style interface (single custom component)
 # =============================================================================
-import base64, json
+import base64, json, types
 
 HTML = '<div id="root"></div>'
 CSS = """
@@ -4612,15 +4612,15 @@ export default function({data:d, parentElement:p, setTriggerValue:send}){
   const key=S.tab=='Sensitivities'?S.sub:S.tab, img=d.plots[key];
   let tools='';
   if(['Spectra','Points','CPD','Histogram'].includes(S.tab)) tools+='Method: '+pick('method',[['CWT','CWT'],['WFT','WFT']]);
-  if(S.tab=='Spectra') tools+=I('Window #:','win')+B('Apply','refresh');
+  if(S.tab=='Spectra') tools+=B('◀ Prev','step',-1)+I('Window #:','win')+`<span>of 0–${d.last}</span>`+B('Next ▶','step',1)+B('Apply','refresh');
   if(S.tab=='Sensitivities') tools+=subs.map(s=>B(s,'sub',s)).join('')+(S.sub=='Qs Sensitivity'?'':S.sub=='Validation'?B('Load reference CSV...','pick','ref'):B('Run','sens',S.sub));
   root.innerHTML=`<div class="row bar">${M('File',open)}${M('Run',B('Run CWT','run','CWT')+B('Run WFT','run','WFT')+B('Run Both','run','BOTH'))}${M('View',tabs.map(t=>B(t,'tab',t)).join(''))}</div>
-  <div class="row bar">${open}${B('Upload Shapefile','pick','area')}<span>${d.shape}</span>${B('Remove','remove','area')}${B('Upload Void Shape','pick','void')}<span>${d.void}</span>${B('Remove Void','remove','void')}
+  <div class="row bar">${open}${B('Upload Shapefile','pick','area')}<span>${d.shape}</span><label><input type="checkbox" data-k="show_shape" ${F.show_shape?'checked':''} style="width:auto">Show</label>${B('Remove','remove','area')}${B('Upload Void Shape','pick','void')}<span>${d.void}</span>${B('Remove Void','remove','void')}
   ${M('Sensitivities ▾',subs.map(s=>B(s,'goto',s)).join(''))}${B('Reset','reset')}<span style="flex:1"></span>${B(F.dark?'Light Mode':'Dark Mode','theme')}</div>
   <div class="main"><div class="side">
   ${box('Gridding &amp; Projection',row(I('dx:','grid_dx'),I('dy:','grid_dy'),I('lon0:','lon0'),I('lat0:','lat0'))+row(I('Alt:','altitude'),pick('grid_method',[['mincurv','MinCurv'],['gmt','RBF']]),B('Grid Data','grid'),d.grid)+(F.grid_method=='gmt'?row(I('Tension (-T):','gmt_tension'),I('Grid spacing (-I):','gmt_interp')):''))}
   ${box('Analysis Area',row(pick('mode',['Full dataset','Lon/lat range','Shapefile'].map(v=>[v,v])),I('Max void','max_void'))+(F.mode=='Lon/lat range'?row(I('Min lon','x0'),I('Max lon','x1'),I('Min lat','y0'),I('Max lat','y1')):''))}
-  ${box('Survey Info &amp; Optimisation',row(I('β value (1-6):','opt_beta'),B('Auto-Optimise Parameters','optimise')))}
+  ${box('Survey Info &amp; Optimisation',row(I('β value (1-6):','opt_beta'),B('Auto-Optimise Parameters','optimise'),B('⬇ Download All Results','export','ALL')))}
   ${box('Spectral Methods &amp; Lsfit',`<div class="two"><div><b>CWT</b>${row(I('Centre Wavenumber:','cwt_wvn0'))}${row(I('Voice:','cwt_voice'))}${row(I('Step:','cwt_dist'),I('β:','cwt_B'))}${row(I('Z0 min:','cwt_z0_kmin'),I('max:','cwt_z0_kmax'))}${row(I('Zt min:','cwt_zt_kmin'),I('max:','cwt_zt_kmax'))}${B('Run CWT','run','CWT')}</div>
   <div><b>WFT</b>${row(I('Window Size:','wft_winsize'),I('Step:','wft_step'))}${row(I('dw (1/km):','wft_dw'))}${row(I('wmax (1/km):','wft_wmax'))}${row(I('Z0:','wft_z0_kmin'),I('–','wft_z0_kmax'),I('β:','B'))}${row(I('Zt:','wft_zt_kmin'),I('–','wft_zt_kmax'))}${row(`<label><input type="checkbox" data-k="auto_beta" ${F.auto_beta?'checked':''} style="width:auto">Auto-β</label>`)}${B('Run WFT','run','WFT')}</div></div>`+row(B('Run Both','run','BOTH'),B('Export CWT','export','CWT'),B('Export WFT','export','WFT'),B('Export ZIP','export','ZIP'),`<a href="${d.url}" target="_blank">Full app</a>`))}
   ${box('Geotherm Parameters',row(I('Ts','mg_Ts'),I('Tc','mg_Tc'),I('A','mg_A'),I('D','mg_D'),I('k','mg_k')))}
@@ -4633,14 +4633,15 @@ export default function({data:d, parentElement:p, setTriggerValue:send}){
   root.querySelector('pre').textContent=d.log; root.querySelector('pre').scrollTop=1e6;
  }
  root.onchange=e=>{const t=e.target,k=t.dataset.k;
-  if(t.type=='file'){Promise.all([...t.files].map(f=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok([f.name,r.result.split(',')[1]]);r.readAsDataURL(f)}))).then(files=>act('file',{kind:S.kind,files}));return}
-  if(k){F[k]=t.type=='checkbox'?t.checked:t.value; if(k=='method')act('refresh'); else if(t.tagName=='SELECT')draw()}};
+  if(t.type=='file'){Promise.all([...t.files].map(f=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok([f.name,r.result.split(',')[1]]);r.readAsDataURL(f)}))).then(files=>act('file',{kind:S.kind,files,restrict:S.kind=='area'&&confirm('Carry out all analyses inside this shape only?\n(Cancel = draw it as an overlay only)')}));return}
+  if(k){F[k]=t.type=='checkbox'?t.checked:t.value; if(k=='method'||k=='show_shape')act('refresh'); else if(t.tagName=='SELECT')draw()}};
  root.onclick=e=>{const t=e.target.closest('[data-a]'); if(!t){if(e.target.closest('.pop'))e.target.closest('.pop').remove();return}
   const a=t.dataset.a,x=t.dataset.x;
   if(a=='tab'){S.tab=x;draw()} else if(a=='sub'){S.sub=x;draw()} else if(a=='goto'){S.tab='Sensitivities';S.sub=x;draw()}
   else if(a=='theme'){F.dark=!F.dark;act('refresh')}
   else if(a=='pick'){S.kind=x;root.querySelector('input[type=file]').click()}
   else if(a=='pop'){const o=document.createElement('div');o.className='pop';o.innerHTML=root.querySelector('.page').innerHTML+'<p>Click to close</p>';root.appendChild(o)}
+  else if(a=='step'){F.win=Math.max(0,Math.min(d.last,(+F.win||0)+ +x));act('refresh')}
   else act(a,{arg:x})};
  draw();
  if(d.download&&d.download.id!=S.seen){S.seen=d.download.id;const l=document.createElement('a');l.href='data:application/octet-stream;base64,'+d.download.b64;l.download=d.download.name;l.click()}
@@ -4648,7 +4649,264 @@ export default function({data:d, parentElement:p, setTriggerValue:send}){
 """
 
 EXTRA = {'dark': False, 'method': 'CWT', 'win': 0, 'mode': 'Full dataset',
-         'x0': '', 'x1': '', 'y0': '', 'y1': ''}
+         'show_shape': True, 'x0': '', 'x1': '', 'y0': '', 'y1': ''}
+
+
+# ---- spectrum drawing copied from cpd_est.py ----
+import matplotlib.pyplot as plt
+
+def _draw_cpd_est_spectrum(self, ax, method, r, w, lp, wi, valid, B, eps=1e-30):
+    """Draw a single CPD-EST spectrum on a matplotlib axes.
+
+    Used by both the Spectra tab display and the Export PNG function.
+    Plots the observed spectrum, shaded fitting ranges, fit lines,
+    legend with depth/B/misfit/R^2, and text annotations.
+    """
+    # nb: total number of wavenumber bins in this spectrum
+    nb = len(w)
+
+# -----------------------------------------------------------------------------
+# FUNCTION: _ci(v)
+# PURPOSE: Clamp an index to the valid range [0, nb-1].
+# PARAMETERS: v
+# LITERATURE / IMPLEMENTATION BASIS: [R14]-[R17].
+# VARIABLE NOTE: meanings, units and important intermediate variables
+# are documented before their first substantive use in this function.
+# -----------------------------------------------------------------------------
+    def _ci(v):
+        """Clamp an index to the valid range [0, nb-1]."""
+        return max(0, min(v, nb - 1))
+
+    # z0_i0, z0_i1: 0-based start/end indices for the Z0 fitting range
+    z0_i0, z0_i1 = _ci(r['z0_kmin'] - 1), _ci(r['z0_kmax'])
+    # zt_i0, zt_i1: 0-based start/end indices for the Zt fitting range
+    zt_i0, zt_i1 = _ci(r['zt_kmin'] - 1), _ci(r['zt_kmax'])
+
+    # --- Plot the observed spectrum ---
+    ax.plot(w[valid], lp[valid], 'o-', color='#333', ms=3.68, lw=1.104, zorder=3)
+    ax.set_xlabel('Wavenumber k (1/km)')
+    ax.set_ylabel('ln(A(k))')
+    ax.set_title(f'{method} Window {wi} ({r["lonlat"][wi,0]:.3f},{r["lonlat"][wi,1]:.3f})  Zb={r["zb"][wi]:.2f} km')
+    ax.grid(True, alpha=0.3)
+
+    # --- Shade Zt and Z0 fitting ranges ---
+    # Z0 range shaded in orange
+    if z0_i1 > z0_i0:
+        ax.axvspan(w[max(0, z0_i0)], w[min(nb-1, z0_i1)], alpha=0.08, color='#fdae61')
+    # Zt range shaded in light blue
+    if zt_i1 > zt_i0:
+        ax.axvspan(w[max(0, zt_i0)], w[min(nb-1, zt_i1)], alpha=0.08, color='#abd9e9')
+    # Vertical dashed lines at Z0 and Zt range boundaries
+    for kx, clr in [(r['z0_kmin'], '#fdae61'), (r['z0_kmax'], '#fdae61'),
+                    (r['zt_kmin'], '#abd9e9'), (r['zt_kmax'], '#abd9e9')]:
+        i = _ci(kx - 1)
+        ax.axvline(w[i] if i < nb else w[-1], color=clr, lw=2, ls='--')
+
+    # --- Per-window β values for Zt and Z0 fit lines ---
+    B_used = r.get('B_used', B)
+    win_B_arr = r.get('B_array')
+    B_zt = win_B_arr[wi] if win_B_arr is not None and wi < len(win_B_arr) else B_used
+    B_array_z0_arr = r.get('B_array_z0')
+    B_z0 = B_array_z0_arr[wi] if B_array_z0_arr is not None and wi < len(B_array_z0_arr) else B_used
+
+    # --- Draw Zt fit line (blue) ---
+    if zt_i1 > zt_i0:
+        # kz: wavenumber in 1/km for the Zt fitting range
+        kz = w[zt_i0:zt_i1] + eps
+        # yz: fractal-corrected ln(amplitude) for Zt fit
+        yz_full = lp[zt_i0:zt_i1] + (B_zt - 1) / 2.0 * np.log(kz)
+        # Detect inflection point and trim to the linear regime
+        adj = _detect_zt_linear_start(kz, yz_full, min_start=0)
+        kz_trim = kz[adj:]
+        yz = yz_full[adj:]
+        v = np.isfinite(kz_trim) & np.isfinite(yz) & (yz > -9990)
+        if v.sum() >= 2:
+            # Theil-Sen robust fit - resistant to outliers
+            ts_slope, ts_intercept, _ = _theil_sen_fit(kz_trim[v], yz[v])
+            fv_defrac = ts_intercept + ts_slope * kz_trim[v]
+            # fv: fitted curve back-transformed to log(amplitude) space
+            fv = fv_defrac - (B_zt - 1) / 2.0 * np.log(kz_trim[v])
+            ax.plot(w[zt_i0:zt_i1][adj:][v], fv, '-', color='#2965cc', lw=2.42, alpha=0.8)
+
+    # --- Draw Z0 fit line (magenta) ---
+    if z0_i1 > z0_i0:
+        # kz: wavenumber in 1/km for the Z0 fitting range
+        kz = w[z0_i0:z0_i1] + eps
+        # yz: defractured spectrum with -ln(k) term for centroid depth
+        yz = lp[z0_i0:z0_i1] + (B_z0 - 1) / 2.0 * np.log(kz) - np.log(kz)
+        # Intersect with valid mask so the fit line is only drawn where
+        # observed data exists. Without this, the -ln(k) boost in yz
+        # can push sentinel bins above -9990, extending the fit line
+        # into regions with no observed data points.
+        v = np.isfinite(kz) & np.isfinite(yz) & (yz > -9990) & valid[z0_i0:z0_i1]
+        if v.sum() >= 2:
+            # Theil-Sen robust fit - resistant to noisy CWT scales
+            ts_slope, ts_intercept, _ = _theil_sen_fit(kz[v], yz[v])
+            fv = ts_intercept + ts_slope * kz[v]
+            # Back-transform to log(amplitude) space for plotting
+            fv_plot = fv - (B_z0 - 1) / 2.0 * np.log(kz[v]) + np.log(kz[v])
+            ax.plot(w[z0_i0:z0_i1][v], fv_plot, '-', color='#c90076', lw=2.42, alpha=0.8)
+
+    # --- Compute Qs (surface heat flow), Misfit, and R^2 for the legend ---
+    # zb_val: CPD at this window (km)
+    zb_val = r['zb'][wi]
+    altitude = self.params['altitude'].get()
+    # qs_mW: surface heat flow (mW/m^2) from the 1D geotherm
+    qs_mW = np.nan
+    if np.isfinite(zb_val) and zb_val > 0:
+        try:
+            Ts = self.params['mg_Ts'].get()
+            Tc = self.params['mg_Tc'].get()
+            A_val = self.params['mg_A'].get()
+            D_val = self.params['mg_D'].get()
+            k_val = self.params['mg_k'].get()
+            _, _, qs_mW, _ = geotherm(altitude, Ts, Tc, A_val, D_val, k_val, zb_val + altitude)
+        except Exception:
+            pass
+    # misfit_str: Zt residual std error (text for legend)
+    misfit_str = 'N/A'
+    # r2_str: Zt R^2 (text for legend)
+    r2_str = 'N/A'
+    if zt_i1 > zt_i0:
+        kz_full = w[zt_i0:zt_i1] + eps
+        yz_full = lp[zt_i0:zt_i1] + (B_zt - 1) / 2.0 * np.log(kz_full)
+        adj = _detect_zt_linear_start(kz_full, yz_full, min_start=0)
+        kz = kz_full[adj:]
+        yz = yz_full[adj:]
+        v = np.isfinite(kz) & np.isfinite(yz) & (yz > -9990)
+        if v.sum() >= 2:
+            # Theil-Sen fit residuals for R^2 and misfit
+            ts_slope, ts_intercept, _ = _theil_sen_fit(kz[v], yz[v])
+            fitted = ts_intercept + ts_slope * kz[v]
+            # ss_res: sum of squared residuals
+            ss_res = np.sum((yz[v] - fitted) ** 2)
+            # ss_tot: total sum of squares
+            ss_tot = np.sum((yz[v] - yz[v].mean()) ** 2)
+            misfit_str = f'{np.sqrt(ss_res / len(kz[v])):.4f}'
+            r2_str = f'{1 - ss_res / ss_tot:.4f}' if ss_tot > 0 else 'N/A'
+
+    # --- Legend ---
+    zt_val = r['zt'][wi]
+    z0_val = r['z0'][wi]
+    # B_zt, B_z0 already computed above (per-window β values)
+    if win_B_arr is not None and abs(B_zt - B_z0) > 0.05:
+        b_str = f'\u03b2(Zt)={B_zt:.1f}  \u03b2(Z0)={B_z0:.1f}'
+    else:
+        b_str = f'\u03b2 = {B_z0:.2f}'
+    legend_items = [
+        'Observed',
+        f'Zt = {zt_val:.2f} km',
+        f'Z0 = {z0_val:.2f} km',
+        b_str,
+        f'Misfit = {misfit_str}',
+        f'R\u00b2 = {r2_str}',
+    ]
+    handles = [
+        plt.Line2D([0], [0], color='#333', marker='o', markersize=3.68, lw=1.104),
+        plt.Line2D([0], [0], color='#2965cc', lw=2.42),
+        plt.Line2D([0], [0], color='#c90076', lw=2.42),
+    ] + [plt.Line2D([0], [0], color='none', lw=0)] * 3
+    ax.legend(handles, legend_items, fontsize=7, loc='upper right',
+              framealpha=0.9, edgecolor='gray')
+
+    # --- Text annotations on the plot ---
+    # Zt annotation (blue) at the right end of the Zt fit line
+    if zt_i1 > zt_i0:
+        kz_full = w[zt_i0:zt_i1] + eps
+        yz_full = lp[zt_i0:zt_i1] + (B_zt - 1) / 2.0 * np.log(kz_full)
+        adj = _detect_zt_linear_start(kz_full, yz_full, min_start=0)
+        kz = kz_full[adj:]
+        yz = yz_full[adj:]
+        v = np.isfinite(kz) & np.isfinite(yz) & (yz > -9990)
+        if v.sum() >= 2:
+            ts_slope, ts_intercept, _ = _theil_sen_fit(kz[v], yz[v])
+            fv = ts_intercept + ts_slope * kz[v]
+            fv_plot = fv - (B_zt - 1) / 2.0 * np.log(kz[v])
+            ax.text(w[zt_i0:zt_i1][adj:][v][-1], fv_plot[-1], f'  Zt={zt_val:.2f}',
+                    fontsize=8, color='#2965cc', va='bottom')
+    # Z0 annotation (magenta) at the left end of the Z0 fit line
+    if z0_i1 > z0_i0:
+        kz = w[z0_i0:z0_i1] + eps
+        yz = lp[z0_i0:z0_i1] + (B_z0 - 1) / 2.0 * np.log(kz) - np.log(kz)
+        v = np.isfinite(kz) & np.isfinite(yz) & (yz > -9990) & valid[z0_i0:z0_i1]
+        if v.sum() >= 2:
+            ts_slope, ts_intercept, _ = _theil_sen_fit(kz[v], yz[v])
+            fv = ts_intercept + ts_slope * kz[v]
+            fv_plot = fv - (B_z0 - 1) / 2.0 * np.log(kz[v]) + np.log(kz[v])
+            ax.text(w[z0_i0:z0_i1][v][0], fv_plot[0], f'Z0={z0_val:.2f}  ',
+                    fontsize=8, color='#c90076', va='bottom', ha='right')
+
+def draw_spectrum(ax, method, wi):
+    """Draw window wi (any row and column) exactly as the desktop does."""
+    r, p = st.session_state.results[method], params()
+    spec = r['spectra'][wi // r['nc']][wi % r['nc']]
+    w, lp = spec['wavenumber'], spec['log_power']
+    app = types.SimpleNamespace(params={k: types.SimpleNamespace(get=lambda v=v: v) for k, v in p.items()})
+    _draw_cpd_est_spectrum(app, ax, method, r, w, lp, wi, lp > -9990, p['B'])
+
+
+def hist_figure(zb):
+    fig = Figure(figsize=(8, 7))
+    a1, a2 = fig.subplots(2, 1)
+    a1.hist(zb, bins=30)
+    a1.set(title='CPD Distribution Histogram', xlabel='CPD (km)')
+    stats.probplot(zb, plot=a2)
+    fig.tight_layout()
+    return fig
+
+
+def overlay(fig):
+    """Draw the uploaded area (black) and void (red) outlines on a lon/lat map."""
+    s, ax = st.session_state, fig.axes[0]
+    if not s.x['show_shape']:
+        return fig
+    limits = ax.get_xlim(), ax.get_ylim()
+    for key, colour in (('shapes', '#000000'), ('void_shapes', '#d00000')):
+        for shp in s.get(key, []):
+            ends = list(shp.parts) + [len(shp.points)]
+            for a, b in zip(ends[:-1], ends[1:]):
+                pts = np.asarray(shp.points[a:b], float)
+                if len(pts) > 1:
+                    ax.plot(pts[:, 0], pts[:, 1], color=colour, lw=1, zorder=5)
+    ax.set_xlim(limits[0])
+    ax.set_ylim(limits[1])
+    return fig
+
+
+def read_shapes(files):
+    with tempfile.TemporaryDirectory() as tmp:
+        path = shape_path(files, tmp, 'overlay')
+        if not path:
+            raise ValueError('Select the .shp file (with .shx/.dbf) or a .gmt file.')
+        if path.lower().endswith('.gmt'):
+            return read_gmt(path)
+        with shapefile.Reader(path) as reader:
+            return reader.shapes()
+
+
+def full_export():
+    """CSVs and CPD maps, plus histograms and every window spectrum."""
+    buf = io.BytesIO(results_zip())
+    results = st.session_state.results
+    total, done = sum(len(r['zb']) for r in results.values()), 0
+    bar = st.progress(0.0, 'Preparing download...')
+    with zipfile.ZipFile(buf, 'a') as z:
+        for meth, res in results.items():
+            zb = res['zb'][np.isfinite(res['zb']) & (res['zb'] > 0)]
+            if len(zb) > 1:
+                z.writestr(f'{meth}_histogram.png', as_png(hist_figure(zb)))
+            for wi in range(len(res['zb'])):
+                fig = Figure(figsize=(7, 5), dpi=100)
+                draw_spectrum(fig.add_subplot(111), meth, wi)
+                fig.tight_layout()
+                img = io.BytesIO()
+                fig.savefig(img, format='png', dpi=100, bbox_inches='tight')
+                z.writestr(f'spectra_{meth}/{meth}_window_{wi:04d}.png', img.getvalue())
+                done += 1
+                if done % 20 == 0 or done == total:
+                    bar.progress(done / total, f'Spectrum {done} of {total}')
+    bar.empty()
+    return buf.getvalue()
 
 
 def cast(value, default):
@@ -4673,6 +4931,8 @@ def handle(ev):
         if s.analysis_mode == 'Lon/lat range':
             s.box = [float(s.x[k]) for k in ('x0', 'x1', 'y0', 'y1')]
         a, arg = ev['action'], ev.get('arg')
+        if a in ('file', 'run', 'optimise', 'grid', 'remove'):
+            s.pop('bundle', None)
         if a == 'file':
             files = [io.BytesIO(base64.b64decode(b)) for _, b in ev['files']]
             for f, (name, _) in zip(files, ev['files']):
@@ -4684,16 +4944,35 @@ def handle(ev):
                     s.data, s.col_names = load_data(save_uploads(files[:1], tmp, 'data')[ext])
                 s.loaded_name, s.ctx, s.results, s.gridded, s.sens = files[0].name, None, {}, {}, {}
                 log(f'Loaded {files[0].name}: {len(s.data)} points')
+                # Same start-up settings as the desktop _open_file
+                lon0, lat0 = (s.data[:, :2].min(0) + s.data[:, :2].max(0)) / 2
+                s.p_lon0, s.p_lat0 = round(float(lon0), 4), round(float(lat0), 4)
+                dx, dy = estimate_grid_spacing(s.data, lon0, lat0)
+                s.p_grid_dx, s.p_grid_dy = float(dx), float(dy)
+                proj = project_data(s.data, s.p_lon0, s.p_lat0)
+                nx = int(np.ptp(proj[:, 0]) / s.p_grid_dx) + 1
+                ny = int(np.ptp(proj[:, 1]) / s.p_grid_dy) + 1
+                ap = auto_params(nx, ny, s.p_grid_dx, s.p_grid_dy)
+                for k in AUTO_KEYS:
+                    if k in ap:
+                        s[f'p_{k}'] = ap[k]
             elif kind == 'area':
-                s.area_files, s.analysis_mode = files, 'Shapefile'
-                s.x['mode'] = 'Shapefile'
+                s.shapes = read_shapes(files)
+                s.area_files = files
+                s.x['mode'] = s.analysis_mode = 'Shapefile' if ev.get('restrict') else 'Full dataset'
+                if ev.get('restrict'):
+                    s.ctx, s.results, s.gridded, s.sens = None, {}, {}, {}
+                log(f'Shapefile: {len(s.shapes)} feature(s); ' + ('analysis inside shape only - run Auto-Optimise'
+                    if ev.get('restrict') else 'overlay only'))
             elif kind == 'void':
+                s.void_shapes = read_shapes(files)
                 s.void_files = files
             else:
                 s.ref = np.loadtxt(files[0], delimiter=',', skiprows=1)
                 log('Reference model loaded')
         elif a == 'remove':
             s[f'{arg}_files'] = ()
+            s['shapes' if arg == 'area' else 'void_shapes'] = []
             if arg == 'area':
                 s.analysis_mode = s.x['mode'] = 'Full dataset'
         elif a == 'grid':
@@ -4727,6 +5006,12 @@ def handle(ev):
             else:
                 s.sens[arg] = beta_stability(s.results, 3.0, 4.0, p['altitude'])
         elif a == 'export':
+            if not s.results:
+                raise ValueError('Run Auto-Optimise first.')
+            if arg == 'ALL':
+                s.bundle = full_export()
+                log('Download is ready: use the button at the top of the page.')
+                return
             blob = results_zip()
             name = 'cpd_results.zip'
             if arg != 'ZIP':
@@ -4757,24 +5042,20 @@ def plots():
         d = s.data[::max(1, len(s.data) // 50000)]
         fig.colorbar(ax.scatter(d[:, 0], d[:, 1], c=d[:, 2], s=4, cmap='RdBu_r'), ax=ax, label='nT')
         ax.set(title='Magnetic Anomaly (nT)', xlabel='Lon', ylabel='Lat')
-        out['Data Preview'] = png(fig)
+        out['Data Preview'] = png(overlay(fig))
     if s.ctx is not None:
-        out['Grid'] = png(map_figure((s.ctx['grid'], *s.ctx['extents']), 'Gridded Magnetic Anomaly (nT)', 'nT'))
+        out['Grid'] = png(overlay(map_figure((s.ctx['grid'], *s.ctx['extents']), 'Gridded Magnetic Anomaly (nT)', 'nT')))
     if s.gridded.get(meth):
-        out['CPD'] = png(map_figure(s.gridded[meth], 'Curie-Point Depth (km)'))
+        out['CPD'] = png(overlay(map_figure(s.gridded[meth], 'Curie-Point Depth (km)')))
     if res:
-        i = max(0, min(s.x['win'], len(res['spectra']) - 1))
-        sp = res['spectra'][i][0]
-        k = sp['wavenumber']
+        i = max(0, min(s.x['win'], len(res['zb']) - 1))
+        s.x['win'] = i
         fig = Figure(figsize=(11, 5))
         ax, gx = fig.subplots(1, 2, gridspec_kw={'width_ratios': [2, 1]})
-        ax.plot(k, sp['log_power'], 'o-', ms=3)
-        for a, b, c in ((res['z0_kmin'], res['z0_kmax'], '#fdae61'), (res['zt_kmin'], res['zt_kmax'], '#abd9e9')):
-            ax.axvspan(k[max(0, min(a, len(k) - 1))], k[max(0, min(b, len(k) - 1))], color=c, alpha=0.3)
-        ax.set(title=f'Radial Power Spectrum - window {i}', xlabel='Wavenumber k (1/km)', ylabel='ln(A(k))')
+        draw_spectrum(ax, meth, i)
         zb = res['zb'][i]
         if np.isfinite(zb) and zb > 0:
-            z, T, _, _ = geotherm(zb, p['mg_Ts'], p['mg_Tc'], p['mg_A'], p['mg_D'], p['mg_k'], zb)
+            z, T, _, _ = geotherm(p['altitude'], p['mg_Ts'], p['mg_Tc'], p['mg_A'], p['mg_D'], p['mg_k'], zb + p['altitude'])
             gx.plot(T, z)
             gx.invert_yaxis()
         gx.set(title='Steady-State 1D Geotherm', xlabel='Temperature (°C)', ylabel='Depth (km)')
@@ -4785,14 +5066,9 @@ def plots():
             fig, ax = new_fig()
             fig.colorbar(ax.scatter(ll[:, 0], ll[:, 1], c=zb, cmap='RdBu_r', s=15), ax=ax, label='km')
             ax.set(title=f'Curie-Point Depth Cpd (km) - {meth}', xlabel='Lon', ylabel='Lat')
-            out['Points'] = png(fig)
+            out['Points'] = png(overlay(fig))
         if len(zb) > 1:
-            fig = Figure(figsize=(8, 7))
-            a1, a2 = fig.subplots(2, 1)
-            a1.hist(zb, bins=30)
-            a1.set(title='CPD Distribution Histogram', xlabel='CPD (km)')
-            stats.probplot(zb, plot=a2)
-            fig.tight_layout()
+            fig = hist_figure(zb)
             out['Histogram'] = png(fig)
         if s.ref is not None and len(zb):
             from scipy.interpolate import griddata
@@ -4847,9 +5123,13 @@ except Exception as ex:
     images = {}
     log(f'Plot error: {ex}')
 ctx = s.ctx
+if s.get('bundle'):
+    st.download_button('⬇ Save cpd_results.zip (CSVs, histograms, all spectra)', s.bundle,
+                       'cpd_results.zip', 'application/zip', on_click='ignore', type='primary')
 component(key='ui', on_event_change=lambda: handle(st.session_state.ui.event), data={
     'fields': {**params(), **s.x}, 'plots': images, 'log': '\n'.join(s.log[-80:]), 'url': APP_URL,
     'download': s.get('download'),
+    'last': max(0, len(s.results.get(s.x['method'], {}).get('zb', [])) - 1),
     'shape': ', '.join(f.name for f in s.area_files) or 'No shapefile loaded',
     'void': ', '.join(f.name for f in s.void_files) or 'No void shape',
     'grid': 'x'.join(map(str, ctx['grid'].shape[::-1])) if ctx else '--',

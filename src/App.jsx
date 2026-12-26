@@ -19,6 +19,7 @@ import Publications from '@/pages/Publications';
 import PublicationDetail from '@/pages/PublicationDetail';
 import Gallery from '@/pages/Gallery';
 import Software from '@/pages/Software';
+import StudentTools from '@/pages/StudentTools';
 import Services from '@/pages/Services';
 import Contact from '@/pages/Contact';
 import Terms from '@/pages/Terms';
@@ -42,6 +43,7 @@ function App() {
                   <Route path="/publications/:slug" element={<PublicationDetail />} />
                   <Route path="/gallery" element={<Gallery />} />
                   <Route path="/software" element={<Software />} />
+                  <Route path="/student-tools" element={<StudentTools />} />
                   <Route path="/services" element={<Services />} />
                   <Route path="/contact" element={<Contact />} />
                   <Route path="/terms" element={<Terms />} />

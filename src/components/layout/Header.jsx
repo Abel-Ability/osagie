@@ -8,8 +8,8 @@ const navLinks = [
   { label: "Home", path: "/" },
   { label: "About", path: "/about" },
   { label: "Publications", path: "/publications" },
-  { label: "Student Tools", path: "/software" },
   { label: "Gallery", path: "/gallery" },
+  { label: "Software", path: "/software" },
   { label: "Services", path: "/services" }
 ];
 

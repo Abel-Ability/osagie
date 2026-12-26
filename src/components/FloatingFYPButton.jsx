@@ -57,7 +57,7 @@ export default function FloatingFYPButton() {
     {
       label: "Student Assistance",
       mobileLabel: "Tools",
-      href: "/software",
+      href: "/student-tools",
       color: "bg-green-700 text-white hover:bg-green-800",
       icon: GraduationCap,
     },

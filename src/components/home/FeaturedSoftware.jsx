@@ -23,8 +23,8 @@ export default function FeaturedSoftware() {
           ))}
         </div>
         <div className="text-center mt-8 sm:mt-10">
-          <Link to="/software" className="inline-flex items-center gap-2 text-gold hover:underline font-medium hover-scale">
-            View All Tools <ArrowRight className="w-4 h-4" />
+          <Link to="/student-tools" className="inline-flex items-center gap-2 text-gold hover:underline font-medium hover-scale">
+            View Student Tools <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
       </div>
@@ -36,7 +36,7 @@ function ToolCard({ tool }) {
   const { ref, isVisible } = useScrollReveal();
   return (
     <Link
-      to="/software"
+      to="/student-tools"
       ref={ref}
       className={`block card-clean p-6 hover-lift cursor-pointer ${
         isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'

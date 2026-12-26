@@ -3936,7 +3936,7 @@ def shape_path(files, folder, stem):
 
 def load_data(path):
     """Read any supported magnetic data file -> (data[N,3], col_names)."""
-    return e.read_input(path)
+    return read_input(path)
 
 
 def make_region(mode, box=None, area_files=None, folder=None):
@@ -4379,7 +4379,7 @@ def style_fig(fig, title=None, xlabel=None, ylabel=None):
     """Style a matplotlib figure to the desktop light theme."""
     fig.patch.set_facecolor(C['BG_CARD'])
     for ax in fig.axes:
-        ax.set_facecolor(C['BG_LOG'])
+        ax.set_facecolor(C['BG_CARD'])
         ax.tick_params(colors=C['TEXT_MUTED'], labelsize=9)
         for spine in ax.spines.values():
             spine.set_color(C['SPINE'])
@@ -4572,469 +4572,285 @@ def map_figure(grid_tuple, title, unit='km'):
 
 
 # =============================================================================
-# APP SHELL
+# APP SHELL: desktop-style interface (single custom component)
 # =============================================================================
-init_state()
-# Apply queued auto-optimised parameters before any widget is instantiated
-# (desktop applies them to the entry fields after computing).
-pending = st.session_state.pop('pending_auto', None)
-if pending:
-    for k in AUTO_KEYS:
-        if k in pending:
-            st.session_state[f'p_{k}'] = pending[k]
-if st.session_state.get('pending_optimise') is not None and st.session_state.ctx is not None:
-    beta = st.session_state.pop('pending_optimise')
-    log(f'Running both methods with beta = {beta:.1f}...')
-    do_run(['WFT', 'CWT'], beta_override=beta)
-    st.session_state.sens = {}
+import base64, json
 
-inject_css()
+HTML = '<div id="root"></div>'
+CSS = """
+#root{--bg:#f0f0f0;--panel:#F0F5EB;--card:#fff;--fg:#222;--bar:#FFFDD0;--line:#c8c8c8;--accent:#2c7bb6;--btn:#14532d;
+ font:12px 'Segoe UI',sans-serif;background:var(--bg);color:var(--fg);height:92vh;display:flex;flex-direction:column;position:relative}
+#root.dark{--bg:#1e1e1e;--panel:#252526;--card:#2d2d30;--fg:#e2e8f0;--bar:#333337;--line:#555;--accent:#6cb6ff;--btn:#d8ed79}
+.row{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin:2px 0}.bar{background:var(--bar);padding:5px}
+button,select,summary{font:inherit;color:var(--btn);background:var(--card);border:1px solid var(--line);padding:3px 9px;cursor:pointer}
+input{width:52px;font:inherit;background:var(--card);color:var(--fg);border:1px solid var(--line)}
+details{position:relative}summary{list-style:none}details div{position:absolute;z-index:9;background:var(--card);border:1px solid var(--line);min-width:170px}
+details div button{display:block;width:100%;text-align:left;border:0}
+.main{flex:1;display:flex;min-height:0}.side{width:420px;overflow:auto;background:var(--panel);padding:4px}
+fieldset{border:1px solid var(--line);margin:3px 0}legend{color:var(--accent)}.two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+pre{background:#1e1e1e;color:#e2e8f0;height:130px;overflow:auto;white-space:pre-wrap;margin:0;font:11px Consolas,monospace}
+.book{flex:1;display:flex;flex-direction:column;min-width:0;padding:4px}.tabs button.on{background:var(--accent);color:#fff}
+.page{flex:1;overflow:auto;background:var(--card);border:1px solid var(--line);padding:5px}.page img{max-width:100%}
+.foot{background:#EBF5F0;color:#2c5f2d;text-align:center;padding:6px}
+.pop{position:absolute;inset:4%;background:var(--card);border:2px solid var(--accent);overflow:auto;z-index:20}
+"""
+JS = r"""
+export default function({data:d, parentElement:p, setTriggerValue:send}){
+ const root=p.querySelector('#root'), S=p._s||(p._s={tab:'Data Preview',sub:'Qs Sensitivity',seen:0});
+ const F={...d.fields};
+ const act=(a,x={})=>send('event',{action:a,fields:F,...x});
+ const B=(t,a,x='')=>`<button data-a="${a}" data-x="${x}">${t}</button>`;
+ const I=(l,k)=>`<label>${l} <input data-k="${k}" value="${F[k]??''}"></label>`;
+ const M=(t,h)=>`<details><summary>${t}</summary><div>${h}</div></details>`;
+ const box=(t,h)=>`<fieldset><legend>${t}</legend>${h}</fieldset>`, row=(...h)=>`<div class="row">${h.join('')}</div>`;
+ const pick=(k,o)=>`<select data-k="${k}">${o.map(v=>`<option value="${v[0]}" ${F[k]==v[0]?'selected':''}>${v[1]}</option>`).join('')}</select>`;
+ const tabs=['Data Preview','Grid','Spectra','Points','CPD','Histogram','Sensitivities'];
+ const subs=['Qs Sensitivity','Beta Sensitivity','Beta Stability','Taper Sensitivity','Validation'];
+ const open=B('Open Data...','pick','data');
+ function draw(){
+  root.className=F.dark?'dark':'';
+  const key=S.tab=='Sensitivities'?S.sub:S.tab, img=d.plots[key];
+  let tools='';
+  if(['Spectra','Points','CPD','Histogram'].includes(S.tab)) tools+='Method: '+pick('method',[['CWT','CWT'],['WFT','WFT']]);
+  if(S.tab=='Spectra') tools+=I('Window #:','win')+B('Apply','refresh');
+  if(S.tab=='Sensitivities') tools+=subs.map(s=>B(s,'sub',s)).join('')+(S.sub=='Qs Sensitivity'?'':S.sub=='Validation'?B('Load reference CSV...','pick','ref'):B('Run','sens',S.sub));
+  root.innerHTML=`<div class="row bar">${M('File',open)}${M('Run',B('Run CWT','run','CWT')+B('Run WFT','run','WFT')+B('Run Both','run','BOTH'))}${M('View',tabs.map(t=>B(t,'tab',t)).join(''))}</div>
+  <div class="row bar">${open}${B('Upload Shapefile','pick','area')}<span>${d.shape}</span>${B('Remove','remove','area')}${B('Upload Void Shape','pick','void')}<span>${d.void}</span>${B('Remove Void','remove','void')}
+  ${M('Sensitivities ▾',subs.map(s=>B(s,'goto',s)).join(''))}${B('Reset','reset')}<span style="flex:1"></span>${B(F.dark?'Light Mode':'Dark Mode','theme')}</div>
+  <div class="main"><div class="side">
+  ${box('Gridding &amp; Projection',row(I('dx:','grid_dx'),I('dy:','grid_dy'),I('lon0:','lon0'),I('lat0:','lat0'))+row(I('Alt:','altitude'),pick('grid_method',[['mincurv','MinCurv'],['gmt','RBF']]),B('Grid Data','grid'),d.grid)+(F.grid_method=='gmt'?row(I('Tension (-T):','gmt_tension'),I('Grid spacing (-I):','gmt_interp')):''))}
+  ${box('Analysis Area',row(pick('mode',['Full dataset','Lon/lat range','Shapefile'].map(v=>[v,v])),I('Max void','max_void'))+(F.mode=='Lon/lat range'?row(I('Min lon','x0'),I('Max lon','x1'),I('Min lat','y0'),I('Max lat','y1')):''))}
+  ${box('Survey Info &amp; Optimisation',row(I('β value (1-6):','opt_beta'),B('Auto-Optimise Parameters','optimise')))}
+  ${box('Spectral Methods &amp; Lsfit',`<div class="two"><div><b>CWT</b>${row(I('Centre Wavenumber:','cwt_wvn0'))}${row(I('Voice:','cwt_voice'))}${row(I('Step:','cwt_dist'),I('β:','cwt_B'))}${row(I('Z0 min:','cwt_z0_kmin'),I('max:','cwt_z0_kmax'))}${row(I('Zt min:','cwt_zt_kmin'),I('max:','cwt_zt_kmax'))}${B('Run CWT','run','CWT')}</div>
+  <div><b>WFT</b>${row(I('Window Size:','wft_winsize'),I('Step:','wft_step'))}${row(I('dw (1/km):','wft_dw'))}${row(I('wmax (1/km):','wft_wmax'))}${row(I('Z0:','wft_z0_kmin'),I('–','wft_z0_kmax'),I('β:','B'))}${row(I('Zt:','wft_zt_kmin'),I('–','wft_zt_kmax'))}${row(`<label><input type="checkbox" data-k="auto_beta" ${F.auto_beta?'checked':''} style="width:auto">Auto-β</label>`)}${B('Run WFT','run','WFT')}</div></div>`+row(B('Run Both','run','BOTH'),B('Export CWT','export','CWT'),B('Export WFT','export','WFT'),B('Export ZIP','export','ZIP'),`<a href="${d.url}" target="_blank">Full app</a>`))}
+  ${box('Geotherm Parameters',row(I('Ts','mg_Ts'),I('Tc','mg_Tc'),I('A','mg_A'),I('D','mg_D'),I('k','mg_k')))}
+  ${box('Log','<pre></pre>')}</div>
+  <div class="book"><div class="row tabs">${tabs.map(t=>`<button class="${t==S.tab?'on':''}" data-a="tab" data-x="${t}">${t}</button>`).join('')}</div>
+  <div class="row">${tools}${img?B('Pop Out','pop')+`<a download="${key}.png" href="data:image/png;base64,${img}">Save PNG</a>`:''}</div>
+  <div class="page">${img?`<img src="data:image/png;base64,${img}">`:'Nothing to show yet.'}</div></div></div>
+  <div>${d.status}</div><div class="foot">© 2026 Capacity Building and Support (CBS). All rights reserved.</div>
+  <input type="file" hidden multiple>`;
+  root.querySelector('pre').textContent=d.log; root.querySelector('pre').scrollTop=1e6;
+ }
+ root.onchange=e=>{const t=e.target,k=t.dataset.k;
+  if(t.type=='file'){Promise.all([...t.files].map(f=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok([f.name,r.result.split(',')[1]]);r.readAsDataURL(f)}))).then(files=>act('file',{kind:S.kind,files}));return}
+  if(k){F[k]=t.type=='checkbox'?t.checked:t.value; if(k=='method')act('refresh'); else if(t.tagName=='SELECT')draw()}};
+ root.onclick=e=>{const t=e.target.closest('[data-a]'); if(!t){if(e.target.closest('.pop'))e.target.closest('.pop').remove();return}
+  const a=t.dataset.a,x=t.dataset.x;
+  if(a=='tab'){S.tab=x;draw()} else if(a=='sub'){S.sub=x;draw()} else if(a=='goto'){S.tab='Sensitivities';S.sub=x;draw()}
+  else if(a=='theme'){F.dark=!F.dark;act('refresh')}
+  else if(a=='pick'){S.kind=x;root.querySelector('input[type=file]').click()}
+  else if(a=='pop'){const o=document.createElement('div');o.className='pop';o.innerHTML=root.querySelector('.page').innerHTML+'<p>Click to close</p>';root.appendChild(o)}
+  else act(a,{arg:x})};
+ draw();
+ if(d.download&&d.download.id!=S.seen){S.seen=d.download.id;const l=document.createElement('a');l.href='data:application/octet-stream;base64,'+d.download.b64;l.download=d.download.name;l.click()}
+}
+"""
 
-# ---------------------------------------------------------------
-# TOP ACTION BAR (desktop top bar)
-# ---------------------------------------------------------------
-st.markdown(f"""
-<div class="cpd-top">
-  <div class="cpd-top-left">
-    <strong style="color:{C['TEXT_PRIMARY']};font-size:15px;">CPD-EST</strong>
-    <span style="color:{C['TEXT_MUTED']};">Curie-Point Depth Estimator &middot; Web interface</span>
-  </div>
-  <div class="cpd-top-right">
-    <span style="color:{C['TEXT_MUTED']};font-size:12px;">Theme: Light</span>
-    <span class="divider"></span>
-    <a href="{APP_URL}" target="_blank" rel="noopener noreferrer"
-       style="color:{C['ACCENT']};text-decoration:none;font-size:12px;">
-      Full app &rarr;
-    </a>
-  </div>
-</div>
-""", unsafe_allow_html=True)
+EXTRA = {'dark': False, 'method': 'CWT', 'win': 0, 'mode': 'Full dataset',
+         'x0': '', 'x1': '', 'y0': '', 'y1': ''}
 
-top = st.columns([3, 2, 2, 1, 2, 1])
-with top[0]:
-    up = st.file_uploader('Open Data (.xyz, .csv, .dat, .txt, .grd)',
-                          type=['xyz', 'csv', 'dat', 'txt', 'grd'], key='data_upload')
-    if up is not None and st.session_state.loaded_name != up.name:
-        with tempfile.TemporaryDirectory(dir=st.session_state.workdir) as tmp:
-            path = save_uploads([up], tmp, 'data')['.' + up.name.rsplit('.', 1)[-1].lower()]
-            data, names = load_data(path)
-        st.session_state.data = data
-        st.session_state.col_names = names
-        st.session_state.loaded_name = up.name
-        st.session_state.ctx = None
-        st.session_state.results = {}
-        st.session_state.gridded = {}
-        log(f'Loaded {up.name}: {len(data)} points')
-with top[1]:
-    st.session_state.area_files = st.file_uploader(
-        'Upload Shapefile (.shp/.shx/.dbf/.prj or .gmt)',
-        type=SHAPE_TYPES, accept_multiple_files=True, key='area_upload') or ()
-with top[2]:
-    st.session_state.void_files = st.file_uploader(
-        'Upload Void Shape (optional)', type=SHAPE_TYPES,
-        accept_multiple_files=True, key='void_upload') or ()
-with top[3]:
-    sens_choice = st.selectbox('Sensitivities', ['None', 'Qs Sensitivity Analysis',
-                 'Beta Sensitivity', 'Beta Stability', 'Taper Sensitivity',
-                 'Validation vs Reference'], key='sens_choice')
-with top[4]:
-    st.markdown('<div style="height:26px"></div>', unsafe_allow_html=True)
-    if st.button('Reset', width='stretch'):
-        reset_all()
-with top[5]:
-    st.markdown('<div style="height:26px"></div>', unsafe_allow_html=True)
-    st.link_button('Full app', APP_URL, width='stretch')
 
-status = (f'Data: {st.session_state.loaded_name or "none"}  |  '
-          f'Grid: {"x".join(map(str, st.session_state.ctx["grid"].shape[::-1])) if st.session_state.ctx else "--"}  |  '
-          f'Results: {", ".join(st.session_state.results) or "--"}')
-st.caption(status)
+def cast(value, default):
+    if isinstance(default, bool):
+        return bool(value)
+    if isinstance(default, int):
+        return int(float(value))
+    if isinstance(default, float):
+        return float(value)
+    return str(value)
 
-# ---------------------------------------------------------------
-# LEFT SIDEBAR - control panels (mirrors desktop left pane)
-# ---------------------------------------------------------------
-with st.sidebar:
-    st.markdown(f'<div class="cpd-panel-label">Gridding &amp; Projection</div>',
-                unsafe_allow_html=True)
-    g = st.columns(4)
-    with g[0]:
-        st.number_input('dx (km)', key='p_grid_dx', min_value=0.1, max_value=100.0,
-                        step=0.1, format='%.2f')
-    with g[1]:
-        st.number_input('dy (km)', key='p_grid_dy', min_value=0.1, max_value=100.0,
-                        step=0.1, format='%.2f')
-    with g[2]:
-        st.number_input('lon0', key='p_lon0', format='%.3f')
-    with g[3]:
-        st.number_input('lat0', key='p_lat0', format='%.3f')
-    g2 = st.columns([1, 2, 1])
-    with g2[0]:
-        st.number_input('Alt (km)', key='p_altitude', min_value=0.0, max_value=50.0,
-                        step=0.5, format='%.2f')
-    with g2[1]:
-        st.radio('Gridding', ['MinCurv', 'RBF'], horizontal=True, key='p_grid_method',
-                 format_func=lambda v: 'MinCurv' if v == 'mincurv' else 'RBF')
-    with g2[2]:
-        st.markdown('<div style="height:6px"></div>', unsafe_allow_html=True)
-        if st.button('Grid Data', width='stretch'):
-            do_grid()
-            st.rerun()
-    if st.session_state['p_grid_method'] == 'gmt':
-        gw = st.columns(2)
-        with gw[0]:
-            st.number_input('Tension (-T)', key='p_gmt_tension', min_value=0.0,
-                            max_value=1.0, step=0.05, format='%.2f')
-        with gw[1]:
-            st.text_input('Grid spacing (-I)', key='p_gmt_interp')
 
-    st.markdown('---')
-    st.markdown(f'<div class="cpd-panel-label">Analysis Area</div>',
-                unsafe_allow_html=True)
-    st.selectbox('Area', ['Full dataset', 'Lon/lat range', 'Shapefile'],
-                 key='analysis_mode')
-    if st.session_state.analysis_mode == 'Lon/lat range':
-        b = st.columns(4)
-        labels = ['Min lon', 'Max lon', 'Min lat', 'Max lat']
-        for i, (col, lab) in enumerate(zip(b, labels)):
-            with col:
-                st.session_state.box[i] = st.number_input(lab,
-                    value=st.session_state.box[i], format='%.4f')
-    st.slider('Skip windows above void fraction', 0.0, 1.0,
-              key='p_max_void', step=0.05)
-
-    st.markdown('---')
-    st.markdown(f'<div class="cpd-panel-label">Survey Info &amp; Optimisation</div>',
-                unsafe_allow_html=True)
-    so = st.columns([1, 2])
-    with so[0]:
-        st.number_input('Beta (1-6)', key='p_opt_beta', min_value=1.0,
-                        max_value=6.0, step=0.25)
-    with so[1]:
-        st.markdown('<div style="height:6px"></div>', unsafe_allow_html=True)
-        if st.button('Auto-Optimise Parameters', width='stretch'):
-            do_optimise()
-
-    st.markdown('---')
-    st.markdown(f'<div class="cpd-panel-label">Spectral Methods &amp; Lsfit</div>',
-                unsafe_allow_html=True)
-    scal = st.columns(2)
-    with scal[0]:
-        st.markdown('**CWT**')
-        st.number_input('Centre Wavenumber', key='p_cwt_wvn0', format='%.3f')
-        st.number_input('Voice', key='p_cwt_voice', format='%.2f')
-        st.number_input('Step', key='p_cwt_dist', step=1)
-        st.number_input('Beta (CWT)', key='p_cwt_B', min_value=1.0,
-                        max_value=6.0, step=0.25)
-        st.number_input('Z0 min', key='p_cwt_z0_kmin', step=1)
-        st.number_input('Z0 max', key='p_cwt_z0_kmax', step=1)
-        st.number_input('Zt min', key='p_cwt_zt_kmin', step=1)
-        st.number_input('Zt max', key='p_cwt_zt_kmax', step=1)
-        if st.button('Run CWT', width='stretch'):
-            do_run(['CWT'])
-            st.rerun()
-    with scal[1]:
-        st.markdown('**WFT**')
-        st.number_input('Window Size', key='p_wft_winsize', step=4)
-        st.number_input('Step', key='p_wft_step', step=1)
-        st.number_input('dw (1/km)', key='p_wft_dw', format='%.5f')
-        st.number_input('wmax (1/km)', key='p_wft_wmax', format='%.5f')
-        st.number_input('Z0 min', key='p_wft_z0_kmin', step=1)
-        st.number_input('Z0 max', key='p_wft_z0_kmax', step=1)
-        st.number_input('Zt min', key='p_wft_zt_kmin', step=1)
-        st.number_input('Zt max', key='p_wft_zt_kmax', step=1)
-        st.number_input('Beta (WFT)', key='p_B', min_value=1.0,
-                        max_value=6.0, step=0.25)
-        st.checkbox('Auto-beta', key='p_auto_beta')
-        if st.button('Run WFT', width='stretch'):
-            do_run(['WFT'])
-            st.rerun()
-
-    st.markdown('---')
-    st.markdown(f'<div class="cpd-panel-label">Run &amp; Export</div>',
-                unsafe_allow_html=True)
-    run_b = st.columns(3)
-    with run_b[0]:
-        if st.button('Run Both', width='stretch'):
-            do_run(['WFT', 'CWT'])
-            st.rerun()
-    with run_b[1]:
-        if st.button('Auto Params', width='stretch'):
-            queue_auto_params()
-    with run_b[2]:
-        if st.button('Export ZIP', width='stretch'):
-            if st.session_state.results:
-                st.download_button('Download results', results_zip(), 'cpd_results.zip')
+def handle(ev):
+    s = st.session_state
+    try:
+        for k, v in ev['fields'].items():
+            if k in DEFAULTS:
+                s[f'p_{k}'] = cast(v, DEFAULTS[k])
+            elif k in EXTRA:
+                s.x[k] = cast(v, EXTRA[k])
+        s.analysis_mode = s.x['mode']
+        if s.analysis_mode == 'Lon/lat range':
+            s.box = [float(s.x[k]) for k in ('x0', 'x1', 'y0', 'y1')]
+        a, arg = ev['action'], ev.get('arg')
+        if a == 'file':
+            files = [io.BytesIO(base64.b64decode(b)) for _, b in ev['files']]
+            for f, (name, _) in zip(files, ev['files']):
+                f.name = name
+            kind = ev['kind']
+            if kind == 'data':
+                with tempfile.TemporaryDirectory(dir=s.workdir) as tmp:
+                    ext = os.path.splitext(files[0].name)[1].lower()
+                    s.data, s.col_names = load_data(save_uploads(files[:1], tmp, 'data')[ext])
+                s.loaded_name, s.ctx, s.results, s.gridded, s.sens = files[0].name, None, {}, {}, {}
+                log(f'Loaded {files[0].name}: {len(s.data)} points')
+            elif kind == 'area':
+                s.area_files, s.analysis_mode = files, 'Shapefile'
+                s.x['mode'] = 'Shapefile'
+            elif kind == 'void':
+                s.void_files = files
             else:
-                st.warning('No results to export.')
+                s.ref = np.loadtxt(files[0], delimiter=',', skiprows=1)
+                log('Reference model loaded')
+        elif a == 'remove':
+            s[f'{arg}_files'] = ()
+            if arg == 'area':
+                s.analysis_mode = s.x['mode'] = 'Full dataset'
+        elif a == 'grid':
+            do_grid()
+        elif a == 'optimise':
+            if not 1 <= s.p_opt_beta <= 6:
+                raise ValueError('Beta must be between 1.0 and 6.0')
+            do_grid()
+        elif a == 'reset':
+            for k in list(s.keys()):
+                if k != 'ui':
+                    del s[k]
+            setup()
+        pending = s.pop('pending_auto', None)
+        for k in AUTO_KEYS:
+            if pending and k in pending:
+                s[f'p_{k}'] = pending[k]
+        if a == 'optimise' and s.ctx is not None:
+            s.p_B = s.p_cwt_B = s.p_opt_beta
+            keep, s.p_auto_beta = s.p_auto_beta, False
+            do_run(['WFT', 'CWT'])
+            s.p_auto_beta = keep
+        elif a == 'run':
+            do_run(['WFT', 'CWT'] if arg == 'BOTH' else [arg])
+        elif a == 'sens':
+            p = params()
+            if arg == 'Taper Sensitivity':
+                s.sens[arg] = taper_sensitivity(s.ctx, p, s.log)
+            elif arg == 'Beta Sensitivity':
+                s.sens[arg] = beta_sweep(s.results, np.arange(1.5, 4.51, 0.25), p['altitude'])
+            else:
+                s.sens[arg] = beta_stability(s.results, 3.0, 4.0, p['altitude'])
+        elif a == 'export':
+            blob = results_zip()
+            name = 'cpd_results.zip'
+            if arg != 'ZIP':
+                name = f'cpd_{arg}.csv'
+                blob = zipfile.ZipFile(io.BytesIO(blob)).read(name)
+            s.download = {'id': s.get('download', {}).get('id', 0) + 1, 'name': name,
+                          'b64': base64.b64encode(blob).decode()}
+    except Exception as ex:
+        log(f'Error: {ex}')
 
-    st.markdown('---')
-    st.markdown(f'<div class="cpd-panel-label">Geotherm Parameters</div>',
-                unsafe_allow_html=True)
-    gm = st.columns(5)
-    with gm[0]:
-        st.number_input('Ts', key='p_mg_Ts', format='%.1f')
-    with gm[1]:
-        st.number_input('Tc', key='p_mg_Tc', format='%.1f')
-    with gm[2]:
-        st.number_input('A', key='p_mg_A', format='%.2f')
-    with gm[3]:
-        st.number_input('D', key='p_mg_D', format='%.2f')
-    with gm[4]:
-        st.number_input('k', key='p_mg_k', format='%.2f')
 
-    st.markdown('---')
-    st.markdown(f'<div class="cpd-panel-label">Log</div>', unsafe_allow_html=True)
-    st.text_area('Log', value='\n'.join(st.session_state.log[-40:]),
-                 height=190, disabled=True, label_visibility='collapsed')
+def png(fig):
+    style_fig(fig)
+    return base64.b64encode(as_png(fig)).decode()
 
-# ---------------------------------------------------------------
-# RIGHT NOTEBOOK - plot tabs (mirrors desktop right pane)
-# ===========================================================================
-tabs = st.tabs(['Data Preview', 'Grid', 'Spectra', 'Points', 'CPD',
-                'Histogram', 'Sensitivities'])
-results = st.session_state.results
-ctx = st.session_state.ctx
 
-# ---------------- Data Preview ----------------
-with tabs[0]:
-    if st.session_state.data is not None:
-        d = st.session_state.data
-        st.caption(f'{len(d)} points; lon {d[:,0].min():.3f}..{d[:,0].max():.3f}, '
-                   f'lat {d[:,1].min():.3f}..{d[:,1].max():.3f}, '
-                   f'value {np.nanmin(d[:,2]):.2f}..{np.nanmax(d[:,2]):.2f}')
-        st.dataframe(d[:500], width='stretch')
-    else:
-        st.info('Open a magnetic data file to preview.')
+def new_fig():
+    fig = Figure(figsize=(8, 5.5))
+    return fig, fig.subplots()
 
-# ---------------- Grid ----------------
-with tabs[1]:
-    if ctx is not None:
-        st.pyplot(map_figure((ctx['grid'], *ctx['extents']),
-                             'Gridded Magnetic Anomaly', 'nT'))
-    else:
-        st.info('Click "Grid Data" to create a grid.')
 
-# ---------------- Spectra ----------------
-with tabs[2]:
-    if results:
-        meth = st.selectbox('Method', list(results), key='spec_method')
-        res = results[meth]
-        win = st.number_input('Window', 0, max(len(res['spectra']) - 1, 0),
-                              key='spec_win')
-        s = res['spectra'][win][0]
-        fig = Figure(figsize=(9, 4.5))
-        ax = fig.subplots()
-        k, lp = s['wavenumber'], s['log_power']
-        ax.plot(k, lp, 'o-', ms=3, color=C['ACCENT'], label='Observed ln(A(k))')
-        for a, b, col, lab in [(res['z0_kmin'], res['z0_kmax'], '#fdae61', 'Z0 band'),
-                               (res['zt_kmin'], res['zt_kmax'], '#abd9e9', 'Zt band')]:
-            a, b = max(0, min(a, len(k) - 1)), max(0, min(b, len(k) - 1))
-            ax.axvspan(k[a], k[b], color=col, alpha=0.25, label=lab)
-        zb = res['zb'][win]
-        ax.set(title=f'{meth} spectrum - window {win}, Zb={zb:.2f} km',
-               xlabel='Wavenumber k (1/km)', ylabel='ln(A(k))')
-        ax.legend(fontsize=8)
-        style_fig(fig)
-        st.pyplot(fig)
-    else:
-        st.info('Run a method to view spectra.')
-
-# ---------------- Points ----------------
-with tabs[3]:
-    if results:
-        meth = st.selectbox('Method', list(results), key='depth_method')
-        res = results[meth]
-        zb = np.where(np.isfinite(res['zb']) & (res['zb'] > 0), res['zb'], np.nan)
-        ll = res['lonlat']
-        fig = Figure(figsize=(7, 5))
-        ax = fig.subplots()
-        ok = np.isfinite(zb)
-        sc = ax.scatter(ll[ok, 0], ll[ok, 1], c=zb[ok], cmap='RdBu_r', vmin=0, s=15)
-        fig.colorbar(sc, ax=ax, label='Cpd (km)')
-        ax.set(title=f'Curie-Point Depth ({meth})', xlabel='Lon', ylabel='Lat')
-        style_fig(fig)
-        st.pyplot(fig)
-        vals = zb[ok]
-        if len(vals):
-            st.caption(f'n={len(vals)}  min={vals.min():.2f}  max={vals.max():.2f}  '
-                       f'mean={vals.mean():.2f}  std={vals.std():.2f} km')
-    else:
-        st.info('Run a method to view depth points.')
-
-# ---------------- CPD grid map ----------------
-with tabs[4]:
-    if any(st.session_state.gridded.values()):
-        meth = st.selectbox('Method',
-                            [m for m, g in st.session_state.gridded.items() if g],
-                            key='cpd_method')
-        g = st.session_state.gridded.get(meth)
-        if g:
-            st.pyplot(map_figure(g, 'Curie-Point Depth (km)', 'km'))
-    else:
-        st.info('Run a method to grid the CPD map.')
-
-# ---------------- Histogram ----------------
-with tabs[5]:
-    if results:
-        meth = st.selectbox('Method', list(results), key='hist_method')
-        res = results[meth]
-        zb = res['zb'][np.isfinite(res['zb']) & (res['zb'] > 0)]
-        if len(zb) < 2:
-            st.warning('Not enough valid depth values.')
-        else:
-            fig = Figure(figsize=(7, 7))
-            ax1, ax2 = fig.subplots(2, 1)
-            ax1.hist(zb, bins=30, color=C['ACCENT'], alpha=0.8)
-            ax1.set(title='CPD Distribution Histogram', xlabel='Curie-Point Depth (km)',
-                    ylabel='Frequency')
-            from scipy import stats as sps
-            osm, osr = sps.probplot(zb, dist='norm', fit=False)
-            ax2.plot(osm, osr, 'o', ms=3, color=C['ACCENT'])
-            lo, hi = min(osm.min(), osr.min()), max(osm.max(), osr.max())
-            ax2.plot([lo, hi], [lo, hi], '--', color='#2c7bb6', lw=1)
-            ax2.set(title='Q-Q Plot', xlabel='Theoretical quantiles',
-                    ylabel='Ordered values')
-            style_fig(fig)
-            st.pyplot(fig)
-            q1, q3 = np.percentile(zb, [25, 75])
-            st.caption(f'n={len(zb)}  mean={zb.mean():.2f}  median={np.median(zb):.2f}  '
-                       f'std={zb.std():.2f}  IQR={q3-q1:.2f}  '
-                       f'P10={np.percentile(zb,10):.2f}  P90={np.percentile(zb,90):.2f} km')
-    else:
-        st.info('Run a method to view the histogram.')
-
-# ---------------- Sensitivities (sub-tabs) ----------------
-with tabs[6]:
-    st.markdown(f'<div class="cpd-panel-label">Sensitivity Analyses</div>',
-                unsafe_allow_html=True)
-    subs = st.tabs(['Qs Sensitivity', 'Beta Sensitivity', 'Beta Stability',
-                    'Taper Sensitivity', 'Validation'])
-    p = params()
-
-    with subs[0]:
-        pooled = np.concatenate([r['zb'][np.isfinite(r['zb']) & (r['zb'] > 0)]
-                                 for r in results.values()]) if results else np.array([])
-        zb = float(np.median(pooled)) if len(pooled) else 20.0
-        if not np.isfinite(zb) or zb <= 0:
-            zb = 20.0
-        out = sensitivity_heatflow(zb, Ts=p['mg_Ts'], Tc=p['mg_Tc'],
-                                   A_microW=p['mg_A'], b_km=p['mg_D'], k=p['mg_k'])
-        st.caption(f'One-at-a-time Qs sensitivity at Zb = {zb:.2f} km; '
-                   f'reference Qs = {out["reference"]:.2f} mW/m^2')
-        st.dataframe([{'Parameter': d['param'], 'Base': d['base'],
-                       'Qs minus': round(d['minus'], 3), 'Qs plus': round(d['plus'], 3),
-                       'Delta minus': round(d['dqs_minus'], 3),
-                       'Delta plus': round(d['dqs_plus'], 3),
-                       'Rel minus %': round(d['rel_minus'], 2),
-                       'Rel plus %': round(d['rel_plus'], 2)}
-                      for d in out['results']], width='stretch')
-        st.caption('Sensitivity order: ' + ', '.join(out['sensitivity_order']))
-
-    with subs[1]:
-        if results:
-            bmin, bmax, bstep = st.columns(3)
-            with bmin:
-                vmin = st.number_input('Beta min', 1.0, 6.0, 1.5, 0.25)
-            with bmax:
-                vmax = st.number_input('Beta max', 1.0, 6.0, 4.5, 0.25)
-            with bstep:
-                vstep = st.number_input('Beta step', 0.05, 2.0, 0.25, 0.05)
-            if st.button('Run Beta Sweep') and vmax > vmin and vstep > 0:
-                betas = np.arange(vmin, vmax + vstep / 2, vstep)
-                st.session_state.sens['beta'] = beta_sweep(results, betas, p['altitude'])
-        data = st.session_state.sens.get('beta')
-        if data:
-            bs = data['betas']
-            fig = Figure(figsize=(8, 4))
-            ax = fig.subplots()
-            for meth, vals in [(m, v) for m, v in data.items() if m != 'betas']:
-                ax.plot(bs, vals['mean'], '-o', ms=3, label=f'{meth} mean')
-                ax.plot(bs, vals['median'], '--', label=f'{meth} median')
-            ax.set(title='CPD vs Beta', xlabel='Beta', ylabel='CPD (km)')
-            ax.legend(fontsize=8)
-            style_fig(fig)
-            st.pyplot(fig)
-        else:
-            st.info('Run a method first.')
-
-    with subs[2]:
-        if results:
-            cA, cB = st.columns(2)
-            with cA:
-                bA = st.number_input('Beta A', 1.0, 6.0, 3.0, 0.25, key='stab_bA')
-            with cB:
-                bB = st.number_input('Beta B', 1.0, 6.0, 4.0, 0.25, key='stab_bB')
-            if st.button('Run Stability Test'):
-                st.session_state.sens['stab'] = beta_stability(
-                    results, bA, bB, p['altitude'])
-        data = st.session_state.sens.get('stab')
-        if data:
-            fig = Figure(figsize=(8, 4))
-            ax = fig.subplots()
-            for meth, vals in data.items():
-                ok = (vals['zbA'] > 0) & (vals['zbB'] > 0)
-                if ok.any():
-                    ax.hist(vals['zbB'][ok] - vals['zbA'][ok], bins=25, alpha=0.5,
-                            label=f'{meth} delta')
-            ax.axvline(0, color='#2c7bb6', ls='--')
-            ax.set(title='Beta Stability: Delta CPD', xlabel='Zb(B) - Zb(A) (km)',
-                   ylabel='Frequency')
-            ax.legend(fontsize=8)
-            style_fig(fig)
-            st.pyplot(fig)
-        else:
-            st.info('Run a method first.')
-
-    with subs[3]:
-        if ctx is not None and p['wft_dw'] > 0:
-            if st.button('Run Taper Sensitivity'):
-                st.session_state.sens['taper'] = taper_sensitivity(
-                    ctx, p, st.session_state.log)
-        data = st.session_state.sens.get('taper')
-        if data:
-            ok = (data['zb_u'] > 0) & (data['zb_t'] > 0)
-            fig = Figure(figsize=(8, 4))
-            ax = fig.subplots()
-            if ok.any():
-                ax.hist(data['delta'][ok], bins=25, color=C['ACCENT'], alpha=0.8)
-            ax.axvline(0, color='#2c7bb6', ls='--')
-            ax.set(title='WFT Taper Sensitivity',
-                   xlabel='Zb(tapered) - Zb(untapered) (km)', ylabel='Frequency')
-            style_fig(fig)
-            st.pyplot(fig)
-            st.caption(f'Matched windows: {int(ok.sum())}')
-        else:
-            st.info('Grid data and run WFT first.')
-
-    with subs[4]:
-        ref = st.file_uploader('Reference CPD model (CSV: Lon,Lat,CPD)',
-                               type=['csv', 'txt'], key='ref_model')
-        if ref is not None and results:
+def plots():
+    s, out = st.session_state, {}
+    p, meth = params(), s.x['method']
+    res = s.results.get(meth)
+    if s.data is not None:
+        fig, ax = new_fig()
+        d = s.data[::max(1, len(s.data) // 50000)]
+        fig.colorbar(ax.scatter(d[:, 0], d[:, 1], c=d[:, 2], s=4, cmap='RdBu_r'), ax=ax, label='nT')
+        ax.set(title='Magnetic Anomaly (nT)', xlabel='Lon', ylabel='Lat')
+        out['Data Preview'] = png(fig)
+    if s.ctx is not None:
+        out['Grid'] = png(map_figure((s.ctx['grid'], *s.ctx['extents']), 'Gridded Magnetic Anomaly (nT)', 'nT'))
+    if s.gridded.get(meth):
+        out['CPD'] = png(map_figure(s.gridded[meth], 'Curie-Point Depth (km)'))
+    if res:
+        i = max(0, min(s.x['win'], len(res['spectra']) - 1))
+        sp = res['spectra'][i][0]
+        k = sp['wavenumber']
+        fig = Figure(figsize=(11, 5))
+        ax, gx = fig.subplots(1, 2, gridspec_kw={'width_ratios': [2, 1]})
+        ax.plot(k, sp['log_power'], 'o-', ms=3)
+        for a, b, c in ((res['z0_kmin'], res['z0_kmax'], '#fdae61'), (res['zt_kmin'], res['zt_kmax'], '#abd9e9')):
+            ax.axvspan(k[max(0, min(a, len(k) - 1))], k[max(0, min(b, len(k) - 1))], color=c, alpha=0.3)
+        ax.set(title=f'Radial Power Spectrum - window {i}', xlabel='Wavenumber k (1/km)', ylabel='ln(A(k))')
+        zb = res['zb'][i]
+        if np.isfinite(zb) and zb > 0:
+            z, T, _, _ = geotherm(zb, p['mg_Ts'], p['mg_Tc'], p['mg_A'], p['mg_D'], p['mg_k'], zb)
+            gx.plot(T, z)
+            gx.invert_yaxis()
+        gx.set(title='Steady-State 1D Geotherm', xlabel='Temperature (°C)', ylabel='Depth (km)')
+        out['Spectra'] = png(fig)
+        ok = np.isfinite(res['zb']) & (res['zb'] > 0)
+        ll, zb = res['lonlat'][ok], res['zb'][ok]
+        if len(zb):
+            fig, ax = new_fig()
+            fig.colorbar(ax.scatter(ll[:, 0], ll[:, 1], c=zb, cmap='RdBu_r', s=15), ax=ax, label='km')
+            ax.set(title=f'Curie-Point Depth Cpd (km) - {meth}', xlabel='Lon', ylabel='Lat')
+            out['Points'] = png(fig)
+        if len(zb) > 1:
+            fig = Figure(figsize=(8, 7))
+            a1, a2 = fig.subplots(2, 1)
+            a1.hist(zb, bins=30)
+            a1.set(title='CPD Distribution Histogram', xlabel='CPD (km)')
+            stats.probplot(zb, plot=a2)
+            fig.tight_layout()
+            out['Histogram'] = png(fig)
+        if s.ref is not None and len(zb):
             from scipy.interpolate import griddata
-            ref_arr = np.loadtxt(ref, delimiter=',', skiprows=1)
-            meth = st.selectbox('Method', list(results), key='val_method')
-            res = results[meth]
-            pts = res['lonlat']
-            interp = griddata(ref_arr[:, :2], ref_arr[:, 2], pts, method='linear')
-            nan = ~np.isfinite(interp)
-            if nan.any() and interp.size:
-                interp[nan] = griddata(ref_arr[:, :2], ref_arr[:, 2], pts[nan],
-                                       method='nearest')
-            ok = np.isfinite(res['zb']) & (res['zb'] > 0) & np.isfinite(interp)
-            if ok.any():
-                delta = interp[ok] - res['zb'][ok]
-                fig = Figure(figsize=(7, 5))
-                ax = fig.subplots()
-                sc = ax.scatter(pts[ok, 0], pts[ok, 1], c=delta, cmap='RdBu_r')
-                fig.colorbar(sc, ax=ax, label='CPD - Reference (km)')
-                ax.set(title=f'Validation residuals ({meth}, n={ok.sum()})',
-                       xlabel='Lon', ylabel='Lat')
-                style_fig(fig)
-                st.pyplot(fig)
-                st.caption(f'Mean residual = {delta.mean():.2f} km, '
-                           f'RMS = {np.sqrt(np.mean(delta**2)):.2f} km')
+            r = griddata(s.ref[:, :2], s.ref[:, 2], ll, method='nearest')
+            fig, ax = new_fig()
+            fig.colorbar(ax.scatter(ll[:, 0], ll[:, 1], c=zb - r, cmap='RdBu_r'), ax=ax, label='km')
+            ax.set(title=f'CPD - Reference, RMS {np.sqrt(np.mean((zb - r) ** 2)):.2f} km')
+            out['Validation'] = png(fig)
+    q = sensitivity_heatflow(20.0 if not res or not (res['zb'] > 0).any() else float(np.median(res['zb'][res['zb'] > 0])),
+                             Ts=p['mg_Ts'], Tc=p['mg_Tc'], A_microW=p['mg_A'], b_km=p['mg_D'], k=p['mg_k'])
+    fig, ax = new_fig()
+    names = [d['param'] for d in q['results']]
+    ax.barh(names, [d['dqs_minus'] for d in q['results']], label='minus')
+    ax.barh(names, [d['dqs_plus'] for d in q['results']], label='plus')
+    ax.set(title='Qs Sensitivity Analysis', xlabel='Change in Qs (mW/m²)')
+    ax.legend()
+    out['Qs Sensitivity'] = png(fig)
+    for key, data in s.sens.items():
+        fig, ax = new_fig()
+        if key == 'Beta Sensitivity':
+            for m, v in data.items():
+                if m != 'betas':
+                    ax.plot(data['betas'], v['median'], '-o', label=f'{m} median')
+            ax.set(xlabel='Beta', ylabel='CPD (km)')
+        elif key == 'Beta Stability':
+            for m, v in data.items():
+                ax.hist((v['zbB'] - v['zbA'])[(v['zbA'] > 0) & (v['zbB'] > 0)], alpha=0.5, label=m)
+            ax.set(xlabel='Zb(4) - Zb(3) (km)')
         else:
-            st.info('Upload a reference model CSV and run a method.')
+            ax.hist(data['delta'][(data['zb_u'] > 0) & (data['zb_t'] > 0)], label='WFT')
+            ax.set(xlabel='Zb tapered - untapered (km)')
+        ax.set_title(key)
+        ax.legend()
+        out[key] = png(fig)
+    return out
 
-st.markdown(f'<div class="cpd-footer">\u00a9 2026 Capacity Building and Support (CBS). '
-            f'All rights reserved.</div>', unsafe_allow_html=True)
+
+def setup():
+    init_state()
+    st.session_state.setdefault('x', dict(EXTRA))
+    st.session_state.setdefault('ref', None)
+
+
+setup()
+st.markdown('<style>header{display:none!important}.block-container{padding:0.4rem!important;max-width:100%!important}</style>',
+            unsafe_allow_html=True)
+component = st.components.v2.component('cpd_desktop', html=HTML, css=CSS, js=JS)
+s = st.session_state
+try:
+    images = plots()
+except Exception as ex:
+    images = {}
+    log(f'Plot error: {ex}')
+ctx = s.ctx
+component(key='ui', on_event_change=lambda: handle(st.session_state.ui.event), data={
+    'fields': {**params(), **s.x}, 'plots': images, 'log': '\n'.join(s.log[-80:]), 'url': APP_URL,
+    'download': s.get('download'),
+    'shape': ', '.join(f.name for f in s.area_files) or 'No shapefile loaded',
+    'void': ', '.join(f.name for f in s.void_files) or 'No void shape',
+    'grid': 'x'.join(map(str, ctx['grid'].shape[::-1])) if ctx else '--',
+    'status': f'Data: {s.loaded_name}' if s.loaded_name else 'Ready — use File → Open to load data'})

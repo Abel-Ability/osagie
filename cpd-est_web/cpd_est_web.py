@@ -3893,6 +3893,11 @@ import os
 import numpy as np
 
 
+def void_values(lonlat, half_km, void):
+    """Zeros without a void shape, as on the desktop."""
+    return e.user_void_fraction(lonlat, half_km, void) if void is not None else np.zeros(len(lonlat))
+
+
 def auto_betas(flat, zt_a, zt_b, z0_a, z0_b):
     """Per-window beta, same range rules as the desktop 'Auto-beta' option."""
     betas = []
@@ -3988,7 +3993,7 @@ def _allowed_windows(ctx, lonlat, half_km):
     region, void = ctx['region'], ctx['void']
     keep = np.ones(len(lonlat), bool)
     if region is not None and len(lonlat):
-        keep &= region.contains(lonlat)
+        pass
     if void is not None and len(lonlat):
         vf = e.user_void_fraction(lonlat, half_km, void)
         keep &= ~void.contains(lonlat) & (vf <= ctx['max_void'])
@@ -4079,7 +4084,7 @@ def run_method(ctx, meth, p, use_auto_b=False, force_fixed_beta=False, log=None)
     vf = None
     if np.isfinite(half_km) and half_km > 0 and len(lonlat):
         try:
-            vf = e.void_fraction_series(lonlat, half_km, lon0=ctx['lon0'])
+            vf = void_values(lonlat, half_km, ctx['void'])
         except Exception:
             vf = None
 
@@ -4458,7 +4463,7 @@ def do_grid(apply_auto=True):
     void_files = st.session_state.void_files
     try:
         with tempfile.TemporaryDirectory(dir=st.session_state.workdir) as tmp:
-            region = make_region(mode, box, area_files, tmp)
+            region = None  # as on the desktop, the area is cropped when loaded
             void = load_void(shape_path(void_files, tmp, 'void')) if void_files else None
             ctx = prepare_grid(
                 st.session_state.data, region=region,
@@ -4598,7 +4603,7 @@ export default function({data:d, parentElement:p, setTriggerValue:send}){
   const key=S.tab=='Sensitivities'?S.sub:S.tab, img=d.plots[key];
   let tools='';
   if(['Spectra','Points','CPD','Histogram'].includes(S.tab)) tools+='Method: '+pick('method',[['CWT','CWT'],['WFT','WFT']]);
-  if(S.tab=='Histogram') tools+=B('Stats CSV','stats');
+  if(S.tab=='Histogram') tools+=B('Stats CSV','stats')+`<label><input type="checkbox" data-k="inside" ${F.inside?'checked':''} style="width:auto">Only windows in shapefile (all tabs)</label>`;
   if(S.tab=='Spectra') tools+=B('◀ Prev','step',-1)+I('Window #:','win')+`<span>of 0–${d.last}</span>`+B('Next ▶','step',1)+B('Apply','refresh');
   if(S.tab=='Sensitivities') tools+=subs.map(s=>B(s,'sub',s)).join('')+(S.sub=='Qs Sensitivity'?'':S.sub=='Validation'?B('Load reference CSV...','pick','ref'):B('Run','sens',S.sub));
   root.innerHTML=`<div class="row bar">${M('File',open)}${M('Run',B('Run CWT','run','CWT')+B('Run WFT','run','WFT')+B('Run Both','run','BOTH'))}${M('Presets',B('Load Preset...','pick','preset')+B('Save Current...','preset_save')+B('Nigeria (dmag)','preset','Nigeria (dmag)'))}${M('Tools',B('Export Void Mask Shapefile...','void_shp')+B('Void Assessment on CSV...','pick','assess'))}${M('View',tabs.map(t=>B(t,'tab',t)).join(''))}</div>
@@ -4606,7 +4611,7 @@ export default function({data:d, parentElement:p, setTriggerValue:send}){
   ${M('Sensitivities ▾',subs.map(s=>B(s,'goto',s)).join(''))}${B('Reset','reset')}<span style="flex:1"></span>${B(F.dark?'Light Mode':'Dark Mode','theme')}</div>
   <div class="main"><div class="side">
   ${box('Gridding &amp; Projection',row(I('dx:','grid_dx'),I('dy:','grid_dy'),I('lon0:','lon0'),I('lat0:','lat0'))+row(I('Alt:','altitude'),pick('grid_method',[['mincurv','MinCurv'],['gmt','RBF']]),B('Grid Data','grid'),d.grid)+(F.grid_method=='gmt'?row(I('Tension (-T):','gmt_tension'),I('Grid spacing (-I):','gmt_interp')):''))}
-  ${box('Analysis Area',row(pick('mode',['Full dataset','Lon/lat range','Shapefile'].map(v=>[v,v])),I('Max void','max_void'),I('Buffer km (blank=auto)','buffer'))+(F.mode=='Lon/lat range'?row(I('Min lon','x0'),I('Max lon','x1'),I('Min lat','y0'),I('Max lat','y1')):''))}
+  ${box('Analysis Area',row(pick('mode',['Full dataset','Lon/lat range','Shapefile'].map(v=>[v,v])),I('Max void','max_void'),I('Buffer km (blank=auto)','buffer'),B('Load Area','load'))+(F.mode=='Lon/lat range'?row(I('Min lon','x0'),I('Max lon','x1'),I('Min lat','y0'),I('Max lat','y1')):''))}
   ${box('Survey Info &amp; Optimisation',row(I('β value (1-6):','opt_beta'),B('Auto-Optimise Parameters','optimise'),B('⬇ Download All Results','export','ALL')))}
   ${box('Spectral Methods &amp; Lsfit',`<div class="two"><div><b>CWT</b>${row(I('Centre Wavenumber:','cwt_wvn0'))}${row(I('Voice:','cwt_voice'))}${row(I('Step:','cwt_dist'),I('β:','cwt_B'))}${row(I('Z0 min:','cwt_z0_kmin'),I('max:','cwt_z0_kmax'))}${row(I('Zt min:','cwt_zt_kmin'),I('max:','cwt_zt_kmax'))}${B('Run CWT','run','CWT')}</div>
   <div><b>WFT</b>${row(I('Window Size:','wft_winsize'),I('Step:','wft_step'))}${row(I('dw (1/km):','wft_dw'))}${row(I('wmax (1/km):','wft_wmax'))}${row(I('Z0:','wft_z0_kmin'),I('–','wft_z0_kmax'),I('β:','B'))}${row(I('Zt:','wft_zt_kmin'),I('–','wft_zt_kmax'))}${row(`<label><input type="checkbox" data-k="auto_beta" ${F.auto_beta?'checked':''} style="width:auto">Auto-β</label>`)}${B('Run WFT','run','WFT')}</div></div>`+row(B('Run Both','run','BOTH'),B('Export CWT','export','CWT'),B('Export WFT','export','WFT'),B('Export ZIP','export','ZIP'),`<a href="${d.url}" target="_blank">Full app</a>`))}
@@ -4620,8 +4625,8 @@ export default function({data:d, parentElement:p, setTriggerValue:send}){
   root.querySelector('pre').textContent=d.log; root.querySelector('pre').scrollTop=1e6;
  }
  root.onchange=e=>{const t=e.target,k=t.dataset.k;
-  if(t.type=='file'){Promise.all([...t.files].map(f=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok([f.name,r.result.split(',')[1]]);r.readAsDataURL(f)}))).then(files=>act('file',{kind:S.kind,files,restrict:S.kind=='area'&&confirm('Carry out all analyses inside this shape only?\n(Cancel = draw it as an overlay only)')}));return}
-  if(k){F[k]=t.type=='checkbox'?t.checked:t.value; if(k=='method'||k=='show_shape')act('refresh'); else if(t.tagName=='SELECT')draw()}};
+  if(t.type=='file'){Promise.all([...t.files].map(f=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok([f.name,r.result.split(',')[1]]);r.readAsDataURL(f)}))).then(files=>act('file',{kind:S.kind,files,restrict:false}));return}
+  if(k){F[k]=t.type=='checkbox'?t.checked:t.value; if(k=='method'||k=='show_shape'||k=='inside')act('refresh'); else if(t.tagName=='SELECT')draw()}};
  root.onclick=e=>{const t=e.target.closest('[data-a]'); if(!t){if(e.target.closest('.pop'))e.target.closest('.pop').remove();return}
   const a=t.dataset.a,x=t.dataset.x;
   if(a=='tab'){S.tab=x;draw()} else if(a=='sub'){S.sub=x;draw()} else if(a=='goto'){S.tab='Sensitivities';S.sub=x;draw()}
@@ -4629,14 +4634,13 @@ export default function({data:d, parentElement:p, setTriggerValue:send}){
   else if(a=='pick'){S.kind=x;root.querySelector('input[type=file]').click()}
   else if(a=='pop'){const o=document.createElement('div');o.className='pop';o.innerHTML=root.querySelector('.page').innerHTML+'<p>Click to close</p>';root.appendChild(o)}
   else if(a=='step'){F.win=Math.max(0,Math.min(d.last,(+F.win||0)+ +x));act('refresh')}
-  else act(a,{arg:x})};
+  else {if(a=='export') F.inside_export=d.has_shape&&confirm('Export only points inside the shapefile?\n\nOK = inside only\nCancel = all points');act(a,{arg:x})}};
  draw();
- if(d.download&&d.download.id!=S.seen){S.seen=d.download.id;const l=document.createElement('a');l.href='data:application/octet-stream;base64,'+d.download.b64;l.download=d.download.name;l.click()}
 }
 """
 
 EXTRA = {'dark': False, 'method': 'CWT', 'win': 0, 'mode': 'Full dataset',
-         'show_shape': True, 'buffer': '', 'x0': '', 'x1': '', 'y0': '', 'y1': ''}
+         'show_shape': True, 'buffer': '', 'inside': False, 'inside_export': False, 'x0': '', 'x1': '', 'y0': '', 'y1': ''}
 
 
 # ---- spectrum drawing copied from cpd_est.py ----
@@ -4832,6 +4836,52 @@ def draw_spectrum(ax, method, wi):
     _draw_cpd_est_spectrum(app, ax, method, r, w, lp, wi, lp > -9990, p['B'])
 
 
+def prepare_data():
+    """Projection, spacing and spectral defaults for s.data; drops old grid and results."""
+    s = st.session_state
+    s.ctx, s.results, s.gridded, s.sens = None, {}, {}, {}
+    s.x['inside'] = False
+    lon0, lat0 = (s.data[:, :2].min(0) + s.data[:, :2].max(0)) / 2
+    s.p_lon0, s.p_lat0 = round(float(lon0), 4), round(float(lat0), 4)
+    dx, dy = estimate_grid_spacing(s.data, lon0, lat0)
+    s.p_grid_dx, s.p_grid_dy = float(dx), float(dy)
+    proj = project_data(s.data, s.p_lon0, s.p_lat0)
+    ap = auto_params(int(np.ptp(proj[:, 0]) / dx) + 1, int(np.ptp(proj[:, 1]) / dy) + 1, dx, dy)
+    for k in AUTO_KEYS:
+        if k in ap:
+            s[f'p_{k}'] = ap[k]
+
+def load_area():
+    """Crop to the rectangle enclosing the box or shape (plus buffer), or restore all."""
+    s = st.session_state
+    mode = s.x['mode']
+    if mode == 'Full dataset':
+        s.data = s.full
+    else:
+        with tempfile.TemporaryDirectory(dir=s.workdir) as tmp:
+            region = make_region(mode, s.box, s.area_files, tmp)
+        text = s.x['buffer'].strip()
+        margin = float(text) if text else (region.auto_buffer_km() if mode == 'Shapefile' else 0.0)
+        if margin < 0:
+            raise ValueError('Buffer cannot be negative.')
+        s.data = region.clip(s.full, margin)
+        log(f'Loaded {len(s.data)} of {len(s.full)} points, buffer {margin:.1f} km')
+    prepare_data()
+
+def subset(res, mask):
+    n = len(res['zb'])
+    out = {k: (v[mask] if isinstance(v, np.ndarray) and len(v) == n else v) for k, v in res.items()}
+    out['spectra'] = [row for row, m in zip(res['spectra'], mask) if m]
+    out['idx'] = np.arange(1, n + 1)[mask]
+    out['nr'] = int(mask.sum())
+    return out
+
+def shown(res, flag='inside'):
+    """Apply the 'only inside shapefile' choice."""
+    if st.session_state.x[flag] and st.session_state.get('shapes'):
+        return subset(res, in_shapes(res['lonlat']))
+    return res
+
 def stem(meth):
     r=st.session_state.results[meth]
     return f"{meth.lower()}_B{'auto' if r.get('B_array') is not None else format(float(r['B_used']),'g').replace('.','-')}"
@@ -4854,7 +4904,7 @@ def to_csv(header,rows):
 
 def results_csv(meth):
     """Same columns and number formats as the desktop CSV."""
-    r,p=st.session_state.results[meth],params()
+    r,p=shown(st.session_state.results[meth],'inside_export'),params()
     zb=np.nan_to_num(r['zb'])
     g,gu,q,qu=gradient_and_heatflow(r['zb'],r['zbu'],p)
     inside=in_shapes(r['lonlat'])
@@ -4870,12 +4920,12 @@ def results_csv(meth):
             f"{g[i]:.4g}" if ok else '0',f"{gu[i]:.4g}" if ok else 'nan',
             f"{q[i]:.2f}" if ok else 'nan',f"{qu[i]:.4g}" if ok else 'nan',f"{B:.1f}",
             *[f"{r[k][i]:.4f}" for k in ('zt_misfit','zt_r2','z0_misfit','z0_r2')],
-            f"{vf:.4f}",i+1,int(inside[i])])
+            f"{vf:.4f}",r['idx'][i] if 'idx' in r else i+1,int(inside[i])])
     return to_csv(head,rows)
 
 def sensitivity_csvs(z,meth):
     s,p=st.session_state,params()
-    r,name,m=s.results[meth],stem(meth),meth.lower()
+    r,name,m=shown(s.results[meth],'inside_export'),stem(meth),meth.lower()
     good=r['zb'][r['zb']>0]
     if len(good):
         zm=float(np.median(good))
@@ -4891,10 +4941,14 @@ def sensitivity_csvs(z,meth):
     t=s.sens.get('Taper Sensitivity')
     if meth=='WFT' and t:
         inside=in_shapes(t['lonlat'])
-        vf=void_fraction_series(t['lonlat'],p['wft_winsize']*s.ctx['dx']/2)
+        number=np.arange(1,len(inside)+1)
+        if s.x['inside_export'] and s.get('shapes'):
+            t={k:t[k][inside] for k in ('lonlat','zb_u','zb_t','delta')}
+            number,inside=number[inside],inside[inside]
+        vf=void_values(t['lonlat'],p['wft_winsize']*s.ctx['dx']/2,s.ctx['void'])
         z.writestr(f'{name}_Sen_Taper.csv',to_csv(
             ['lon','lat','zb_untappered_km','zb_tapered_km','delta_km','void_fraction','Spectrum_Index','InShapefile'],
-            [[f'{a:.6f}',f'{c:.6f}',f"{t['zb_u'][i]:.3f}",f"{t['zb_t'][i]:.3f}",f"{t['delta'][i]:.3f}",f'{vf[i]:.4f}',i+1,int(inside[i])]
+            [[f'{a:.6f}',f'{c:.6f}',f"{t['zb_u'][i]:.3f}",f"{t['zb_t'][i]:.3f}",f"{t['delta'][i]:.3f}",f'{vf[i]:.4f}',number[i],int(inside[i])]
              for i,(a,c) in enumerate(t['lonlat'])]))
 
 def hist_rows(res):
@@ -5025,31 +5079,31 @@ def handle(ev):
                 with tempfile.TemporaryDirectory(dir=s.workdir) as tmp:
                     ext = os.path.splitext(files[0].name)[1].lower()
                     s.data, s.col_names = load_data(save_uploads(files[:1], tmp, 'data')[ext])
-                s.loaded_name, s.ctx, s.results, s.gridded, s.sens = files[0].name, None, {}, {}, {}
+                s.full, s.loaded_name = s.data, files[0].name
                 log(f'Loaded {files[0].name}: {len(s.data)} points')
-                # Same start-up settings as the desktop _open_file
-                lon0, lat0 = (s.data[:, :2].min(0) + s.data[:, :2].max(0)) / 2
-                s.p_lon0, s.p_lat0 = round(float(lon0), 4), round(float(lat0), 4)
-                dx, dy = estimate_grid_spacing(s.data, lon0, lat0)
-                s.p_grid_dx, s.p_grid_dy = float(dx), float(dy)
-                proj = project_data(s.data, s.p_lon0, s.p_lat0)
-                nx = int(np.ptp(proj[:, 0]) / s.p_grid_dx) + 1
-                ny = int(np.ptp(proj[:, 1]) / s.p_grid_dy) + 1
-                ap = auto_params(nx, ny, s.p_grid_dx, s.p_grid_dy)
-                for k in AUTO_KEYS:
-                    if k in ap:
-                        s[f'p_{k}'] = ap[k]
+                lo, hi = s.full[:, :2].min(0), s.full[:, :2].max(0)
+                s.x.update(x0=f'{lo[0]:.4f}', x1=f'{hi[0]:.4f}', y0=f'{lo[1]:.4f}', y1=f'{hi[1]:.4f}')
+                if s.area_files:
+                    s.x['mode'] = 'Shapefile'
+                else:
+                    s.x['mode'] = 'Full dataset'
+                s.analysis_mode = s.x['mode']
+                load_area()
             elif kind == 'area':
                 s.shapes = read_shapes(files)
                 s.area_files = files
-                s.x['mode'] = s.analysis_mode = 'Shapefile' if ev.get('restrict') else 'Full dataset'
-                if ev.get('restrict'):
-                    s.ctx, s.results, s.gridded, s.sens = None, {}, {}, {}
-                log(f'Shapefile: {len(s.shapes)} feature(s); ' + ('analysis inside shape only - run Auto-Optimise'
-                    if ev.get('restrict') else 'overlay only'))
+                s.x['inside'] = False
+                if s.data is not None and not s.results:
+                    s.x['mode'] = s.analysis_mode = 'Shapefile'
+                    load_area()
+                elif s.results:
+                    log('Shapefile attached; results unchanged. You can show or export only the points inside it.')
+                else:
+                    log('Shapefile ready; open the data to load its rectangle.')
             elif kind == 'void':
                 s.void_shapes = read_shapes(files)
                 s.void_files = files
+                s.results, s.gridded, s.sens = {}, {}, {}
             elif kind == 'preset':
                 apply_preset(json.load(files[0]))
             elif kind == 'assess':
@@ -5066,8 +5120,17 @@ def handle(ev):
         elif a == 'remove':
             s[f'{arg}_files'] = ()
             s['shapes' if arg == 'area' else 'void_shapes'] = []
-            if arg == 'area':
-                s.analysis_mode = s.x['mode'] = 'Full dataset'
+            if arg == 'void':
+                s.results, s.gridded, s.sens = {}, {}, {}
+            else:
+                s.x['inside'] = False
+                if s.x['mode'] == 'Shapefile' and s.data is not None:
+                    s.x['mode'] = s.analysis_mode = 'Full dataset'
+                    load_area()
+        elif a == 'load':
+            if s.get('full') is None:
+                raise ValueError('Open a data file first.')
+            load_area()
         elif a == 'grid':
             do_grid()
         elif a == 'optimise':
@@ -5103,7 +5166,7 @@ def handle(ev):
         elif a == 'preset_save':
             send_file('cpd_preset.json', json.dumps(params(), indent=2).encode())
         elif a == 'stats':
-            res = s.results[s.x['method']]
+            res = shown(s.results[s.x['method']])
             send_file(f"hist_stats_{s.x['method']}.csv", to_csv(HIST_COLS, hist_rows(res)).encode())
         elif a == 'void_shp':
             with tempfile.TemporaryDirectory(dir=s.workdir) as tmp:
@@ -5122,8 +5185,7 @@ def handle(ev):
             if not s.results:
                 raise ValueError('Run Auto-Optimise first.')
             if arg == 'ALL':
-                s.bundle = full_export()
-                log('Download is ready: use the button at the top of the page.')
+                send_file('cpd_results.zip', full_export())
                 return
             if arg == 'ZIP':
                 send_file('cpd_results.zip', results_zip())
@@ -5139,9 +5201,9 @@ def handle(ev):
 
 
 def send_file(name, blob):
-    s = st.session_state
-    s.download = {'id': s.get('download', {}).get('id', 0) + 1, 'name': name,
-                  'b64': base64.b64encode(blob).decode()}
+    """Offer a file through Streamlit's own download button (a real click)."""
+    st.session_state.bundle = (name, blob)
+    log(f'{name} is ready: click the Save button at the top of the page.')
 
 
 def apply_preset(preset):
@@ -5165,6 +5227,7 @@ def plots():
     s, out = st.session_state, {}
     p, meth = params(), s.x['method']
     res = s.results.get(meth)
+    view = shown(res) if res else None
     if s.data is not None:
         fig, ax = new_fig()
         d = s.data[::max(1, len(s.data) // 50000)]
@@ -5174,7 +5237,12 @@ def plots():
     if s.ctx is not None:
         out['Grid'] = png(overlay(map_figure((s.ctx['grid'], *s.ctx['extents']), 'Gridded Magnetic Anomaly (nT)', 'nT')))
     if s.gridded.get(meth):
-        out['CPD'] = png(overlay(map_figure(s.gridded[meth], 'Curie-Point Depth (km)')))
+        grid, *ext = s.gridded[meth]
+        if s.x['inside'] and s.get('shapes'):
+            XX, YY = np.meshgrid(np.linspace(*ext[:2], grid.shape[1]), np.linspace(*ext[2:], grid.shape[0]))
+            ll_grid = inverse_project(np.column_stack([XX.ravel(), YY.ravel()]), s.ctx['lon0'], s.ctx['lat0'])
+            grid = np.where(in_shapes(ll_grid).reshape(grid.shape), grid, np.nan)
+        out['CPD'] = png(overlay(map_figure((grid, *ext), 'Curie-Point Depth (km)')))
     if res:
         i = max(0, min(s.x['win'], len(res['zb']) - 1))
         s.x['win'] = i
@@ -5188,15 +5256,15 @@ def plots():
             gx.invert_yaxis()
         gx.set(title='Steady-State 1D Geotherm', xlabel='Temperature (°C)', ylabel='Depth (km)')
         out['Spectra'] = png(fig)
-        ok = np.isfinite(res['zb']) & (res['zb'] > 0)
-        ll, zb = res['lonlat'][ok], res['zb'][ok]
+        ok = np.isfinite(view['zb']) & (view['zb'] > 0)
+        ll, zb = view['lonlat'][ok], view['zb'][ok]
         if len(zb):
             fig, ax = new_fig()
             fig.colorbar(ax.scatter(ll[:, 0], ll[:, 1], c=zb, cmap='RdBu_r', s=15), ax=ax, label='km')
             ax.set(title=f'Curie-Point Depth Cpd (km) - {meth}', xlabel='Lon', ylabel='Lat')
             out['Points'] = png(overlay(fig))
         if len(zb) > 1:
-            fig = hist_figure(res, meth)
+            fig = hist_figure(view, meth)
             out['Histogram'] = png(fig)
         if s.ref is not None and len(zb):
             from scipy.interpolate import griddata
@@ -5252,11 +5320,11 @@ except Exception as ex:
     log(f'Plot error: {ex}')
 ctx = s.ctx
 if s.get('bundle'):
-    st.download_button('⬇ Save cpd_results.zip (CSVs, histograms, all spectra)', s.bundle,
-                       'cpd_results.zip', 'application/zip', on_click='ignore', type='primary')
+    name, blob = s.bundle
+    st.download_button(f'⬇ Save {name}', blob, name, on_click='ignore', type='primary')
 component(key='ui', on_event_change=lambda: handle(st.session_state.ui.event), data={
     'fields': {**params(), **s.x}, 'plots': images, 'log': '\n'.join(s.log[-80:]), 'url': APP_URL,
-    'download': s.get('download'),
+    'has_shape': bool(s.get('shapes')) and bool(s.results),
     'last': max(0, len(s.results.get(s.x['method'], {}).get('zb', [])) - 1),
     'shape': ', '.join(f.name for f in s.area_files) or 'No shapefile loaded',
     'void': ', '.join(f.name for f in s.void_files) or 'No void shape',

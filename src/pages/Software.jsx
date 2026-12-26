@@ -17,10 +17,10 @@ const softwareTools = [
       'Mean removal, 2D spectrum, radial average, and line fits',
       'Sweep across all window positions to map Curie-point depth',
     ],
-    url: '',
-    embedUrl: '',
+    url: 'https://osagie-yqqzpfhndqvnbp3nulkfrg.streamlit.app/',
+    embedUrl: 'https://osagie-yqqzpfhndqvnbp3nulkfrg.streamlit.app/?embed=true',
     wide: true,
-    note: 'Coming soon — deploy cpd_est_animate_web.py to Streamlit Community Cloud, then paste the app URL here.',
+    note: '',
   },
   {
     id: 'cpd-estimator',

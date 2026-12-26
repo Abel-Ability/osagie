@@ -4536,9 +4536,6 @@ def results_zip():
         for meth in st.session_state.results:
             z.writestr(f'{stem(meth)}.csv', results_csv(meth))
             sensitivity_csvs(z, meth)
-            if st.session_state.gridded.get(meth):
-                z.writestr(f'{stem(meth)}_map.png', as_png(map_figure(
-                    st.session_state.gridded[meth], f'{meth} CPD (km)', 'km')))
     return buf.getvalue()
 
 
@@ -4603,7 +4600,7 @@ export default function({data:d, parentElement:p, setTriggerValue:send}){
   const key=S.tab=='Sensitivities'?S.sub:S.tab, img=d.plots[key];
   let tools='';
   if(['Spectra','Points','CPD','Histogram'].includes(S.tab)) tools+='Method: '+pick('method',[['CWT','CWT'],['WFT','WFT']]);
-  if(S.tab=='Histogram') tools+=B('Stats CSV','stats')+`<label><input type="checkbox" data-k="inside" ${F.inside?'checked':''} style="width:auto">Only windows in shapefile (all tabs)</label>`;
+  if(S.tab=='Histogram') tools+=B('Stats CSV','stats')+`<label><input type="checkbox" data-k="inside" ${F.inside?'checked':''} style="width:auto">Only windows in shapefile (Points and CPD)</label>`;
   if(S.tab=='Spectra') tools+=B('◀ Prev','step',-1)+I('Window #:','win')+`<span>of 0–${d.last}</span>`+B('Next ▶','step',1)+B('Apply','refresh');
   if(S.tab=='Sensitivities') tools+=subs.map(s=>B(s,'sub',s)).join('')+(S.sub=='Qs Sensitivity'?'':S.sub=='Validation'?B('Load reference CSV...','pick','ref'):B('Run','sens',S.sub));
   root.innerHTML=`<div class="row bar">${M('File',open)}${M('Run',B('Run CWT','run','CWT')+B('Run WFT','run','WFT')+B('Run Both','run','BOTH'))}${M('Presets',B('Load Preset...','pick','preset')+B('Save Current...','preset_save')+B('Nigeria (dmag)','preset','Nigeria (dmag)'))}${M('Tools',B('Export Void Mask Shapefile...','void_shp')+B('Void Assessment on CSV...','pick','assess'))}${M('View',tabs.map(t=>B(t,'tab',t)).join(''))}</div>
@@ -4612,9 +4609,9 @@ export default function({data:d, parentElement:p, setTriggerValue:send}){
   <div class="main"><div class="side">
   ${box('Gridding &amp; Projection',row(I('dx:','grid_dx'),I('dy:','grid_dy'),I('lon0:','lon0'),I('lat0:','lat0'))+row(I('Alt:','altitude'),pick('grid_method',[['mincurv','MinCurv'],['gmt','RBF']]),B('Grid Data','grid'),d.grid)+(F.grid_method=='gmt'?row(I('Tension (-T):','gmt_tension'),I('Grid spacing (-I):','gmt_interp')):''))}
   ${box('Analysis Area',row(pick('mode',['Full dataset','Lon/lat range','Shapefile'].map(v=>[v,v])),I('Max void','max_void'),I('Buffer km (blank=auto)','buffer'),B('Load Area','load'))+(F.mode=='Lon/lat range'?row(I('Min lon','x0'),I('Max lon','x1'),I('Min lat','y0'),I('Max lat','y1')):''))}
-  ${box('Survey Info &amp; Optimisation',row(I('β value (1-6):','opt_beta'),B('Auto-Optimise Parameters','optimise'),B('⬇ Download All Results','export','ALL')))}
+  ${box('Survey Info &amp; Optimisation',row(I('β value (1-6):','opt_beta'),B('Auto-Optimise Parameters','optimise'),B('⬇ Download All Images','export','ALL')))}
   ${box('Spectral Methods &amp; Lsfit',`<div class="two"><div><b>CWT</b>${row(I('Centre Wavenumber:','cwt_wvn0'))}${row(I('Voice:','cwt_voice'))}${row(I('Step:','cwt_dist'),I('β:','cwt_B'))}${row(I('Z0 min:','cwt_z0_kmin'),I('max:','cwt_z0_kmax'))}${row(I('Zt min:','cwt_zt_kmin'),I('max:','cwt_zt_kmax'))}${B('Run CWT','run','CWT')}</div>
-  <div><b>WFT</b>${row(I('Window Size:','wft_winsize'),I('Step:','wft_step'))}${row(I('dw (1/km):','wft_dw'))}${row(I('wmax (1/km):','wft_wmax'))}${row(I('Z0:','wft_z0_kmin'),I('–','wft_z0_kmax'),I('β:','B'))}${row(I('Zt:','wft_zt_kmin'),I('–','wft_zt_kmax'))}${row(`<label><input type="checkbox" data-k="auto_beta" ${F.auto_beta?'checked':''} style="width:auto">Auto-β</label>`)}${B('Run WFT','run','WFT')}</div></div>`+row(B('Run Both','run','BOTH'),B('Export CWT','export','CWT'),B('Export WFT','export','WFT'),B('Export ZIP','export','ZIP'),`<a href="${d.url}" target="_blank">Full app</a>`))}
+  <div><b>WFT</b>${row(I('Window Size:','wft_winsize'),I('Step:','wft_step'))}${row(I('dw (1/km):','wft_dw'))}${row(I('wmax (1/km):','wft_wmax'))}${row(I('Z0:','wft_z0_kmin'),I('–','wft_z0_kmax'),I('β:','B'))}${row(I('Zt:','wft_zt_kmin'),I('–','wft_zt_kmax'))}${row(`<label><input type="checkbox" data-k="auto_beta" ${F.auto_beta?'checked':''} style="width:auto">Auto-β</label>`)}${B('Run WFT','run','WFT')}</div></div>`+row(B('Run Both','run','BOTH'),B('Export CWT','export','CWT'),B('Export WFT','export','WFT'),B('Export All CSV','export','ZIP'),`<a href="${d.url}" target="_blank">Full app</a>`))}
   ${box('Geotherm Parameters',row(I('Ts','mg_Ts'),I('Tc','mg_Tc'),I('A','mg_A'),I('D','mg_D'),I('k','mg_k')))}
   ${box('Log','<pre></pre>')}</div>
   <div class="book"><div class="row tabs">${tabs.map(t=>`<button class="${t==S.tab?'on':''}" data-a="tab" data-x="${t}">${t}</button>`).join('')}</div>
@@ -4827,9 +4824,9 @@ def _draw_cpd_est_spectrum(self, ax, method, r, w, lp, wi, valid, B, eps=1e-30):
             ax.text(w[z0_i0:z0_i1][v][0], fv_plot[0], f'Z0={z0_val:.2f}  ',
                     fontsize=8, color='#c90076', va='bottom', ha='right')
 
-def draw_spectrum(ax, method, wi):
+def draw_spectrum(ax, method, wi, res=None):
     """Draw window wi (any row and column) exactly as the desktop does."""
-    r, p = st.session_state.results[method], params()
+    r, p = res or st.session_state.results[method], params()
     spec = r['spectra'][wi // r['nc']][wi % r['nc']]
     w, lp = spec['wavenumber'], spec['log_power']
     app = types.SimpleNamespace(params={k: types.SimpleNamespace(get=lambda v=v: v) for k, v in p.items()})
@@ -4845,7 +4842,7 @@ def prepare_data():
     s.p_lon0, s.p_lat0 = round(float(lon0), 4), round(float(lat0), 4)
     dx, dy = estimate_grid_spacing(s.data, lon0, lat0)
     s.p_grid_dx, s.p_grid_dy = float(dx), float(dy)
-    proj = project_data(s.data, s.p_lon0, s.p_lat0)
+    proj = project_data(s.data, float(np.median(s.data[:, 0])), float(np.median(s.data[:, 1])))
     ap = auto_params(int(np.ptp(proj[:, 0]) / dx) + 1, int(np.ptp(proj[:, 1]) / dy) + 1, dx, dy)
     for k in AUTO_KEYS:
         if k in ap:
@@ -4874,6 +4871,7 @@ def subset(res, mask):
     out['spectra'] = [row for row, m in zip(res['spectra'], mask) if m]
     out['idx'] = np.arange(1, n + 1)[mask]
     out['nr'] = int(mask.sum())
+    out['full'] = res.get('full', res)
     return out
 
 def shown(res, flag='inside'):
@@ -4951,7 +4949,14 @@ def sensitivity_csvs(z,meth):
             [[f'{a:.6f}',f'{c:.6f}',f"{t['zb_u'][i]:.3f}",f"{t['zb_t'][i]:.3f}",f"{t['delta'][i]:.3f}",f'{vf[i]:.4f}',number[i],int(inside[i])]
              for i,(a,c) in enumerate(t['lonlat'])]))
 
+def hist_data(res):
+    """Histograms and their statistics use only windows inside an uploaded shapefile."""
+    if st.session_state.get('shapes'):
+        return subset(res, in_shapes(res['lonlat']))
+    return res
+
 def hist_rows(res):
+    res=hist_data(res)
     p=params()
     zb,ll=res['zb'],res['lonlat']
     base=np.isfinite(zb)&(zb>0)
@@ -4971,6 +4976,7 @@ def hist_rows(res):
 HIST_COLS=['scope','n','mean','median','std','iqr','p10','p90','qs_mean']
 
 def hist_figure(res,meth):
+    res=hist_data(res)
     zb=res['zb'][np.isfinite(res['zb'])&(res['zb']>0)]
     mu,sd=zb.mean(),zb.std()
     lo,hi=max(0,mu-4*sd),mu+4*sd
@@ -4982,7 +4988,8 @@ def hist_figure(res,meth):
     a1.axvline(mu,color='black',ls='--',label=f'mean={mu:.1f} km')
     a1.axvline(np.median(zb),color='gray',ls=':',label=f'median={np.median(zb):.1f} km')
     test=f', skew={stats.skew(zb):.3f}, SW p={stats.shapiro(zb[:5000])[1]:.4f}' if len(zb)>2 else ''
-    a1.set(title=f'{meth} CPD Distribution\nn={len(zb)}, mean={mu:.1f} +/- {sd:.1f} km{test}',xlabel='CPD (km)',ylabel='Frequency')
+    a1.set(title=f"{meth} CPD Distribution{' (inside shapefile)' if st.session_state.get('shapes') else ''}\n"
+           f'n={len(zb)}, mean={mu:.1f} +/- {sd:.1f} km{test}',xlabel='CPD (km)',ylabel='Frequency')
     a1.legend(fontsize=8)
     stats.probplot(zb,plot=a2)
     a2.set_title(f'{meth} Q-Q Plot')
@@ -5022,19 +5029,60 @@ def read_shapes(files):
 
 
 def full_export():
-    """CSVs and CPD maps, plus histograms and every window spectrum."""
-    buf = io.BytesIO(results_zip())
+    """Images ZIP; limited to the shapefile if 'inside only' was chosen."""
+    s = st.session_state
+    if not (s.x['inside_export'] and s.get('shapes')):
+        return image_zip()
+    keep = s.results, s.sens, s.x['inside']
+    p = params()
+    try:
+        masks = {m: in_shapes(r['lonlat']) for m, r in s.results.items()}
+        if not any(m.any() for m in masks.values()):
+            raise ValueError('No windows inside the shapefile.')
+        s.results = {m: subset(r, masks[m]) for m, r in keep[0].items() if masks[m].any()}
+        s.x['inside'] = True
+        sens = {}
+        for name, data in keep[1].items():
+            if name == 'Beta Sensitivity':
+                sens[name] = beta_sweep(s.results, data['betas'], p['altitude'])
+            elif name == 'Beta Stability':
+                sens[name] = beta_stability(s.results, 3.0, 4.0, p['altitude'])
+            else:
+                m = in_shapes(data['lonlat'])
+                sens[name] = {k: v[m] for k, v in data.items()}
+        s.sens = sens
+        return image_zip()
+    finally:
+        s.results, s.sens, s.x['inside'] = keep
+
+
+def image_zip():
+    """PNG only: CPD maps, histograms, sensitivity plots and every spectrum."""
+    buf = io.BytesIO()
     results = st.session_state.results
+    full = {m: r.get('full', r) for m, r in results.items()}
     total, done = sum(len(r['zb']) for r in results.values()), 0
     bar = st.progress(0.0, 'Preparing download...')
-    with zipfile.ZipFile(buf, 'a') as z:
+    with zipfile.ZipFile(buf, 'w') as z:
+        for name, img in plots().items():
+            if any(word in name for word in ('Sensitivity', 'Stability', 'Validation')):
+                z.writestr(name.lower().replace(' ', '_') + '.png', base64.b64decode(img))
         for meth, res in results.items():
-            zb = res['zb'][np.isfinite(res['zb']) & (res['zb'] > 0)]
-            if len(zb) > 1:
+            if st.session_state.gridded.get(meth):
+                grid, *ext = st.session_state.gridded[meth]
+                if st.session_state.x['inside_export'] and st.session_state.get('shapes'):
+                    ctx = st.session_state.ctx
+                    XX, YY = np.meshgrid(np.linspace(*ext[:2], grid.shape[1]), np.linspace(*ext[2:], grid.shape[0]))
+                    ll = inverse_project(np.column_stack([XX.ravel(), YY.ravel()]), ctx['lon0'], ctx['lat0'])
+                    grid = np.where(in_shapes(ll).reshape(grid.shape), grid, np.nan)
+                z.writestr(f'{meth}_cpd_map.png', as_png(overlay(map_figure(
+                    (grid, *ext), f'{meth} CPD (km)', 'km'))))
+            hz = hist_data(res)['zb']
+            if (hz > 0).sum() > 1:
                 z.writestr(f'{meth}_histogram.png', as_png(hist_figure(res, meth)))
-            for wi in range(len(res['zb'])):
+            for wi in res.get('idx', np.arange(1, len(res['zb']) + 1)) - 1:
                 fig = Figure(figsize=(7, 5), dpi=100)
-                draw_spectrum(fig.add_subplot(111), meth, wi)
+                draw_spectrum(fig.add_subplot(111), meth, wi, full[meth])
                 fig.tight_layout()
                 img = io.BytesIO()
                 fig.savefig(img, format='png', dpi=100, bbox_inches='tight')
@@ -5132,7 +5180,7 @@ def handle(ev):
                 raise ValueError('Open a data file first.')
             load_area()
         elif a == 'grid':
-            do_grid()
+            do_grid(apply_auto=False)  # desktop keeps the parameters on screen
         elif a == 'optimise':
             if not 1 <= s.p_opt_beta <= 6:
                 raise ValueError('Beta must be between 1.0 and 6.0')
@@ -5185,10 +5233,10 @@ def handle(ev):
             if not s.results:
                 raise ValueError('Run Auto-Optimise first.')
             if arg == 'ALL':
-                send_file('cpd_results.zip', full_export())
+                send_file('images.zip', full_export())
                 return
             if arg == 'ZIP':
-                send_file('cpd_results.zip', results_zip())
+                send_file('csv_files.zip', results_zip())
             else:
                 send_file(f'{stem(arg)}.csv', results_csv(arg).encode())
         # As on the desktop, running both methods also runs the sensitivity tests
@@ -5263,8 +5311,8 @@ def plots():
             fig.colorbar(ax.scatter(ll[:, 0], ll[:, 1], c=zb, cmap='RdBu_r', s=15), ax=ax, label='km')
             ax.set(title=f'Curie-Point Depth Cpd (km) - {meth}', xlabel='Lon', ylabel='Lat')
             out['Points'] = png(overlay(fig))
-        if len(zb) > 1:
-            fig = hist_figure(view, meth)
+        if (hist_data(res)['zb'] > 0).sum() > 1:
+            fig = hist_figure(res, meth)
             out['Histogram'] = png(fig)
         if s.ref is not None and len(zb):
             from scipy.interpolate import griddata

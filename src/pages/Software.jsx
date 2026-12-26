@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { ExternalLink, FlaskConical, ArrowUpRight, Play, X, Loader2 } from 'lucide-react';
 import SectionHeading from '@/components/shared/SectionHeading';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
@@ -17,8 +17,9 @@ const softwareTools = [
       'WFT and CWT workflows with Auto-β',
       'ZIP download of CSV and map outputs',
     ],
-    url: 'https://osagie-hzemp5mweuc3dqxqx72wok.streamlit.app/',
-    embedUrl: 'https://osagie-hzemp5mweuc3dqxqx72wok.streamlit.app/?embed=true',
+    url: 'https://osagie-3t88jkkpasrnafmaqf6hr9.streamlit.app/',
+    embedUrl: 'https://osagie-3t88jkkpasrnafmaqf6hr9.streamlit.app/?embed=true',
+    wide: true,
     note: '',
   },
 ];
@@ -28,13 +29,19 @@ function SoftwareCard({ tool, index }) {
   const [showEmbed, setShowEmbed] = useState(false);
   const [embedLoading, setEmbedLoading] = useState(true);
 
+  useEffect(() => {
+    if (!showEmbed) return undefined;
+    const timer = setTimeout(() => setEmbedLoading(false), 8000);
+    return () => clearTimeout(timer);
+  }, [showEmbed]);
+
   return (
     <article
       ref={ref}
       id={tool.id}
       className={`bg-card border border-border rounded-xl p-6 sm:p-7 flex flex-col transition-all duration-700 hover:border-gold/40 hover:shadow-md ${
-        isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-      }`}
+        tool.wide ? 'md:col-span-2 xl:col-span-3' : ''
+      } ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
     >
       <div className="flex flex-wrap items-center gap-3 mb-4">
         <span className="font-heading text-sm font-bold tracking-widest text-gold">
@@ -96,9 +103,9 @@ function SoftwareCard({ tool, index }) {
 
       {showEmbed && tool.embedUrl && (
         <div className="mt-5 rounded-xl border border-border overflow-hidden bg-background">
-          <div className="relative w-full h-[70vh] min-h-[520px]">
+          <div className="relative w-full h-[85vh] min-h-[700px]">
             {embedLoading && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-card text-muted-foreground text-sm">
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-card/95 text-muted-foreground text-sm pointer-events-none">
                 <Loader2 className="w-6 h-6 text-gold animate-spin" />
                 <span>Loading app…</span>
               </div>
@@ -109,6 +116,7 @@ function SoftwareCard({ tool, index }) {
               className="w-full h-full border-0"
               loading="lazy"
               onLoad={() => setEmbedLoading(false)}
+              onError={() => setEmbedLoading(false)}
             />
           </div>
         </div>

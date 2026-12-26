@@ -5,6 +5,24 @@ import { useScrollReveal } from '@/hooks/useScrollReveal';
 
 const softwareTools = [
   {
+    id: 'cpd-animation',
+    name: 'How CPD-EST works',
+    status: 'How it works',
+    tagline: 'Animated walkthrough of Curie-point depth estimation.',
+    description:
+      'Three worked examples show mean removal, 2D spectrum, radial average, Zt fit, Z0 fit, and Zb = 2 × Z0 − Zt − altitude, then sweep all window positions across the map.',
+    features: [
+      'Windowed Fourier Transform (WFT) worked example',
+      'Continuous Wavelet Transform (CWT) worked example',
+      'Mean removal, 2D spectrum, radial average, and line fits',
+      'Sweep across all window positions to map Curie-point depth',
+    ],
+    url: '',
+    embedUrl: '',
+    wide: true,
+    note: 'Coming soon — deploy cpd_est_animate_web.py to Streamlit Community Cloud, then paste the app URL here.',
+  },
+  {
     id: 'cpd-estimator',
     name: 'CPD Estimator',
     status: 'In development',

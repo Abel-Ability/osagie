@@ -4322,7 +4322,7 @@ DEFAULTS = {
     'cwt_z0_kmin': 0, 'cwt_z0_kmax': 0, 'cwt_zt_kmin': 0, 'cwt_zt_kmax': 0,
     'wft_winsize': 0, 'wft_step': 0, 'wft_dw': 0.0, 'wft_wmax': 0.0,
     'wft_z0_kmin': 0, 'wft_z0_kmax': 0, 'wft_zt_kmin': 0, 'wft_zt_kmax': 0,
-    'B': 3.0, 'auto_beta': True,
+    'B': 3.0, 'auto_beta': False,
     'mg_Ts': 32.0, 'mg_Tc': 580.0, 'mg_A': 2.5, 'mg_D': 10.0, 'mg_k': 2.5,
     'max_void': 0.5,
 }
@@ -4465,7 +4465,8 @@ def do_grid(apply_auto=True):
                 grid_method=p['grid_method'], dx=p['grid_dx'], dy=p['grid_dy'],
                 lon0=p['lon0'], lat0=p['lat0'], tension=p['gmt_tension'],
                 interp=p['gmt_interp'] if p['grid_method'] == 'gmt' else None,
-                max_void=p['max_void'], void=void)
+                max_void=p['max_void'], void=void,
+                buffer_km=float(st.session_state.x['buffer']) if st.session_state.x['buffer'].strip() else None)
         st.session_state.ctx = ctx
         ny, nx = ctx['grid'].shape
         log(f'Grid ({p["grid_method"]}): {nx}x{ny}')
@@ -4525,29 +4526,14 @@ def reset_all():
 
 
 def results_zip():
-    """Build a ZIP of per-method CSV (with gradient/Qs columns) and map PNGs."""
     buf = io.BytesIO()
-    p = params()
-    header = ('Lon,Lat,Zt_km,Zt_unc,Z0_km,Z0_unc,Zb_km,Zb_unc,'
-              'Gradient_degC_per_km,Gradient_unc_degC_per_km,Qs_mW_per_m2,Qs_unc_mW_per_m2')
     with zipfile.ZipFile(buf, 'w') as z:
-        for meth, res in st.session_state.results.items():
-            ll = res['lonlat']
-            grad, grad_unc, qs, qs_unc = gradient_and_heatflow(res['zb'], res['zbu'], p)
-            cols = [ll[:, 0], ll[:, 1], res['zt'], res['ztu'], res['z0'],
-                    res['z0u'], res['zb'], res['zbu'], grad, grad_unc, qs, qs_unc]
-            hdr = header
-            if res['void_fraction'] is not None:
-                cols.append(res['void_fraction'])
-                hdr += ',void_fraction'
-            table = np.column_stack(cols)
-            csv = io.StringIO()
-            np.savetxt(csv, table, delimiter=',', header=hdr, comments='', fmt='%.6f')
-            z.writestr(f'cpd_{meth}.csv', csv.getvalue())
+        for meth in st.session_state.results:
+            z.writestr(f'{stem(meth)}.csv', results_csv(meth))
+            sensitivity_csvs(z, meth)
             if st.session_state.gridded.get(meth):
-                z.writestr(f'cpd_{meth}_map.png',
-                           as_png(map_figure(st.session_state.gridded[meth],
-                                             f'{meth} CPD (km)', 'km')))
+                z.writestr(f'{stem(meth)}_map.png', as_png(map_figure(
+                    st.session_state.gridded[meth], f'{meth} CPD (km)', 'km')))
     return buf.getvalue()
 
 
@@ -4612,14 +4598,15 @@ export default function({data:d, parentElement:p, setTriggerValue:send}){
   const key=S.tab=='Sensitivities'?S.sub:S.tab, img=d.plots[key];
   let tools='';
   if(['Spectra','Points','CPD','Histogram'].includes(S.tab)) tools+='Method: '+pick('method',[['CWT','CWT'],['WFT','WFT']]);
+  if(S.tab=='Histogram') tools+=B('Stats CSV','stats');
   if(S.tab=='Spectra') tools+=B('◀ Prev','step',-1)+I('Window #:','win')+`<span>of 0–${d.last}</span>`+B('Next ▶','step',1)+B('Apply','refresh');
   if(S.tab=='Sensitivities') tools+=subs.map(s=>B(s,'sub',s)).join('')+(S.sub=='Qs Sensitivity'?'':S.sub=='Validation'?B('Load reference CSV...','pick','ref'):B('Run','sens',S.sub));
-  root.innerHTML=`<div class="row bar">${M('File',open)}${M('Run',B('Run CWT','run','CWT')+B('Run WFT','run','WFT')+B('Run Both','run','BOTH'))}${M('View',tabs.map(t=>B(t,'tab',t)).join(''))}</div>
+  root.innerHTML=`<div class="row bar">${M('File',open)}${M('Run',B('Run CWT','run','CWT')+B('Run WFT','run','WFT')+B('Run Both','run','BOTH'))}${M('Presets',B('Load Preset...','pick','preset')+B('Save Current...','preset_save')+B('Nigeria (dmag)','preset','Nigeria (dmag)'))}${M('Tools',B('Export Void Mask Shapefile...','void_shp')+B('Void Assessment on CSV...','pick','assess'))}${M('View',tabs.map(t=>B(t,'tab',t)).join(''))}</div>
   <div class="row bar">${open}${B('Upload Shapefile','pick','area')}<span>${d.shape}</span><label><input type="checkbox" data-k="show_shape" ${F.show_shape?'checked':''} style="width:auto">Show</label>${B('Remove','remove','area')}${B('Upload Void Shape','pick','void')}<span>${d.void}</span>${B('Remove Void','remove','void')}
   ${M('Sensitivities ▾',subs.map(s=>B(s,'goto',s)).join(''))}${B('Reset','reset')}<span style="flex:1"></span>${B(F.dark?'Light Mode':'Dark Mode','theme')}</div>
   <div class="main"><div class="side">
   ${box('Gridding &amp; Projection',row(I('dx:','grid_dx'),I('dy:','grid_dy'),I('lon0:','lon0'),I('lat0:','lat0'))+row(I('Alt:','altitude'),pick('grid_method',[['mincurv','MinCurv'],['gmt','RBF']]),B('Grid Data','grid'),d.grid)+(F.grid_method=='gmt'?row(I('Tension (-T):','gmt_tension'),I('Grid spacing (-I):','gmt_interp')):''))}
-  ${box('Analysis Area',row(pick('mode',['Full dataset','Lon/lat range','Shapefile'].map(v=>[v,v])),I('Max void','max_void'))+(F.mode=='Lon/lat range'?row(I('Min lon','x0'),I('Max lon','x1'),I('Min lat','y0'),I('Max lat','y1')):''))}
+  ${box('Analysis Area',row(pick('mode',['Full dataset','Lon/lat range','Shapefile'].map(v=>[v,v])),I('Max void','max_void'),I('Buffer km (blank=auto)','buffer'))+(F.mode=='Lon/lat range'?row(I('Min lon','x0'),I('Max lon','x1'),I('Min lat','y0'),I('Max lat','y1')):''))}
   ${box('Survey Info &amp; Optimisation',row(I('β value (1-6):','opt_beta'),B('Auto-Optimise Parameters','optimise'),B('⬇ Download All Results','export','ALL')))}
   ${box('Spectral Methods &amp; Lsfit',`<div class="two"><div><b>CWT</b>${row(I('Centre Wavenumber:','cwt_wvn0'))}${row(I('Voice:','cwt_voice'))}${row(I('Step:','cwt_dist'),I('β:','cwt_B'))}${row(I('Z0 min:','cwt_z0_kmin'),I('max:','cwt_z0_kmax'))}${row(I('Zt min:','cwt_zt_kmin'),I('max:','cwt_zt_kmax'))}${B('Run CWT','run','CWT')}</div>
   <div><b>WFT</b>${row(I('Window Size:','wft_winsize'),I('Step:','wft_step'))}${row(I('dw (1/km):','wft_dw'))}${row(I('wmax (1/km):','wft_wmax'))}${row(I('Z0:','wft_z0_kmin'),I('–','wft_z0_kmax'),I('β:','B'))}${row(I('Zt:','wft_zt_kmin'),I('–','wft_zt_kmax'))}${row(`<label><input type="checkbox" data-k="auto_beta" ${F.auto_beta?'checked':''} style="width:auto">Auto-β</label>`)}${B('Run WFT','run','WFT')}</div></div>`+row(B('Run Both','run','BOTH'),B('Export CWT','export','CWT'),B('Export WFT','export','WFT'),B('Export ZIP','export','ZIP'),`<a href="${d.url}" target="_blank">Full app</a>`))}
@@ -4649,7 +4636,7 @@ export default function({data:d, parentElement:p, setTriggerValue:send}){
 """
 
 EXTRA = {'dark': False, 'method': 'CWT', 'win': 0, 'mode': 'Full dataset',
-         'show_shape': True, 'x0': '', 'x1': '', 'y0': '', 'y1': ''}
+         'show_shape': True, 'buffer': '', 'x0': '', 'x1': '', 'y0': '', 'y1': ''}
 
 
 # ---- spectrum drawing copied from cpd_est.py ----
@@ -4845,12 +4832,108 @@ def draw_spectrum(ax, method, wi):
     _draw_cpd_est_spectrum(app, ax, method, r, w, lp, wi, lp > -9990, p['B'])
 
 
-def hist_figure(zb):
-    fig = Figure(figsize=(8, 7))
-    a1, a2 = fig.subplots(2, 1)
-    a1.hist(zb, bins=30)
-    a1.set(title='CPD Distribution Histogram', xlabel='CPD (km)')
-    stats.probplot(zb, plot=a2)
+def stem(meth):
+    r=st.session_state.results[meth]
+    return f"{meth.lower()}_B{'auto' if r.get('B_array') is not None else format(float(r['B_used']),'g').replace('.','-')}"
+
+def in_shapes(lonlat):
+    from matplotlib.path import Path
+    m=np.zeros(len(lonlat),bool)
+    for shp in st.session_state.get('shapes',[]):
+        if len(shp.points)>=3:
+            m|=Path(np.asarray(shp.points,float)[:,:2]).contains_points(lonlat)
+    return m
+
+def to_csv(header,rows):
+    import csv
+    f=io.StringIO()
+    w=csv.writer(f)
+    w.writerow(header)
+    w.writerows(rows)
+    return f.getvalue()
+
+def results_csv(meth):
+    """Same columns and number formats as the desktop CSV."""
+    r,p=st.session_state.results[meth],params()
+    zb=np.nan_to_num(r['zb'])
+    g,gu,q,qu=gradient_and_heatflow(r['zb'],r['zbu'],p)
+    inside=in_shapes(r['lonlat'])
+    head='Lon Lat Zt Zt_unc Z0 Z0_unc Zb Zb_unc Gradient_degC_per_km Gradient_unc_degC_per_km Qs_mW_per_m2 Qs_unc_mW_per_m2 B Zt_misfit Zt_R2 Z0_misfit Z0_R2 void_fraction Spectrum_Index InShapefile'.split()
+    rows=[]
+    for i,z in enumerate(zb):
+        ok=z>0
+        B=r['B_array'][i] if r.get('B_array') is not None else r['B_used']
+        vf=r['void_fraction'][i] if r.get('void_fraction') is not None else np.nan
+        rows.append([f"{r['lonlat'][i,0]:.6f}",f"{r['lonlat'][i,1]:.6f}",
+            f"{r['zt'][i]:.2f}",f"{r['ztu'][i]:.4f}",f"{r['z0'][i]:.2f}",f"{r['z0u'][i]:.4f}",
+            f"{z:.2f}",f"{r['zbu'][i]:.4f}",
+            f"{g[i]:.4g}" if ok else '0',f"{gu[i]:.4g}" if ok else 'nan',
+            f"{q[i]:.2f}" if ok else 'nan',f"{qu[i]:.4g}" if ok else 'nan',f"{B:.1f}",
+            *[f"{r[k][i]:.4f}" for k in ('zt_misfit','zt_r2','z0_misfit','z0_r2')],
+            f"{vf:.4f}",i+1,int(inside[i])])
+    return to_csv(head,rows)
+
+def sensitivity_csvs(z,meth):
+    s,p=st.session_state,params()
+    r,name,m=s.results[meth],stem(meth),meth.lower()
+    good=r['zb'][r['zb']>0]
+    if len(good):
+        zm=float(np.median(good))
+        q=sensitivity_heatflow(zm,p['mg_Ts'],p['mg_Tc'],p['mg_A'],p['mg_D'],p['mg_k'])
+        keys=['param','base','minus','plus','dqs_minus','dqs_plus','rel_minus','rel_plus']
+        z.writestr(f'{name}_Sen_Qs.csv',to_csv(
+            ['param','base','minus','plus','dqs_minus_mW_per_m2','dqs_plus_mW_per_m2','rel_minus_pct','rel_plus_pct','zb_median_km','qs_ref_mW_per_m2'],
+            [[d[k] for k in keys[:4]]+[f'{d[k]:.4f}' for k in keys[4:]]+[f'{zm:.3f}',f"{q['reference']:.4f}"] for d in q['results']]))
+    betas=np.unique(np.round(np.append(np.arange(1.5,4.51,0.25),r['B_used']),4))
+    b=beta_sweep({meth:r},betas,p['altitude'])
+    z.writestr(f'{name}_Sen_B.csv',to_csv(['beta',f'{m}_mean_km',f'{m}_median_km'],
+        [[f'{v:g}',f"{b[meth]['mean'][i]:.3f}",f"{b[meth]['median'][i]:.3f}"] for i,v in enumerate(betas)]))
+    t=s.sens.get('Taper Sensitivity')
+    if meth=='WFT' and t:
+        inside=in_shapes(t['lonlat'])
+        vf=void_fraction_series(t['lonlat'],p['wft_winsize']*s.ctx['dx']/2)
+        z.writestr(f'{name}_Sen_Taper.csv',to_csv(
+            ['lon','lat','zb_untappered_km','zb_tapered_km','delta_km','void_fraction','Spectrum_Index','InShapefile'],
+            [[f'{a:.6f}',f'{c:.6f}',f"{t['zb_u'][i]:.3f}",f"{t['zb_t'][i]:.3f}",f"{t['delta'][i]:.3f}",f'{vf[i]:.4f}',i+1,int(inside[i])]
+             for i,(a,c) in enumerate(t['lonlat'])]))
+
+def hist_rows(res):
+    p=params()
+    zb,ll=res['zb'],res['lonlat']
+    base=np.isfinite(zb)&(zb>0)
+    groups=[('Overall',base)]
+    for i,shp in enumerate(st.session_state.get('shapes',[])):
+        if len(shp.points)>=3:
+            from matplotlib.path import Path
+            groups.append((f'Feature {i+1}',base&Path(np.asarray(shp.points,float)[:,:2]).contains_points(ll)))
+    rows=[]
+    for name,mask in groups:
+        if mask.any():
+            d=summarise_values(zb[mask])
+            qs=[sensitivity_heatflow(v,p['mg_Ts'],p['mg_Tc'],p['mg_A'],p['mg_D'],p['mg_k'])['reference'] for v in zb[mask]]
+            rows.append([name,d['n']]+[fmt_num(d[k]) for k in ('mean','median','std','iqr','p10','p90')]+[f'{np.nanmean(qs):.3f}'])
+    return rows
+
+HIST_COLS=['scope','n','mean','median','std','iqr','p10','p90','qs_mean']
+
+def hist_figure(res,meth):
+    zb=res['zb'][np.isfinite(res['zb'])&(res['zb']>0)]
+    mu,sd=zb.mean(),zb.std()
+    lo,hi=max(0,mu-4*sd),mu+4*sd
+    fig=Figure(figsize=(8,10))
+    a1,a2,a3=fig.subplots(3,1,gridspec_kw={'height_ratios':[3,3,1]})
+    a1.hist(zb,bins=np.linspace(lo,hi,25),color='#2c7bb6',edgecolor='white')
+    x=np.linspace(lo,hi,200)
+    a1.plot(x,stats.norm.pdf(x,mu,sd)*len(zb)*(hi-lo)/25,'k-',label='Normal fit')
+    a1.axvline(mu,color='black',ls='--',label=f'mean={mu:.1f} km')
+    a1.axvline(np.median(zb),color='gray',ls=':',label=f'median={np.median(zb):.1f} km')
+    test=f', skew={stats.skew(zb):.3f}, SW p={stats.shapiro(zb[:5000])[1]:.4f}' if len(zb)>2 else ''
+    a1.set(title=f'{meth} CPD Distribution\nn={len(zb)}, mean={mu:.1f} +/- {sd:.1f} km{test}',xlabel='CPD (km)',ylabel='Frequency')
+    a1.legend(fontsize=8)
+    stats.probplot(zb,plot=a2)
+    a2.set_title(f'{meth} Q-Q Plot')
+    a3.axis('off')
+    a3.table(cellText=hist_rows(res)[:8],colLabels=HIST_COLS,loc='center')
     fig.tight_layout()
     return fig
 
@@ -4894,7 +4977,7 @@ def full_export():
         for meth, res in results.items():
             zb = res['zb'][np.isfinite(res['zb']) & (res['zb'] > 0)]
             if len(zb) > 1:
-                z.writestr(f'{meth}_histogram.png', as_png(hist_figure(zb)))
+                z.writestr(f'{meth}_histogram.png', as_png(hist_figure(res, meth)))
             for wi in range(len(res['zb'])):
                 fig = Figure(figsize=(7, 5), dpi=100)
                 draw_spectrum(fig.add_subplot(111), meth, wi)
@@ -4967,6 +5050,16 @@ def handle(ev):
             elif kind == 'void':
                 s.void_shapes = read_shapes(files)
                 s.void_files = files
+            elif kind == 'preset':
+                apply_preset(json.load(files[0]))
+            elif kind == 'assess':
+                with tempfile.TemporaryDirectory(dir=s.workdir) as tmp:
+                    res = assess_voids_from_csv(save_uploads(files[:1], tmp, 'assess')['.csv'])
+                if res is None:
+                    raise ValueError('No void_fraction column found in the file.')
+                text = format_void_report(res)
+                log(text)
+                send_file('void_report.txt', text.encode())
             else:
                 s.ref = np.loadtxt(files[0], delimiter=',', skiprows=1)
                 log('Reference model loaded')
@@ -5005,6 +5098,26 @@ def handle(ev):
                 s.sens[arg] = beta_sweep(s.results, np.arange(1.5, 4.51, 0.25), p['altitude'])
             else:
                 s.sens[arg] = beta_stability(s.results, 3.0, 4.0, p['altitude'])
+        elif a == 'preset':
+            apply_preset(DEFAULT_PRESETS[arg])
+        elif a == 'preset_save':
+            send_file('cpd_preset.json', json.dumps(params(), indent=2).encode())
+        elif a == 'stats':
+            res = s.results[s.x['method']]
+            send_file(f"hist_stats_{s.x['method']}.csv", to_csv(HIST_COLS, hist_rows(res)).encode())
+        elif a == 'void_shp':
+            with tempfile.TemporaryDirectory(dir=s.workdir) as tmp:
+                gmt = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'void_polygons.gmt')
+                if not os.path.exists(gmt):
+                    gmt = shape_path(s.void_files, tmp, 'void')
+                if not gmt or not gmt.lower().endswith('.gmt'):
+                    raise ValueError('Upload a .gmt void file first (Upload Void Shape).')
+                export_shapefile(os.path.join(tmp, 'void_polygons.shp'), gmt)
+                buf = io.BytesIO()
+                with zipfile.ZipFile(buf, 'w') as z:
+                    for ext in ('shp', 'shx', 'dbf'):
+                        z.write(os.path.join(tmp, f'void_polygons.{ext}'), f'void_polygons.{ext}')
+            send_file('void_polygons.zip', buf.getvalue())
         elif a == 'export':
             if not s.results:
                 raise ValueError('Run Auto-Optimise first.')
@@ -5012,15 +5125,30 @@ def handle(ev):
                 s.bundle = full_export()
                 log('Download is ready: use the button at the top of the page.')
                 return
-            blob = results_zip()
-            name = 'cpd_results.zip'
-            if arg != 'ZIP':
-                name = f'cpd_{arg}.csv'
-                blob = zipfile.ZipFile(io.BytesIO(blob)).read(name)
-            s.download = {'id': s.get('download', {}).get('id', 0) + 1, 'name': name,
-                          'b64': base64.b64encode(blob).decode()}
+            if arg == 'ZIP':
+                send_file('cpd_results.zip', results_zip())
+            else:
+                send_file(f'{stem(arg)}.csv', results_csv(arg).encode())
+        # As on the desktop, running both methods also runs the sensitivity tests
+        if s.results.keys() >= {'WFT', 'CWT'} and (a == 'optimise' or (a == 'run' and arg == 'BOTH')):
+            p = params()
+            s.sens['Beta Sensitivity'] = beta_sweep(s.results, np.arange(1.5, 4.51, 0.25), p['altitude'])
+            s.sens['Taper Sensitivity'] = taper_sensitivity(s.ctx, p, s.log)
     except Exception as ex:
         log(f'Error: {ex}')
+
+
+def send_file(name, blob):
+    s = st.session_state
+    s.download = {'id': s.get('download', {}).get('id', 0) + 1, 'name': name,
+                  'b64': base64.b64encode(blob).decode()}
+
+
+def apply_preset(preset):
+    for k, v in preset.items():
+        if k in DEFAULTS:
+            st.session_state[f'p_{k}'] = cast(v, DEFAULTS[k])
+    log('Preset loaded.')
 
 
 def png(fig):
@@ -5068,7 +5196,7 @@ def plots():
             ax.set(title=f'Curie-Point Depth Cpd (km) - {meth}', xlabel='Lon', ylabel='Lat')
             out['Points'] = png(overlay(fig))
         if len(zb) > 1:
-            fig = hist_figure(zb)
+            fig = hist_figure(res, meth)
             out['Histogram'] = png(fig)
         if s.ref is not None and len(zb):
             from scipy.interpolate import griddata

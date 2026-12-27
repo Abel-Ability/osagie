@@ -261,9 +261,12 @@ export function fetchCmsTutorialVideos() {
 }
 
 export function fetchCmsGallery() {
-  return fetchCmsTab('Gallery').then(items =>
-    items.filter(isActive).map(normalizeGalleryImage)
-  );
+  return fetchCmsTab('Gallery').then(items => {
+    const list = items.filter(isActive).map(normalizeGalleryImage);
+    return list.length > 0
+      ? list
+      : localGalleryImages.filter(isActive).map(normalizeGalleryImage);
+  });
 }
 
 export function fetchCmsTraining() {

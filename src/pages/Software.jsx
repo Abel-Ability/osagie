@@ -21,7 +21,7 @@ const softwareTools = [
     embedMinHeight: '480px',
     status: 'How it works',
     autoOpen: true,
-    hideActions: true,
+    hideActions: false,
   },
   {
     id: 'cpd-estimator',

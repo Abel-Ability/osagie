@@ -28,6 +28,7 @@ function GalleryCard({ img, onClick }) {
           <img
             src={img.src}
             alt={img.title}
+            referrerPolicy="no-referrer"
             onError={() => setFailed(true)}
             className="block w-full h-auto transition-transform duration-500 sm:group-hover:scale-110"
             loading="lazy"
@@ -181,6 +182,7 @@ export default function Gallery() {
               <img
               src={currentImage.src}
               alt={currentImage.title}
+              referrerPolicy="no-referrer"
               className="max-w-full max-h-[75vh] object-contain mx-auto rounded-lg"
               draggable="false" />
               {/* Lightbox watermark */}

@@ -9,8 +9,7 @@ const softwareTools = [
     name: 'How CPD-EST works',
     status: 'How it works',
     tagline: 'Animated walkthrough of Curie-point depth estimation.',
-    description:
-      'Three worked examples show mean removal, 2D spectrum, radial average, Zt fit, Z0 fit, and Zb = 2 × Z0 − Zt − altitude, then sweep all window positions across the map.',
+    description: '',
     features: [
       'Windowed Fourier Transform (WFT) worked example',
       'Continuous Wavelet Transform (CWT) worked example',
@@ -21,6 +20,9 @@ const softwareTools = [
     embedUrl: 'https://osagie-czxudmfgnndqsgtwjacvry.streamlit.app/?embed=true',
     wide: true,
     note: '',
+    embedScale: 0.8,
+    embedHeight: '568px',
+    embedMinHeight: '480px',
   },
   {
     id: 'cpd-estimator',
@@ -78,7 +80,7 @@ function SoftwareCard({ tool, index }) {
 
       <h2 className="text-display-sm font-bold mb-2">{tool.name}</h2>
       {tool.tagline && <p className="text-sm sm:text-base text-foreground/90 mb-3">{tool.tagline}</p>}
-      <p className="text-sm text-muted-foreground leading-relaxed">{tool.description}</p>
+      {tool.description && <p className="text-sm text-muted-foreground leading-relaxed">{tool.description}</p>}
 
       {tool.features?.length > 0 && (
         <ul className="mt-5 space-y-2">
@@ -121,17 +123,25 @@ function SoftwareCard({ tool, index }) {
 
       {showEmbed && tool.embedUrl && (
         <div className="mt-5 rounded-xl border border-border overflow-hidden bg-background">
-          <div className="relative w-full h-[85vh] min-h-[700px]">
+          <div
+            className="relative w-full overflow-hidden"
+            style={{ height: tool.embedHeight || '85vh', minHeight: tool.embedMinHeight || '700px' }}
+          >
             {embedLoading && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-card/95 text-muted-foreground text-sm pointer-events-none">
+              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-card/95 text-muted-foreground text-sm pointer-events-none">
                 <Loader2 className="w-6 h-6 text-gold animate-spin" />
-                <span>Loading app…</span>
+                <span>Loading app.</span>
               </div>
             )}
             <iframe
               src={tool.embedUrl}
               title={tool.name}
-              className="w-full h-full border-0"
+              className="border-0 absolute top-0 left-0 origin-top-left"
+              style={tool.embedScale ? {
+                width: `${100 / tool.embedScale}%`,
+                height: `${100 / tool.embedScale}%`,
+                transform: `scale(${tool.embedScale})`,
+              } : { width: '100%', height: '100%' }}
               loading="lazy"
               onLoad={() => setEmbedLoading(false)}
               onError={() => setEmbedLoading(false)}

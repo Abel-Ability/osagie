@@ -123,16 +123,47 @@ export function isActive(item) {
   return text === 'yes' || text === 'true' || text === '1';
 }
 
+/** Featured is opt-in: an empty or unknown value means no. */
+export function isFeatured(item) {
+  const value = item ? item.Featured : undefined;
+  if (value === undefined || value === null || value === '') return false;
+  if (typeof value === 'boolean') return value;
+  const text = String(value).trim().toLowerCase();
+  return text === 'yes' || text === 'true' || text === '1';
+}
+
+function splitList(raw) {
+  return raw ? String(raw).split(/[;,|]/).map(s => s.trim()).filter(Boolean) : [];
+}
+
 export function normalizeSoftwareTool(item) {
   return {
     id: item.Id || String(item.Title || '').replace(/\s+/g, '-').toLowerCase(),
     name: item.Title || item.title || '',
     url: item.URL || item.url || '',
     description: item.Content || item.content || '',
-    features: item.Notes ? String(item.Notes).split(/[;,|]/).map(s => s.trim()).filter(Boolean) : [],
+    features: splitList(item.Notes),
     videoUrl: item.Image || item.image || '',
+    featured: isFeatured(item),
     active: isActive(item),
   };
+}
+
+export function normalizeAdminApp(item) {
+  return {
+    id: item.Id || String(item.Title || '').replace(/\s+/g, '-').toLowerCase(),
+    name: item.Title || item.title || '',
+    description: item.Content || item.content || '',
+    roles: splitList(item.Notes),
+    url: item.URL || item.url || '',
+    active: isActive(item),
+  };
+}
+
+export function fetchCmsAdminApps() {
+  return fetchCmsTab('Admin_Apps').then(items =>
+    items.filter(isActive).map(normalizeAdminApp).filter(app => app.name && app.url)
+  );
 }
 
 export function normalizeTutorialVideo(item) {
@@ -151,6 +182,7 @@ export function normalizeGalleryImage(item) {
     src: item.URL || item.url || '',
     category: item.Category || item.category || 'Other',
     subcategory: item.Notes || item.notes || '',
+    featured: isFeatured(item),
     active: isActive(item),
   };
 }
@@ -178,6 +210,7 @@ export function normalizePublication(item) {
     download: item.URL || item.url || '',
     tag: item.Category || item.category || 'Other',
     abstract: item.Abstract || item.content || item.description || '',
+    featured: isFeatured(item),
     active: isActive(item),
   };
 }
@@ -280,6 +313,19 @@ export function useSiteContent(page, section) {
   }, [page, section]);
 
   return { data, loaded };
+}
+
+/**
+ * Site_Content rows for one page/section, merged over a defaults object.
+ * An empty cell in the sheet keeps the default text.
+ */
+export function useTextMap(page, section, defaults) {
+  const { data, loaded } = useSiteContent(page, section);
+  const values = { ...defaults };
+  Object.keys(defaults).forEach(key => {
+    if (data[key]) values[key] = data[key];
+  });
+  return { values, loaded };
 }
 
 export function normalizeQualification(item) {

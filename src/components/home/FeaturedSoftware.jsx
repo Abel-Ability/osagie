@@ -9,7 +9,9 @@ import { DEFAULT_HOME_TOOLS } from '@/lib/site-content-defaults';
 
 export default function FeaturedSoftware() {
   const tools = useCmsItems('Software_Tools', normalizeSoftwareTool, softwareTools);
-  const featured = tools.slice(0, 3);
+  // Featured rows win; otherwise the first three tools.
+  const chosen = tools.filter(tool => tool.featured);
+  const featured = (chosen.length ? chosen : tools).slice(0, 3);
   const { data: content } = useSiteContent('home', 'tools');
   const heading = content.heading || DEFAULT_HOME_TOOLS.heading;
   const subtitle = content.subtitle || DEFAULT_HOME_TOOLS.subtitle;

@@ -1,79 +1,22 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Mail, Phone, Globe, Send, CheckCircle, Copy, CreditCard, Bitcoin, Upload } from 'lucide-react';
+import { Mail, Phone, Globe, Send, CheckCircle, CreditCard, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useToast } from '@/components/ui/use-toast';
 import AcademicProfileLinks from '@/components/shared/AcademicProfileLinks';
 import { submitFormSpark } from '@/lib/formspark';
-import { trainingProgrammes } from '@/lib/publications-data';
-import { useSiteContent } from '@/lib/cms-client';
+import { trainingProgrammes as localTrainingProgrammes } from '@/lib/publications-data';
+import { useSiteContent, useCmsItems, normalizeTrainingProgramme } from '@/lib/cms-client';
 import { DEFAULT_CONTACT } from '@/lib/site-content-defaults';
-import { QRCodeSVG } from 'qrcode.react';
-import { useScrollReveal } from '@/hooks/useScrollReveal';
 import { uploadFile, isConfigured } from '@/lib/file-upload';
 
 const CONTACT_FORM_ID = 'r8P1mA59S';
 const PAYMENT_FORM_ID = 'JR6d7xQE8';
 
-const cryptoPayments = [
-  { coin: "USDT", network: "TRC20 (Tron)", address: "TDt3878oad85DEAMQWMS3n3U6gQ2netYgq", color: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" },
-  { coin: "Bitcoin (BTC)", network: "Bitcoin Network", address: "13AukfzT8EehBjvp9sLED2nskK3Qq7u1JR", color: "bg-orange-500/10 text-orange-600 dark:text-orange-400" },
-  { coin: "Ethereum (ETH)", network: "ERC20", address: "0xf40c67b93d15238e45a302809c4bbd9f8020503b", color: "bg-blue-500/10 text-blue-600 dark:text-blue-400" },
-  { coin: "DOGE", network: "BEP20", address: "0xf40c67b93d15238e45a302809c4bbd9f8020503b", color: "bg-yellow-500/10 text-yellow-600 dark:text-yellow-400" }
-];
-
-function CryptoCard({ crypto }) {
-  const { toast } = useToast();
-  const { ref, isVisible } = useScrollReveal();
-
-  const copyAddress = () => {
-    navigator.clipboard.writeText(crypto.address);
-    toast({ title: "Address Copied!", description: `${crypto.coin} wallet address copied to clipboard.` });
-  };
-
-  const truncated = crypto.address.length > 20
-    ? `${crypto.address.slice(0, 10)}...${crypto.address.slice(-8)}`
-    : crypto.address;
-
-  return (
-    <div
-      ref={ref}
-      className={`bg-card border border-border rounded-xl p-5 hover:border-gold/40 transition-all duration-500 ${
-        isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-      }`}
-    >
-      <div className="flex items-center gap-3 mb-4">
-        <div className={`w-10 h-10 rounded-full flex items-center justify-center ${crypto.color}`}>
-          <Bitcoin className="w-5 h-5" />
-        </div>
-        <div>
-          <h4 className="font-semibold text-sm">{crypto.coin}</h4>
-          <span className="text-xs text-muted-foreground">{crypto.network}</span>
-        </div>
-      </div>
-      <div className="bg-muted rounded-lg p-3 flex items-center gap-2 mb-3">
-        <code className="text-xs font-mono flex-1 break-all">{truncated}</code>
-        <button onClick={copyAddress} className="p-1.5 rounded-md hover:bg-background transition-colors shrink-0" aria-label="Copy address">
-          <Copy className="w-4 h-4 text-gold" />
-        </button>
-      </div>
-      <div className="w-full py-3 rounded-lg bg-white border border-border flex items-center justify-center">
-        <QRCodeSVG
-          value={crypto.address}
-          size={128}
-          level="M"
-          includeMargin
-          aria-label={`${crypto.coin} wallet QR code`}
-        />
-      </div>
-    </div>
-  );
-}
 
 const serviceOptions = [
   "GIS & Mapping", "Geophysical Surveys", "Data Analytics", "Consultancy",
@@ -106,6 +49,7 @@ export default function Contact() {
   const [pPaymentFile, setPPaymentFile] = useState(null);
   const [pUploading, setPUploading] = useState(false);
 
+  const trainingProgrammes = useCmsItems('Training', normalizeTrainingProgramme, localTrainingProgrammes);
   const { data: content } = useSiteContent('contact');
   const heading = content.heading || DEFAULT_CONTACT.heading;
   const subtitle = content.subtitle || DEFAULT_CONTACT.subtitle;

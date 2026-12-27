@@ -21,7 +21,9 @@ export default function FeaturedGallery() {
     return () => { active = false; };
   }, []);
 
-  const featured = images;
+  // Featured rows win; otherwise show every active map.
+  const chosen = images.filter(img => img.featured);
+  const featured = chosen.length ? chosen : images;
 
   return (
     <FeaturedCarousel

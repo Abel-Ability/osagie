@@ -18,6 +18,7 @@ import {
   updateServiceRequestStatus,
 } from '@/lib/admin-auth';
 import { useAdminAuth } from '@/context/AdminAuthContext';
+import { fetchCmsAdminApps } from '@/lib/cms-client';
 import SectionHeading from '@/components/shared/SectionHeading';
 import CmsEditor from '@/components/admin/CmsEditor';
 import SiteContentEditor from '@/components/admin/SiteContentEditor';
@@ -777,7 +778,16 @@ export default function Admin() {
   const [tab, setTab] = useState('apps');
   const [activeApp, setActiveApp] = useState(null);
   const [appLoading, setAppLoading] = useState(true);
+  const [apps, setApps] = useState(ADMIN_APPS);
   const iframeRef = useRef(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchCmsAdminApps().then(list => {
+      if (active && list.length > 0) setApps(list);
+    });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     if (!activeApp) return;
@@ -804,8 +814,8 @@ export default function Admin() {
 
   if (!isAuthenticated) return <LoginForm onSuccess={login} />;
 
-  const visibleApps = ADMIN_APPS
-    .filter(app => !app.roles || app.roles.includes(session.role))
+  const visibleApps = apps
+    .filter(app => !app.roles || app.roles.length === 0 || app.roles.includes(session.role))
     .sort((a, b) => a.name.localeCompare(b.name));
   const cmsTabs = [
     { id: 'announcements', label: 'Announcements', icon: Mail, tab: 'Announcements' },

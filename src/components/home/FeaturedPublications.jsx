@@ -30,7 +30,10 @@ export default function FeaturedPublications() {
     let active = true;
     fetchCmsPublications()
       .then(list => {
-        if (active && list.length > 0) setItems(sortByNewest(list));
+        if (!active || list.length === 0) return;
+        // Featured rows win; otherwise show the newest papers.
+        const featured = list.filter(p => p.featured);
+        setItems(sortByNewest(featured.length ? featured : list));
       })
       .catch(() => {});
     return () => { active = false; };

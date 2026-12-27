@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { publications, researchAreas } from '@/lib/publications-data';
+import { publications } from '@/lib/publications-data';
 import { BOOK_CHAPTERS } from '@/lib/about-data';
-import { fetchCmsPublications, useSiteContent } from '@/lib/cms-client';
+import { fetchCmsPublications, useSiteContent, useTextMap } from '@/lib/cms-client';
 import {
   doiUrl,
   downloadCitationFile,
@@ -14,7 +14,7 @@ import {
 import { renderAuthors, isLeadAuthor } from '@/components/publications/AuthorsText';
 import ScholarCitationsChart from '@/components/publications/ScholarCitationsChart';
 import { fetchScholarMetrics, SCHOLAR_FALLBACK } from '@/lib/scholar-client';
-import { DEFAULT_HERO, DEFAULT_ABOUT, DEFAULT_CONTACT, DEFAULT_PUBLICATIONS_PAGE } from '@/lib/site-content-defaults';
+import { DEFAULT_HERO, DEFAULT_ABOUT, DEFAULT_CONTACT, DEFAULT_PUBLICATIONS_PAGE, DEFAULT_IDENTITY } from '@/lib/site-content-defaults';
 import abelPortrait from '@/assets/Abel_Osagie.jpeg';
 import AcademicProfileLinks from '@/components/shared/AcademicProfileLinks';
 import { Search, Download, ChevronDown, ChevronUp, BookOpen, Filter, Copy, RotateCcw, Mail, ExternalLink, Quote } from 'lucide-react';
@@ -54,7 +54,9 @@ export default function Publications() {
   const { data: contactContent } = useSiteContent('contact');
   const { data: headerContent } = useSiteContent('publications', 'header');
 
-  const siteName = heroContent.siteName || DEFAULT_HERO.siteName;
+  const { values: identity } = useTextMap('site', 'identity', DEFAULT_IDENTITY);
+  const photoUrl = identity.photoUrl || abelPortrait;
+  const siteName = heroContent.siteName || identity.fullName || DEFAULT_HERO.siteName;
   const institution = contactContent.institution || heroContent.institution || DEFAULT_HERO.institution;
   const email = contactContent.email || DEFAULT_CONTACT.email;
   const teachingDescription = aboutContent.teachingDescription || DEFAULT_ABOUT.teachingDescription;
@@ -98,6 +100,12 @@ export default function Publications() {
     pubs.forEach(p => { counts[p.tag] = (counts[p.tag] || 0) + 1; });
     return counts;
   }, [pubs]);
+
+  // Follows the Category values used in the Publications tab, so a new area appears here.
+  const researchAreas = useMemo(
+    () => ['All', ...new Set(pubs.map(p => p.tag).filter(Boolean))],
+    [pubs]
+  );
 
   const yearCounts = useMemo(() => {
     const counts = {};
@@ -168,8 +176,8 @@ export default function Publications() {
 
         <section className="bg-card border border-border rounded-2xl p-5 sm:p-7 flex flex-col sm:flex-row items-center sm:items-start gap-5">
           <img
-            src={abelPortrait}
-            alt={siteName}
+            src={photoUrl}
+            alt={identity.photoAlt || siteName}
             className="w-28 h-28 sm:w-32 sm:h-32 rounded-full object-cover border-4 border-gold/30 shadow-lg shrink-0"
           />
           <div className="flex-1 text-center sm:text-left min-w-0">

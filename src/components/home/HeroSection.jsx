@@ -4,8 +4,8 @@ import { BookOpen, Image, Briefcase, Mail } from 'lucide-react';
 import { motion } from 'framer-motion';
 import StarfieldWarp from '@/components/home/StarfieldWarp';
 import abelPortrait from '@/assets/Abel_Osagie.jpeg';
-import { useSiteContent } from '@/lib/cms-client';
-import { DEFAULT_HERO } from '@/lib/site-content-defaults';
+import { useSiteContent, useTextMap } from '@/lib/cms-client';
+import { DEFAULT_HERO, DEFAULT_IDENTITY, DEFAULT_HERO_BUTTONS } from '@/lib/site-content-defaults';
 
 function TypewriterText({ titles }) {
   const [titleIdx, setTitleIdx] = useState(0);
@@ -76,8 +76,11 @@ export default function HeroSection() {
   }, []);
 
   const { data: heroContent } = useSiteContent('home', 'hero');
+  const { values: identity } = useTextMap('site', 'identity', DEFAULT_IDENTITY);
+  const { values: buttons } = useTextMap('home', 'hero-buttons', DEFAULT_HERO_BUTTONS);
+  const photoUrl = identity.photoUrl || abelPortrait;
 
-  const siteName = heroContent.siteName || DEFAULT_HERO.siteName;
+  const siteName = heroContent.siteName || identity.fullName || DEFAULT_HERO.siteName;
   const institution = heroContent.institution || DEFAULT_HERO.institution;
   const titlesCsv = heroContent.titles || DEFAULT_HERO.titles;
   const titles = titlesCsv.split(';').map(t => t.trim()).filter(Boolean);
@@ -134,14 +137,14 @@ export default function HeroSection() {
                 className="relative w-40 h-40 sm:w-48 sm:h-48 md:w-64 md:h-64 rounded-full overflow-hidden border-4 border-gold/30 shadow-2xl bg-muted"
               >
                 <img
-                  src={abelPortrait}
+                  src={photoUrl}
                   alt=""
                   aria-hidden="true"
                   className="absolute inset-0 w-full h-full object-cover scale-110 blur-xl"
                 />
                 <img
-                  src={abelPortrait}
-                  alt={siteName}
+                  src={photoUrl}
+                  alt={identity.photoAlt || siteName}
                   className="relative w-full h-full object-contain"
                 />
               </div>
@@ -179,16 +182,16 @@ export default function HeroSection() {
             </p>
             <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center gap-3 pt-2 w-full">
               <Link to="/publications" className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-2.5 bg-gold text-white dark:text-navy font-semibold rounded-lg hover:bg-gold/90 transition-all text-sm hover-scale">
-                <BookOpen className="w-4 h-4" /> View Publications
+                <BookOpen className="w-4 h-4" /> {buttons.publications}
               </Link>
               <Link to="/gallery" className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-2.5 border border-border rounded-lg hover:border-gold hover:text-gold transition-all text-sm hover-scale">
-                <Image className="w-4 h-4" /> Explore Gallery
+                <Image className="w-4 h-4" /> {buttons.gallery}
               </Link>
               <Link to="/services" className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-2.5 border border-border rounded-lg hover:border-gold hover:text-gold transition-all text-sm hover-scale">
-                <Briefcase className="w-4 h-4" /> View Services
+                <Briefcase className="w-4 h-4" /> {buttons.services}
               </Link>
               <Link to="/contact" className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-2.5 border border-border rounded-lg hover:border-gold hover:text-gold transition-all text-sm hover-scale">
-                <Mail className="w-4 h-4" /> Contact Me
+                <Mail className="w-4 h-4" /> {buttons.contact}
               </Link>
             </div>
           </motion.div>

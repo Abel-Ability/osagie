@@ -4,6 +4,10 @@ import { cmsList, cmsAdd, cmsUpdate } from '@/lib/admin-auth';
 import { clearCmsCache } from '@/lib/cms-client';
 import { useToast } from '@/components/ui/use-toast';
 import {
+  DEFAULT_IDENTITY,
+  DEFAULT_NAV,
+  DEFAULT_HERO_BUTTONS,
+  DEFAULT_ABOUT_LABELS,
   DEFAULT_HERO,
   DEFAULT_STATS,
   DEFAULT_ABOUT,
@@ -93,6 +97,36 @@ const ABOUT_DEFAULTS = {
 
 const GROUPS = [
   {
+    title: 'Site — Name, Title and Photo',
+    page: 'site',
+    section: 'identity',
+    fields: [
+      simpleField(DEFAULT_IDENTITY, 'fullName', 'Full name', 'text', 'Shown on the About and Publications pages.'),
+      simpleField(DEFAULT_IDENTITY, 'roleLine', 'Job title', 'text', 'For example: Professor of Applied Geophysics.'),
+      simpleField(DEFAULT_IDENTITY, 'department', 'Department and institution'),
+      simpleField(DEFAULT_IDENTITY, 'photoUrl', 'Profile photo link', 'image', 'Paste a public image link that starts with https://. Leave empty to keep the photo in the code.'),
+      simpleField(DEFAULT_IDENTITY, 'photoAlt', 'Photo description (alt text)'),
+      simpleField(DEFAULT_IDENTITY, 'quote', 'Short quote'),
+    ],
+    note: 'The name uses the Home — Hero name when you set one there.',
+  },
+  {
+    title: 'Site — Menu Labels',
+    page: 'site',
+    section: 'nav',
+    fields: [
+      simpleField(DEFAULT_NAV, 'home', 'Home'),
+      simpleField(DEFAULT_NAV, 'about', 'About'),
+      simpleField(DEFAULT_NAV, 'publications', 'Publications'),
+      simpleField(DEFAULT_NAV, 'gallery', 'Gallery'),
+      simpleField(DEFAULT_NAV, 'software', 'Software'),
+      simpleField(DEFAULT_NAV, 'studentTools', 'Student Tools'),
+      simpleField(DEFAULT_NAV, 'services', 'Services'),
+      simpleField(DEFAULT_NAV, 'contact', 'Contact button'),
+    ],
+    note: 'These labels show in the top bar and the mobile menu.',
+  },
+  {
     title: 'Home — Hero',
     page: 'home',
     section: 'hero',
@@ -101,6 +135,17 @@ const GROUPS = [
       heroField('titles', 'Roles (typewriter titles)', 'text', 'Separate each role with a semicolon ( ; ).'),
       heroField('institution', 'Institution'),
       heroField('openingMessage', 'Opening message', 'textarea'),
+    ],
+  },
+  {
+    title: 'Home — Hero Buttons',
+    page: 'home',
+    section: 'hero-buttons',
+    fields: [
+      simpleField(DEFAULT_HERO_BUTTONS, 'publications', 'Publications button'),
+      simpleField(DEFAULT_HERO_BUTTONS, 'gallery', 'Gallery button'),
+      simpleField(DEFAULT_HERO_BUTTONS, 'services', 'Services button'),
+      simpleField(DEFAULT_HERO_BUTTONS, 'contact', 'Contact button'),
     ],
   },
   {
@@ -232,6 +277,39 @@ const GROUPS = [
       simpleField(ABOUT_BIO_DEFAULTS, 'storyParagraph3', 'Biography paragraph 3', 'textarea'),
     ],
     note: 'CV-based narrative shown at the top of the About page. Leave blank to use the document defaults.',
+  },
+  {
+    title: 'About — Section Headings',
+    page: 'about',
+    section: 'labels',
+    fields: [
+      simpleField(DEFAULT_ABOUT_LABELS, 'headline', 'Intro headline (typewriter)', 'text', 'The large line at the top of the About page.'),
+      simpleField(DEFAULT_ABOUT_LABELS, 'readWork', 'Intro button 1'),
+      simpleField(DEFAULT_ABOUT_LABELS, 'getInTouch', 'Intro button 2'),
+      simpleField(DEFAULT_ABOUT_LABELS, 'educationTitle', 'Education — heading'),
+      simpleField(DEFAULT_ABOUT_LABELS, 'educationLead', 'Education — lead text', 'textarea'),
+      simpleField(DEFAULT_ABOUT_LABELS, 'careerTitle', 'Career — heading'),
+      simpleField(DEFAULT_ABOUT_LABELS, 'careerLead', 'Career — lead text', 'textarea'),
+      simpleField(DEFAULT_ABOUT_LABELS, 'academicRank', 'Career — first label'),
+      simpleField(DEFAULT_ABOUT_LABELS, 'adminResponsibilities', 'Career — second label'),
+      simpleField(DEFAULT_ABOUT_LABELS, 'supervisionTitle', 'Supervision — heading'),
+      simpleField(DEFAULT_ABOUT_LABELS, 'supervisionLead', 'Supervision — lead text', 'textarea'),
+      simpleField(DEFAULT_ABOUT_LABELS, 'postgraduateSupervision', 'Supervision — first label'),
+      simpleField(DEFAULT_ABOUT_LABELS, 'internalExamination', 'Supervision — second label'),
+      simpleField(DEFAULT_ABOUT_LABELS, 'teachingTitle', 'Teaching — heading'),
+      simpleField(DEFAULT_ABOUT_LABELS, 'teachingLead', 'Teaching — lead text', 'textarea'),
+      simpleField(DEFAULT_ABOUT_LABELS, 'undergraduateCourses', 'Teaching — undergraduate label'),
+      simpleField(DEFAULT_ABOUT_LABELS, 'postgraduateCourses', 'Teaching — postgraduate label'),
+      simpleField(DEFAULT_ABOUT_LABELS, 'associations', 'Teaching — associations label'),
+      simpleField(DEFAULT_ABOUT_LABELS, 'researchInterests', 'Teaching — interests label'),
+      simpleField(DEFAULT_ABOUT_LABELS, 'selectInterest', 'Interests — empty hint'),
+      simpleField(DEFAULT_ABOUT_LABELS, 'serviceTitle', 'Service — heading'),
+      simpleField(DEFAULT_ABOUT_LABELS, 'serviceLead', 'Service — lead text', 'textarea'),
+      simpleField(DEFAULT_ABOUT_LABELS, 'conferences', 'Service — conferences label'),
+      simpleField(DEFAULT_ABOUT_LABELS, 'workshops', 'Service — workshops label'),
+      simpleField(DEFAULT_ABOUT_LABELS, 'appointments', 'Service — appointments label'),
+    ],
+    note: 'The lists under each heading are edited in the About Me groups below, or in their own tabs.',
   },
   {
     title: 'About Me — Additional Qualifications',
@@ -539,6 +617,28 @@ export default function SiteContentEditor({ token }) {
       );
     }
 
+    if (field.type === 'image') {
+      return (
+        <div key={k} className="space-y-1.5">
+          <label htmlFor={k} className="block text-sm font-medium">{field.title}</label>
+          <div className="flex items-center gap-3">
+            {value ? (
+              <img src={value} alt="" className="w-14 h-14 rounded-full object-cover border border-border shrink-0" />
+            ) : null}
+            <input
+              id={k}
+              type="text"
+              value={value || ''}
+              onChange={e => setValue(k, e.target.value)}
+              placeholder="https://…"
+              className={inputClass}
+            />
+          </div>
+          {field.hint && <p className="text-xs text-muted-foreground">{field.hint}</p>}
+        </div>
+      );
+    }
+
     if (field.type === 'stat') {
       const stat = value || { value: '', suffix: '', label: '' };
       const updateStat = patch => setValue(k, { ...stat, ...patch });
@@ -598,7 +698,7 @@ export default function SiteContentEditor({ token }) {
             <Layout className="w-5 h-5 text-gold" /> Site Content
           </h2>
           <p className="text-sm text-muted-foreground">
-            Edit the text shown on the Home, About, Services, Contact and Footer areas. Empty fields show the page default.
+            Edit the name, job title, photo, menu labels and the text shown on the Home, About, Services, Contact and Footer areas. Empty fields show the page default.
           </p>
         </div>
         <button

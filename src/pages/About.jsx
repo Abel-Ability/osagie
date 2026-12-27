@@ -7,6 +7,7 @@ import '@/styles/about-editorial.css';
 import AcademicProfileLinks from '@/components/shared/AcademicProfileLinks';
 import {
   useSiteContent,
+  useTextMap,
   useCmsItems,
   normalizeQualification,
   normalizeAssociation,
@@ -14,6 +15,8 @@ import {
 } from '@/lib/cms-client';
 import {
   DEFAULT_ABOUT,
+  DEFAULT_ABOUT_LABELS,
+  DEFAULT_IDENTITY,
   DEFAULT_QUALIFICATIONS,
   DEFAULT_ASSOCIATIONS,
   DEFAULT_INTERESTS,
@@ -116,7 +119,10 @@ export default function About() {
   const bioRef = useRef(null);
   const pcRef = useRef(null);
   const [typingIndex, setTypingIndex] = useState(0);
-  const headline = 'Geophysicist, educator and university leader.';
+  const { values: identity } = useTextMap('site', 'identity', DEFAULT_IDENTITY);
+  const { values: labels } = useTextMap('about', 'labels', DEFAULT_ABOUT_LABELS);
+  const photoUrl = identity.photoUrl || portrait;
+  const headline = labels.headline;
   useEffect(() => {
     const interval = setInterval(() => {
       setTypingIndex(prev => Math.min(prev + 1, headline.length));
@@ -270,14 +276,14 @@ export default function About() {
               <div className="ae-pc-in">
                 <div className="ae-pc-top">
                   <div className="ae-pc-photo">
-                    <img src={portrait} alt="" aria-hidden="true" className="ae-pc-photo-blur" />
-                    <img src={portrait} alt="Dr. Abel Uyimwen Osagie" className="ae-pc-photo-main" />
+                    <img src={photoUrl} alt="" aria-hidden="true" className="ae-pc-photo-blur" />
+                    <img src={photoUrl} alt={identity.photoAlt} className="ae-pc-photo-main" />
                   </div>
-                  <h2 className="ae-pc-name">Dr. Abel U. Osagie</h2>
-                  <p className="ae-pc-role">Associate Professor of Applied Geophysics<br />Department of Physics, University of Abuja</p>
+                  <h2 className="ae-pc-name">{identity.fullName}</h2>
+                  <p className="ae-pc-role">{identity.roleLine}<br />{identity.department}</p>
                 </div>
                 <div className="ae-pc-fold">
-                  <p className="ae-pc-quote">“A good life is one inspired by love and guided by knowledge”</p>
+                  <p className="ae-pc-quote">{identity.quote}</p>
                   <div className="ae-pc-stats">
                     <div><b>{String(qualifications.length + additionalQuals.length).padStart(2, '0')}</b><span>Degrees</span></div>
                     <div><b>{teachingYears}</b><span>Years teaching</span></div>
@@ -310,8 +316,8 @@ export default function About() {
               <motion.p style={{ delay: 0.35 }} dangerouslySetInnerHTML={{ __html: bioPara1 }} />
             </div>
             <motion.div className="ae-ctas" style={{ delay: 0.5 }}>
-              <Link to="/publications" className="ae-btn">Read his work <span>↘</span></Link>
-              <Link to="/contact" className="ae-btn">Get in touch <span>↘</span></Link>
+              <Link to="/publications" className="ae-btn">{labels.readWork} <span>↘</span></Link>
+              <Link to="/contact" className="ae-btn">{labels.getInTouch} <span>↘</span></Link>
             </motion.div>
           </div>
         </motion.section>
@@ -319,7 +325,7 @@ export default function About() {
         </div>
 
         <div className="ae-sections">
-        <Block id="education" index="02" col={1} title="Education" lead="Degrees and certificates from Benin City, Abuja, South Korea and Malaysia.">
+        <Block id="education" index="02" col={1} title={labels.educationTitle} lead={labels.educationLead}>
           <ul className="ae-list compact ae-tl">
             {qualifications.map((q, i) => (
               <li key={`q-${i}`}>
@@ -342,8 +348,8 @@ export default function About() {
           </ul>
         </Block>
 
-        <Block id="career" index="03" col={2} title="Career" lead="Teaching, leadership and service at the University of Abuja.">
-          <p className="ae-subhead">Academic rank</p>
+        <Block id="career" index="03" col={2} title={labels.careerTitle} lead={labels.careerLead}>
+          <p className="ae-subhead">{labels.academicRank}</p>
           <ul className="ae-list compact ae-tl">
             {workingExperience.map(item => (
               <li key={item.role}>
@@ -355,7 +361,7 @@ export default function About() {
               </li>
             ))}
           </ul>
-          <p className="ae-subhead">Administrative responsibilities</p>
+          <p className="ae-subhead">{labels.adminResponsibilities}</p>
           <ul className="ae-list compact ae-tl">
             {adminResponsibilities.map(item => (
               <li key={item.role}>
@@ -369,15 +375,15 @@ export default function About() {
           </ul>
         </Block>
 
-        <Block id="supervision" index="04" col={1} title="Supervision & Examination" lead="Postgraduate theses supervised and examined.">
-          <p className="ae-subhead">Postgraduate supervision</p>
+        <Block id="supervision" index="04" col={1} title={labels.supervisionTitle} lead={labels.supervisionLead}>
+          <p className="ae-subhead">{labels.postgraduateSupervision}</p>
           <ThesisGroups groups={postgraduateSupervision} />
-          <p className="ae-subhead">Internal examination</p>
+          <p className="ae-subhead">{labels.internalExamination}</p>
           <ThesisGroups groups={internalExamination} />
         </Block>
 
-        <Block id="teaching" index="05" col={2} title="Teaching & Associations" lead="Courses taught, professional membership and research interests.">
-          <p className="ae-subhead">Undergraduate courses</p>
+        <Block id="teaching" index="05" col={2} title={labels.teachingTitle} lead={labels.teachingLead}>
+          <p className="ae-subhead">{labels.undergraduateCourses}</p>
                     {Array.from({ length: Math.ceil(undergraduateCourses.length / 7) || 1 }, (_, r) => (
             <ol key={r} className="ae-qual ae-qual-nodate ae-qual-c7">
               {undergraduateCourses.slice(r * 7, r * 7 + 7).map(course => (
@@ -388,7 +394,7 @@ export default function About() {
               ))}
             </ol>
           ))}
-          <p className="ae-subhead">Postgraduate courses</p>
+          <p className="ae-subhead">{labels.postgraduateCourses}</p>
           <ol className={`ae-qual ae-qual-nodate ae-qual-c${postgraduateCourses.length || 1}`}>
             {postgraduateCourses.map(course => (
               <li key={course}>
@@ -397,7 +403,7 @@ export default function About() {
               </li>
             ))}
           </ol>
-          <p className="ae-subhead">Professional associations</p>
+          <p className="ae-subhead">{labels.associations}</p>
           <ol className={`ae-qual ae-qual-nodate ae-qual-c${associations.length || 1}`}>
             {associations.map((a, i) => (
               <li key={a.id || i}>
@@ -406,7 +412,7 @@ export default function About() {
               </li>
             ))}
           </ol>
-          <p className="ae-subhead">Research interests</p>
+          <p className="ae-subhead">{labels.researchInterests}</p>
           <ol className={`ae-qual ae-qual-nodate ae-qual-c${researchInterests.length || 1}`}>
             {researchInterests.map(interest => (
               <li key={interest.name}>
@@ -428,13 +434,13 @@ export default function About() {
             </motion.div>
           ) : (
             <motion.p className="ae-h-lead">
-              Select an interest above to read more.
+              {labels.selectInterest}
             </motion.p>
           )}
         </Block>
 
-        <Block id="service" index="06" col={1} title="Service & Committees" lead="Conferences, workshops and university appointments.">
-          <p className="ae-subhead">Conferences organised / attended</p>
+        <Block id="service" index="06" col={1} title={labels.serviceTitle} lead={labels.serviceLead}>
+          <p className="ae-subhead">{labels.conferences}</p>
           <ul className="ae-list compact ae-tl">
             {conferences.map((c, i) => (
               <li key={i}>
@@ -443,7 +449,7 @@ export default function About() {
               </li>
             ))}
           </ul>
-          <p className="ae-subhead">Workshops</p>
+          <p className="ae-subhead">{labels.workshops}</p>
           <ul className="ae-list compact ae-tl">
             {workshops.map((w, i) => (
               <li key={i}>
@@ -452,7 +458,7 @@ export default function About() {
               </li>
             ))}
           </ul>
-          <p className="ae-subhead">Community service — appointments</p>
+          <p className="ae-subhead">{labels.appointments}</p>
           {appointments.map(group => (
             <React.Fragment key={group.year}>
               <p className="ae-subhead">{group.year}</p>

@@ -6,8 +6,6 @@ import { X, ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
 import SectionHeading from '@/components/shared/SectionHeading';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
 
-const categories = ["All", "Africa", "Nigeria", "Malaysia", "Libya", "FCT/Abuja", "Global", "Seismology", "Geology", "Drainage", "Other"];
-
 function GalleryCard({ img, onClick }) {
   const { ref, isVisible } = useScrollReveal(0.1);
   return (
@@ -59,6 +57,16 @@ export default function Gallery() {
     });
     return () => { active = false; };
   }, []);
+
+  // Filter buttons follow the Category and Subcategory values used in the Gallery tab.
+  const categories = useMemo(() => {
+    const seen = new Set();
+    images.forEach(img => {
+      if (img.category) seen.add(img.category);
+      if (img.subcategory) seen.add(img.subcategory);
+    });
+    return ["All", ...seen];
+  }, [images]);
 
   const filtered = useMemo(() => {
     if (activeCategory === "All") return images;

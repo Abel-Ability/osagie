@@ -39,7 +39,7 @@ const TAB_ICONS = {
 };
 
 const DEFAULT_FORM = {
-  Id: '', Title: '', Content: '', Notes: '', URL: '', Active: true,
+  Id: '', Title: '', Content: '', Notes: '', URL: '', Active: true, Featured: false,
   Date: '', Category: '', Image: '', Year: '', Authors: '',
   Journal: '', Abstract: '', Degree: '', Field: '', Institution: '',
   Description: '', Icon: '', Level: '', Code: '',
@@ -60,6 +60,7 @@ const FIELD_CONFIG = {
     { key: 'Image', label: 'Image / Video URL', placeholder: 'Image URL / Video URL (optional)', type: 'text' },
     { key: 'Notes', label: 'Features', placeholder: 'Features (semicolon separated)', type: 'text' },
     { key: 'URL', label: 'URL', placeholder: 'Tool URL (optional)', type: 'text' },
+    { key: 'Featured', label: 'Show on Home page', type: 'checkbox' },
     { key: 'Active', label: 'Active / Visible', type: 'checkbox' },
   ],
   Courses: [
@@ -82,6 +83,7 @@ const FIELD_CONFIG = {
     { key: 'Abstract', label: 'Abstract', placeholder: 'Abstract', type: 'text', multiline: true },
     { key: 'URL', label: 'URL', placeholder: 'Download URL (optional)', type: 'text' },
     { key: 'DOI', label: 'DOI', placeholder: 'DOI URL (optional)', type: 'text' },
+    { key: 'Featured', label: 'Show on Home page', type: 'checkbox' },
     { key: 'Active', label: 'Active / Visible', type: 'checkbox' },
   ],
   Gallery: [
@@ -90,6 +92,7 @@ const FIELD_CONFIG = {
     { key: 'Category', label: 'Category', placeholder: 'Category (optional)', type: 'text' },
     { key: 'Notes', label: 'Subcategory', placeholder: 'Subcategory (optional)', type: 'text' },
     { key: 'URL', label: 'Image URL', placeholder: 'Image URL (optional)', type: 'text' },
+    { key: 'Featured', label: 'Show on Home page', type: 'checkbox' },
     { key: 'Active', label: 'Active / Visible', type: 'checkbox' },
   ],
   Training: [
@@ -209,11 +212,17 @@ export default function CmsEditor({ tab, token }) {
 
   const resetForm = () => setForm({ ...DEFAULT_FORM });
 
+  const toPayload = () => ({
+    ...form,
+    Active: form.Active ? 'yes' : 'no',
+    Featured: form.Featured ? 'yes' : 'no',
+  });
+
   const handleCreate = async (event) => {
     event.preventDefault();
     setCreating(true);
     await runAction(
-      () => cmsAdd(token, tab, { ...form, Active: form.Active ? 'yes' : 'no' }),
+      () => cmsAdd(token, tab, toPayload()),
       'Item created.'
     );
     setCreating(false);
@@ -254,7 +263,7 @@ export default function CmsEditor({ tab, token }) {
   const handleUpdate = async (event) => {
     event.preventDefault();
     await runAction(
-      () => cmsUpdate(token, tab, editingId, { ...form, Active: form.Active ? 'yes' : 'no' }),
+      () => cmsUpdate(token, tab, editingId, toPayload()),
       'Item updated.'
     );
     setEditingId(null);
@@ -460,12 +469,12 @@ export default function CmsEditor({ tab, token }) {
                                   setEditingId(item.Id);
                                   const formData = {};
                                   FIELD_CONFIG[tab].forEach(f => {
-                                    if (f.key !== 'Active') {
-                                      formData[f.key] = item[f.key] || '';
-                                    }
+                                    if (f.key === 'Active' || f.key === 'Featured') return;
+                                    formData[f.key] = item[f.key] || '';
                                   });
                                   formData.Active = item.Active === 'yes' || item.Active === true;
-                                  setForm(formData);
+                                  formData.Featured = item.Featured === 'yes' || item.Featured === true;
+                                  setForm(/** @type {any} */ (formData));
                                 }}
                                 title="Edit item"
                                 className="p-1.5 rounded-md border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"

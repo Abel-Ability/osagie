@@ -3,22 +3,26 @@ import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import ThemeToggle from './ThemeToggle';
-import { useSiteContent } from '@/lib/cms-client';
-import { DEFAULT_HERO } from '@/lib/site-content-defaults';
+import { useSiteContent, useTextMap } from '@/lib/cms-client';
+import { DEFAULT_HERO, DEFAULT_NAV, DEFAULT_IDENTITY } from '@/lib/site-content-defaults';
 
-const navLinks = [
-  { label: "Home", path: "/" },
-  { label: "About", path: "/about" },
-  { label: "Publications", path: "/publications" },
-  { label: "Gallery", path: "/gallery" },
-  { label: "Software", path: "/software" },
-  { label: "Student Tools", path: "/student-tools" },
-  { label: "Services", path: "/services" }
+const NAV_ROUTES = [
+  { key: 'home', path: "/" },
+  { key: 'about', path: "/about" },
+  { key: 'publications', path: "/publications" },
+  { key: 'gallery', path: "/gallery" },
+  { key: 'software', path: "/software" },
+  { key: 'studentTools', path: "/student-tools" },
+  { key: 'services', path: "/services" }
 ];
 
 export default function Header({ isDark, toggleTheme, onHireMe }) {
   const { data: heroContent } = useSiteContent('home', 'hero');
-  const siteName = heroContent.siteName || DEFAULT_HERO.siteName;
+  const { values: nav } = useTextMap('site', 'nav', DEFAULT_NAV);
+  const { values: identity } = useTextMap('site', 'identity', DEFAULT_IDENTITY);
+  const navLinks = NAV_ROUTES.map(route => ({ path: route.path, label: nav[route.key] }));
+  const contactLabel = nav.contact;
+  const siteName = heroContent.siteName || identity.fullName || DEFAULT_HERO.siteName;
   const nameParts = siteName.trim().split(/\s+/);
   const lastName = nameParts.length > 1 ? nameParts.pop() : '';
   const firstPart = nameParts.join(' ');
@@ -86,7 +90,7 @@ export default function Header({ isDark, toggleTheme, onHireMe }) {
                 className="hidden sm:flex items-center gap-1.5 px-3 py-2 text-muted-foreground font-medium text-sm rounded-md hover:text-foreground hover:bg-muted transition-all duration-200"
               >
                 <Sparkles className="w-4 h-4" />
-                Contact Me
+                {contactLabel}
               </button>
               <ThemeToggle isDark={isDark} toggle={toggleTheme} />
               <Link
@@ -177,7 +181,7 @@ export default function Header({ isDark, toggleTheme, onHireMe }) {
                 className="flex items-center justify-center gap-2 px-6 py-3 bg-gold text-white dark:text-navy font-semibold text-base sm:text-lg rounded-xl"
               >
                 <Sparkles className="w-5 h-5" />
-                Contact Me
+                {contactLabel}
               </button>
             </motion.div>
           </motion.div>

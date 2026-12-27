@@ -18,6 +18,65 @@ export const DEFAULT_HERO = {
     'Welcome to my personal academic and professional website. I am passionate about advancing knowledge through teaching, research, innovation, and professional consultancy. My work spans Geophysics, Geographic Information Systems (GIS), Remote Sensing, Data Analytics, Educational Technology, Scientific Programming, and Digital Solutions Development. This platform provides access to my publications, research projects, maps, software solutions, training opportunities, and professional services. I welcome collaborations, consultancy engagements, research partnerships, and capacity-building opportunities.',
 };
 
+// Name, title and photo. Used on the Home hero, the About page and the Publications page.
+export const DEFAULT_IDENTITY = {
+  fullName: 'Dr. Abel U. Osagie',
+  roleLine: 'Associate Professor of Applied Geophysics',
+  department: 'Department of Physics, University of Abuja',
+  photoUrl: '',
+  photoAlt: 'Dr. Abel Uyimwen Osagie',
+  quote: '“A good life is one inspired by love and guided by knowledge”',
+};
+
+// Menu labels in the top bar.
+export const DEFAULT_NAV = {
+  home: 'Home',
+  about: 'About',
+  publications: 'Publications',
+  gallery: 'Gallery',
+  software: 'Software',
+  studentTools: 'Student Tools',
+  services: 'Services',
+  contact: 'Contact',
+};
+
+// Button labels under the Home hero text.
+export const DEFAULT_HERO_BUTTONS = {
+  publications: 'View Publications',
+  gallery: 'Explore Gallery',
+  services: 'View Services',
+  contact: 'Contact Me',
+};
+
+// Headings and small labels on the About page.
+export const DEFAULT_ABOUT_LABELS = {
+  headline: 'Geophysicist, educator and university leader.',
+  readWork: 'Read his work',
+  getInTouch: 'Get in touch',
+  educationTitle: 'Education',
+  educationLead: 'Degrees and certificates from Benin City, Abuja, South Korea and Malaysia.',
+  careerTitle: 'Career',
+  careerLead: 'Teaching, leadership and service at the University of Abuja.',
+  supervisionTitle: 'Supervision & Examination',
+  supervisionLead: 'Postgraduate theses supervised and examined.',
+  teachingTitle: 'Teaching & Associations',
+  teachingLead: 'Courses taught, professional membership and research interests.',
+  serviceTitle: 'Service & Committees',
+  serviceLead: 'Conferences, workshops and university appointments.',
+  academicRank: 'Academic rank',
+  adminResponsibilities: 'Administrative responsibilities',
+  postgraduateSupervision: 'Postgraduate supervision',
+  internalExamination: 'Internal examination',
+  undergraduateCourses: 'Undergraduate courses',
+  postgraduateCourses: 'Postgraduate courses',
+  associations: 'Professional associations',
+  researchInterests: 'Research interests',
+  conferences: 'Conferences organised / attended',
+  workshops: 'Workshops',
+  appointments: 'Community service — appointments',
+  selectInterest: 'Select an interest above to read more.',
+};
+
 export const DEFAULT_STATS = {
   teachingYears: { value: '20', suffix: '+', label: 'Years Teaching' },
   publicationsCount: { value: '40', suffix: '+', label: 'Publications' },

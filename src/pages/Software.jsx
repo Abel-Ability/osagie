@@ -20,6 +20,8 @@ const softwareTools = [
     embedHeight: '568px',
     embedMinHeight: '480px',
     status: 'How it works',
+    autoOpen: true,
+    hideActions: true,
   },
   {
     id: 'cpd-estimator',
@@ -40,6 +42,7 @@ const softwareTools = [
     embedHeight: 'clamp(420px, 72vh, 860px)',
     embedMinHeight: '420px',
     status: 'In development',
+    autoOpen: true,
   },
   {
     id: 'qti-converter',

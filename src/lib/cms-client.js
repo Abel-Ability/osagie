@@ -262,7 +262,10 @@ export function fetchCmsTutorialVideos() {
 
 export function fetchCmsGallery() {
   return fetchCmsTab('Gallery').then(items => {
-    const list = items.filter(isActive).map(normalizeGalleryImage);
+    const list = items
+      .filter(isActive)
+      .map(normalizeGalleryImage)
+      .filter(img => img.src && String(img.src).trim().length > 0);
     return list.length > 0
       ? list
       : localGalleryImages.filter(isActive).map(normalizeGalleryImage);

@@ -3,6 +3,8 @@ import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import ThemeToggle from './ThemeToggle';
+import { useSiteContent } from '@/lib/cms-client';
+import { DEFAULT_HERO } from '@/lib/site-content-defaults';
 
 const navLinks = [
   { label: "Home", path: "/" },
@@ -10,10 +12,16 @@ const navLinks = [
   { label: "Publications", path: "/publications" },
   { label: "Gallery", path: "/gallery" },
   { label: "Software", path: "/software" },
+  { label: "Student Tools", path: "/student-tools" },
   { label: "Services", path: "/services" }
 ];
 
 export default function Header({ isDark, toggleTheme, onHireMe }) {
+  const { data: heroContent } = useSiteContent('home', 'hero');
+  const siteName = heroContent.siteName || DEFAULT_HERO.siteName;
+  const nameParts = siteName.trim().split(/\s+/);
+  const lastName = nameParts.length > 1 ? nameParts.pop() : '';
+  const firstPart = nameParts.join(' ');
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
@@ -50,7 +58,7 @@ export default function Header({ isDark, toggleTheme, onHireMe }) {
             {/* Logo */}
             <Link to="/" className="flex items-center gap-2 shrink-0 min-w-0 mr-4">
               <span className="font-heading text-base sm:text-xl font-bold tracking-tight whitespace-nowrap">
-                Dr. Abel U. <span className="text-gold">OSAGIE</span>
+                {firstPart} {lastName && <span className="text-gold">{lastName}</span>}
               </span>
             </Link>
 

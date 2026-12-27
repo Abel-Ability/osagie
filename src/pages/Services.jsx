@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { services as defaultServices } from '@/lib/publications-data';
 import { useCmsItems, normalizeServiceCard, fetchCmsTraining, useSiteContent } from '@/lib/cms-client';
 import SectionHeading from '@/components/shared/SectionHeading';
-import { DEFAULT_SERVICES_TEXT } from '@/lib/site-content-defaults';
+import { DEFAULT_SERVICES_TEXT, DEFAULT_TRAINING_SECTION } from '@/lib/site-content-defaults';
 import { Map, Activity, BarChart3, Briefcase, GraduationCap, Users, FolderKanban, Globe, ChevronDown, ChevronUp, Send, ArrowRight, X, Loader2, Sparkles, Clock } from 'lucide-react';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
 import { useServiceRequest } from '@/context/ServiceRequestContext';
@@ -189,6 +189,7 @@ export default function Services() {  const [qtiModalOpen, setQtiModalOpen] = us
   const iframeRef = useRef(null);
   const { open: openServiceModal } = useServiceRequest();
   const { data: content } = useSiteContent('services');
+  const { data: trainingContent } = useSiteContent('services', 'training');
   const services = useCmsItems('Services', normalizeServiceCard, defaultServices);
   const [trainingProgrammes, setTrainingProgrammes] = useState([]);
   const [trainingLoaded, setTrainingLoaded] = useState(false);
@@ -286,7 +287,7 @@ export default function Services() {  const [qtiModalOpen, setQtiModalOpen] = us
 
         {/* Training Programmes */}
         <section className="mt-16 sm:mt-20">
-          <SectionHeading title="Training Programmes" subtitle="Professional development and capacity building opportunities" />
+          <SectionHeading title={trainingContent.heading || DEFAULT_TRAINING_SECTION.heading} subtitle={trainingContent.subtitle || DEFAULT_TRAINING_SECTION.subtitle} />
           <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {trainingProgrammes.filter(Boolean).map(p => (
               <TrainingCard key={p?.title || p?.id} programme={p} />

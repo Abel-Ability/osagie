@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { publications } from '@/lib/publications-data';
-import { fetchCmsPublications } from '@/lib/cms-client';
+import { fetchCmsPublications, useSiteContent } from '@/lib/cms-client';
+import { DEFAULT_HOME_FEATURED_PUBLICATIONS } from '@/lib/site-content-defaults';
 import { Download, ArrowRight } from 'lucide-react';
 import { doiUrl } from '@/lib/publication-utils';
 
@@ -20,6 +21,10 @@ export default function FeaturedPublications() {
   const [items, setItems] = useState(() => sortByNewest(publications));
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const { data: content } = useSiteContent('home', 'featured-publications');
+  const heading = content.heading || DEFAULT_HOME_FEATURED_PUBLICATIONS.heading;
+  const headingWords = heading.trim().split(/\s+/);
+  const lastWord = headingWords.pop();
 
   useEffect(() => {
     let active = true;
@@ -52,10 +57,10 @@ export default function FeaturedPublications() {
           className="text-center mb-4"
         >
           <span className="inline-block text-xs font-semibold uppercase tracking-[0.2em] text-gold mb-4">
-            Recent Research
+            {content.eyebrow || DEFAULT_HOME_FEATURED_PUBLICATIONS.eyebrow}
           </span>
           <h2 className="font-display font-extrabold text-3xl md:text-4xl lg:text-5xl text-foreground leading-tight">
-            Featured <span className="text-gold">Publications</span>
+            {headingWords.join(' ')} <span className="text-gold">{lastWord}</span>
           </h2>
         </motion.div>
 

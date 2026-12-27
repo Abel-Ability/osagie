@@ -258,7 +258,9 @@ export function fetchCmsSiteContent({ page, section } = {}) {
   });
 }
 
+/** @returns {{ data: Record<string, any>, loaded: boolean }} */
 export function useSiteContent(page, section) {
+  /** @type {[Record<string, any>, any]} */
   const [data, setData] = useState({});
   const [loaded, setLoaded] = useState(false);
 

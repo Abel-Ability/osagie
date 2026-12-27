@@ -118,6 +118,63 @@ export const DEFAULT_HOME_TOOLS = {
     'Easy digital tools to help my students learn, practise and manage their coursework.',
 };
 
+export const DEFAULT_HOME_FEATURED_PUBLICATIONS = {
+  eyebrow: 'Recent Research',
+  heading: 'Featured Publications',
+};
+
+export const DEFAULT_HOME_FEATURED_GALLERY = {
+  eyebrow: 'Cartography Showcase',
+  heading: 'Featured Maps',
+};
+
+export const DEFAULT_TRAINING_SECTION = {
+  heading: 'Training Programmes',
+  subtitle: 'Professional development and capacity building opportunities',
+};
+
+export const DEFAULT_PAYMENT_PAGE = {
+  heading: 'Payment Options',
+  subtitle: 'Convenient payment methods for services and training programmes',
+};
+
+export const DEFAULT_SOFTWARE_PAGE = {
+  heading: 'Software',
+  subtitle: 'Research and academic software tools, with web interfaces where available.',
+};
+
+export const DEFAULT_STUDENT_TOOLS = {
+  heading: 'Student Tools',
+  subtitle: 'Resources and tutorial videos',
+};
+
+export const DEFAULT_GALLERY_PAGE = {
+  heading: 'Map Gallery',
+  subtitle: 'A curated collection of maps produced using ArcGIS, QGIS, Generic Mapping Tools (GMT) and other spatial analysis platforms',
+};
+
+export const DEFAULT_PUBLICATIONS_PAGE = {
+  heading: 'Publications',
+  subtitle: 'Peer-reviewed research spanning geophysics, remote sensing, and applied physics',
+};
+
+export const DEFAULT_SERVICES_OVERVIEW = {
+  heading: 'Services',
+  subtitle: 'Professional services spanning academia, industry, and technology',
+};
+
+export const DEFAULT_TERMS = {
+  heading: 'Terms of Service',
+  subtitle: 'Legal terms governing the use of this website and its content',
+  copyright: '© 2026 Dr. Abel U. Osagie. All rights reserved. This website and its original content, including but not limited to text, graphics, logos, images, maps, software, and design elements, are protected by international copyright laws.',
+  intellectualProperty: '<p>All intellectual property rights in this website and its content are owned by Dr. Abel U. Osagie and Capacity Building and Support (CBS). This includes:</p><ul><li>Academic publications and research outputs</li><li>GIS maps, cartographic materials, and spatial analyses</li><li>Software tools and applications</li><li>Training materials and educational content</li><li>Website design, layout, and visual elements</li><li>Photographs, images, and multimedia content</li></ul>',
+  prohibitedActivities: '<p>Without prior written consent from Dr. Abel U. Osagie, you may NOT:</p><ul><li>Copy, reproduce, or duplicate any content from this website</li><li>Scrape, extract, or systematically download website content</li><li>Use automated tools (bots, crawlers) to access or copy content</li><li>Modify, adapt, or create derivative works from any content</li><li>Redistribute, publish, or publicly display any content</li><li>Remove or alter any copyright notices or watermarks</li><li>Frame or embed this website\'s content on other sites</li><li>Use this website\'s content for commercial purposes without authorization</li></ul>',
+  authorizedUse: "You may view and interact with this website for personal, non-commercial purposes. Academic citation of published works is permitted provided proper attribution is given and a link to the original source is included. For any other use, please contact Dr. Abel U. Osagie for permission.",
+  enforcement: "Unauthorized use of this website's content may constitute copyright infringement and will be pursued through legal action, including but not limited to DMCA takedown notices, cease and desist letters, and litigation. We actively monitor for unauthorized copying and reproduction of our content.",
+  permissionContact: 'To request permission to use any content from this website, please contact:<br /><strong>Dr. Abel U. Osagie</strong><br />Email: <a href="mailto:abel.osagie@uniabuja.edu.ng" class="text-gold hover:underline">abel.osagie@uniabuja.edu.ng</a>',
+  lastUpdated: 'Last updated: August 2026',
+};
+
 export const DEFAULT_CONTACT = {
   heading: 'Register Interest',
   subtitle: 'I welcome collaborations, research partnerships, and professional engagements',
@@ -132,4 +189,12 @@ export const DEFAULT_FOOTER = {
   disclaimer:
     'This website and its content are protected by copyright law. Unauthorized copying, reproduction, or distribution of any part of this website is strictly prohibited.',
   creditName: 'Dr. Abel U. OSAGIE',
+  socialLinks: [
+    'LinkedIn | https://www.linkedin.com/in/abel-o-0a743063/',
+    'ResearchGate | https://www.researchgate.net/profile/Abel-Osagie',
+    'Google Scholar | https://scholar.google.com/citations?user=ia0zhwMAAAAJ&hl=en&authuser=1',
+    'ORCID | https://orcid.org/0000-0002-8441-5793',
+    'Academia.edu | https://uniabuja.academia.edu/AbelOsagie',
+    'Scopus | https://www.scopus.com/authid/detail.uri?authorId=57221920908',
+  ].join('\n'),
 };

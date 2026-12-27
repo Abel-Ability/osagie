@@ -461,12 +461,6 @@ export const courseCodes = [
 
 export const softwareTools = [
   {
-    name: "Convert Texts to QTI",
-    url: "https://script.google.com/macros/s/AKfycbwkos6iraGXj2xJ2wNH9YVcvhMpEtVO9h9L4wBLpg89qBuw0yXzlkGVdoN2QAriJVCk/exec",
-    description: "Converts plain text questions into QTI (Question & Test Interoperability) format for Learning Management Systems.",
-    features: ["Supports multiple question types", "LMS-compatible export", "Batch processing", "Automatic formatting", "Error validation"]
-  },
-  {
     name: "Course Participation (UG)",
     url: "https://script.google.com/macros/s/AKfycbxrPdXaFH0nGy_tlaT3cNvfCGSSuninq6Gs1-nJpzwvDd-Xz3ov291gsDwIW4IPGev3/exec",
     description: "Tracks and manages undergraduate student participation across course sessions and activities.",

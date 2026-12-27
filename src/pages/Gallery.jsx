@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { galleryImages } from '@/lib/publications-data';
-import { fetchCmsGallery } from '@/lib/cms-client';
+import { fetchCmsGallery, useSiteContent } from '@/lib/cms-client';
+import { DEFAULT_GALLERY_PAGE } from '@/lib/site-content-defaults';
 import { X, ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
 import SectionHeading from '@/components/shared/SectionHeading';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
@@ -48,6 +49,7 @@ export default function Gallery() {
   const [lightboxIdx, setLightboxIdx] = useState(null);
   const [images, setImages] = useState(galleryImages);
   const [loaded, setLoaded] = useState(false);
+  const { data: content } = useSiteContent('gallery');
 
   useEffect(() => {
     let active = true;
@@ -89,7 +91,7 @@ export default function Gallery() {
   return (
     <div className="py-12 sm:py-20 px-4 section-py">
       <div className="max-w-7xl mx-auto section-px">
-        <SectionHeading title="Map Gallery" subtitle="A curated collection of maps produced using ArcGIS, QGIS, Generic Mapping Tools (GMT) and other spatial analysis platforms" />
+        <SectionHeading title={content.heading || DEFAULT_GALLERY_PAGE.heading} subtitle={content.subtitle || DEFAULT_GALLERY_PAGE.subtitle} />
 
         <div className="bg-card border border-border rounded-xl p-4 sm:p-6 mb-8">
           <p className="text-sm text-muted-foreground mb-4">Welcome to my GIS and Cartography Gallery — a curated collection of maps produced using ArcGIS, QGIS, Generic Mapping Tools (GMT), and other spatial analysis platforms. These maps represent research outputs, teaching resources, and professional GIS consultancy work spanning multiple countries and disciplines.

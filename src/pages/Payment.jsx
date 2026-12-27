@@ -1,3 +1,5 @@
+import { useSiteContent } from '@/lib/cms-client';
+import { DEFAULT_PAYMENT_PAGE } from '@/lib/site-content-defaults';
 import React, { useState, useRef } from 'react';
 import { Copy, CheckCircle, CreditCard, Building2, Bitcoin, Upload } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
@@ -77,6 +79,7 @@ function CryptoCard({ crypto }) {
 }
 
 export default function Payment() {
+  const { data: content } = useSiteContent('payment');
   const formRef = useRef(null);
   const [confirmSubmitted, setConfirmSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
@@ -133,7 +136,7 @@ export default function Payment() {
   return (
     <div className="py-12 sm:py-20 px-4">
       <div className="max-w-5xl mx-auto">
-        <SectionHeading title="Payment Options" subtitle="Convenient payment methods for services and training programmes" />
+        <SectionHeading title={content.heading || DEFAULT_PAYMENT_PAGE.heading} subtitle={content.subtitle || DEFAULT_PAYMENT_PAGE.subtitle} />
 
         {/* Bank Transfer */}
         <div className="bg-card border border-border rounded-2xl p-6 sm:p-8 mb-8">

@@ -4,11 +4,12 @@ import { softwareTools } from '@/lib/publications-data';
 import { ArrowRight } from 'lucide-react';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
 import SectionHeading from '@/components/shared/SectionHeading';
-import { useSiteContent } from '@/lib/cms-client';
+import { useCmsItems, normalizeSoftwareTool, useSiteContent } from '@/lib/cms-client';
 import { DEFAULT_HOME_TOOLS } from '@/lib/site-content-defaults';
 
 export default function FeaturedSoftware() {
-  const featured = softwareTools.slice(0, 3);
+  const tools = useCmsItems('Software_Tools', normalizeSoftwareTool, softwareTools);
+  const featured = tools.slice(0, 3);
   const { data: content } = useSiteContent('home', 'tools');
   const heading = content.heading || DEFAULT_HOME_TOOLS.heading;
   const subtitle = content.subtitle || DEFAULT_HOME_TOOLS.subtitle;
@@ -19,7 +20,7 @@ export default function FeaturedSoftware() {
         <SectionHeading title={heading} subtitle={subtitle} />
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
           {featured.map(tool => (
-            <ToolCard key={tool.name} tool={tool} />
+            <ToolCard key={tool.name || tool.id} tool={tool} />
           ))}
         </div>
         <div className="text-center mt-8 sm:mt-10">

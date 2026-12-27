@@ -1,12 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { galleryImages } from '@/lib/publications-data';
-import { fetchCmsGallery } from '@/lib/cms-client';
+import { fetchCmsGallery, useSiteContent } from '@/lib/cms-client';
+import { DEFAULT_HOME_FEATURED_GALLERY } from '@/lib/site-content-defaults';
 import { ArrowRight } from 'lucide-react';
 import FeaturedCarousel from '@/components/home/FeaturedCarousel';
 
 export default function FeaturedGallery() {
   const [images, setImages] = useState(galleryImages);
+  const { data: content } = useSiteContent('home', 'featured-gallery');
+  const heading = content.heading || DEFAULT_HOME_FEATURED_GALLERY.heading;
+  const headingWords = heading.trim().split(/\s+/);
+  const lastWord = headingWords.pop();
 
   useEffect(() => {
     let active = true;
@@ -20,8 +25,8 @@ export default function FeaturedGallery() {
 
   return (
     <FeaturedCarousel
-      eyebrow="Cartography Showcase"
-      title={<>Featured <span className="text-gold">Maps</span></>}
+      eyebrow={content.eyebrow || DEFAULT_HOME_FEATURED_GALLERY.eyebrow}
+      title={<>{headingWords.join(' ')} <span className="text-gold">{lastWord}</span></>}
       items={featured}
       className="py-8 md:py-10"
       contentClassName="max-w-2xl"

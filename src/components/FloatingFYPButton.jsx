@@ -1,6 +1,6 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { GraduationCap, Send, ClipboardList } from "lucide-react";
+import { GraduationCap, Send } from "lucide-react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useServiceRequest } from "@/context/ServiceRequestContext";
 
@@ -67,13 +67,6 @@ export default function FloatingFYPButton() {
       onClick: () => open('Service'),
       color: "bg-gold text-white dark:text-navy hover:bg-gold/90",
       icon: Send,
-    },
-    {
-      label: "Register Interest",
-      mobileLabel: "Interest",
-      onClick: () => open('Interest'),
-      color: "bg-blue-800 text-white hover:bg-blue-900",
-      icon: ClipboardList,
     },
   ];
 

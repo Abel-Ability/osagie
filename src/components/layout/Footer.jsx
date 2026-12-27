@@ -3,20 +3,17 @@ import { Link } from 'react-router-dom';
 import { useSiteContent } from '@/lib/cms-client';
 import { DEFAULT_FOOTER } from '@/lib/site-content-defaults';
 
-const socialLinks = [
-  { name: "LinkedIn", url: "https://www.linkedin.com/in/abel-o-0a743063/" },
-  { name: "ResearchGate", url: "https://www.researchgate.net/profile/Abel-Osagie" },
-  { name: "Google Scholar", url: "https://scholar.google.com/citations?user=ia0zhwMAAAAJ&hl=en&authuser=1" },
-  { name: "ORCID", url: "https://orcid.org/0000-0002-8441-5793" },
-  { name: "Academia.edu", url: "https://uniabuja.academia.edu/AbelOsagie" },
-  { name: "Scopus", url: "https://www.scopus.com/authid/detail.uri?authorId=57221920908" },
-];
 
 export default function Footer() {
   const { data: content } = useSiteContent('footer');
   const copyright = content.copyright || DEFAULT_FOOTER.copyright;
   const disclaimer = content.disclaimer || DEFAULT_FOOTER.disclaimer;
   const creditName = content.creditName || DEFAULT_FOOTER.creditName;
+  const socialLinks = String(content.socialLinks || DEFAULT_FOOTER.socialLinks)
+    .split('\n')
+    .map(line => line.trim().split('|').map(part => part.trim()))
+    .filter(([name, url]) => name && url)
+    .map(([name, url]) => ({ name, url }));
 
   return (
     <footer className="bg-card border-t border-border mt-auto">

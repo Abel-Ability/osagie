@@ -9,8 +9,18 @@ import {
   DEFAULT_ABOUT,
   DEFAULT_SERVICES_TEXT,
   DEFAULT_HOME_TOOLS,
+  DEFAULT_HOME_FEATURED_PUBLICATIONS,
+  DEFAULT_HOME_FEATURED_GALLERY,
+  DEFAULT_TRAINING_SECTION,
+  DEFAULT_PAYMENT_PAGE,
   DEFAULT_CONTACT,
   DEFAULT_FOOTER,
+  DEFAULT_SERVICES_OVERVIEW,
+  DEFAULT_SOFTWARE_PAGE,
+  DEFAULT_STUDENT_TOOLS,
+  DEFAULT_GALLERY_PAGE,
+  DEFAULT_PUBLICATIONS_PAGE,
+  DEFAULT_TERMS,
 } from '@/lib/site-content-defaults';
 import {
   ABOUT_INTRO_PARAGRAPHS,
@@ -115,6 +125,36 @@ const GROUPS = [
     note: 'The tool cards shown here come from the Software_Tools tab.',
   },
   {
+    title: 'Home — Featured Publications',
+    page: 'home',
+    section: 'featured-publications',
+    fields: [
+      simpleField(DEFAULT_HOME_FEATURED_PUBLICATIONS, 'eyebrow', 'Eyebrow label'),
+      simpleField(DEFAULT_HOME_FEATURED_PUBLICATIONS, 'heading', 'Heading'),
+    ],
+    note: 'The featured papers come from the Publications tab.',
+  },
+  {
+    title: 'Home — Featured Maps',
+    page: 'home',
+    section: 'featured-gallery',
+    fields: [
+      simpleField(DEFAULT_HOME_FEATURED_GALLERY, 'eyebrow', 'Eyebrow label'),
+      simpleField(DEFAULT_HOME_FEATURED_GALLERY, 'heading', 'Heading'),
+    ],
+    note: 'The featured maps come from the Gallery tab.',
+  },
+  {
+    title: 'Home — Services Overview',
+    page: 'home',
+    section: 'services-overview',
+    fields: [
+      simpleField(DEFAULT_SERVICES_OVERVIEW, 'heading', 'Section heading'),
+      simpleField(DEFAULT_SERVICES_OVERVIEW, 'subtitle', 'Section description', 'textarea'),
+    ],
+    note: 'The service cards shown here are the top services; full cards are managed in the Services tab.',
+  },
+  {
     title: 'About Page',
     page: 'about',
     section: '',
@@ -138,6 +178,25 @@ const GROUPS = [
       simpleField(DEFAULT_SERVICES_TEXT, 'ctaSubtitle', 'Bottom call-to-action text', 'textarea'),
     ],
     note: 'The service cards are edited in the Services tab.',
+  },
+  {
+    title: 'Services — Training Programmes',
+    page: 'services',
+    section: 'training',
+    fields: [
+      simpleField(DEFAULT_TRAINING_SECTION, 'heading', 'Section heading'),
+      simpleField(DEFAULT_TRAINING_SECTION, 'subtitle', 'Section subtitle', 'textarea'),
+    ],
+    note: 'Training programme entries are managed in the Training tab.',
+  },
+  {
+    title: 'Payment Page',
+    page: 'payment',
+    section: '',
+    fields: [
+      simpleField(DEFAULT_PAYMENT_PAGE, 'heading', 'Page heading'),
+      simpleField(DEFAULT_PAYMENT_PAGE, 'subtitle', 'Page subtitle', 'textarea'),
+    ],
   },
   {
     title: 'Contact Page',
@@ -229,6 +288,62 @@ const GROUPS = [
     note: 'Each line is one book chapter in format: Year | Title | Authors | In Book pp. Publisher'
   },
   {
+    title: 'Software Page',
+    page: 'software',
+    section: '',
+    fields: [
+      simpleField(DEFAULT_SOFTWARE_PAGE, 'heading', 'Page heading'),
+      simpleField(DEFAULT_SOFTWARE_PAGE, 'subtitle', 'Page subtitle', 'textarea'),
+    ],
+    note: 'The software tools and embedded apps shown on this page are managed in the Software_Tools tab.',
+  },
+  {
+    title: 'Student Tools Page',
+    page: 'student-tools',
+    section: '',
+    fields: [
+      simpleField(DEFAULT_STUDENT_TOOLS, 'heading', 'Page heading'),
+      simpleField(DEFAULT_STUDENT_TOOLS, 'subtitle', 'Page subtitle', 'textarea'),
+    ],
+    note: 'Content comes from the Software_Tools, Courses and Tutorial_Videos tabs.',
+  },
+  {
+    title: 'Gallery Page',
+    page: 'gallery',
+    section: '',
+    fields: [
+      simpleField(DEFAULT_GALLERY_PAGE, 'heading', 'Page heading'),
+      simpleField(DEFAULT_GALLERY_PAGE, 'subtitle', 'Page subtitle', 'textarea'),
+    ],
+    note: 'Gallery items are managed in the Gallery tab.',
+  },
+  {
+    title: 'Publications Page',
+    page: 'publications',
+    section: 'header',
+    fields: [
+      simpleField(DEFAULT_PUBLICATIONS_PAGE, 'heading', 'Page heading'),
+      simpleField(DEFAULT_PUBLICATIONS_PAGE, 'subtitle', 'Page subtitle', 'textarea'),
+    ],
+    note: 'Publication entries are managed in the Publications tab.',
+  },
+  {
+    title: 'Terms of Service Page',
+    page: 'terms',
+    section: '',
+    fields: [
+      simpleField(DEFAULT_TERMS, 'heading', 'Page heading'),
+      simpleField(DEFAULT_TERMS, 'subtitle', 'Page subtitle'),
+      simpleField(DEFAULT_TERMS, 'copyright', 'Copyright notice', 'textarea', 'Basic HTML tags are allowed.'),
+      simpleField(DEFAULT_TERMS, 'intellectualProperty', 'Intellectual property', 'textarea', 'Basic HTML tags such as <p> and <ul> are allowed.'),
+      simpleField(DEFAULT_TERMS, 'prohibitedActivities', 'Prohibited activities', 'textarea', 'Basic HTML tags such as <p> and <ul> are allowed.'),
+      simpleField(DEFAULT_TERMS, 'authorizedUse', 'Authorized use', 'textarea'),
+      simpleField(DEFAULT_TERMS, 'enforcement', 'Enforcement', 'textarea'),
+      simpleField(DEFAULT_TERMS, 'permissionContact', 'Permission contact', 'textarea'),
+      simpleField(DEFAULT_TERMS, 'lastUpdated', 'Last updated line'),
+    ],
+  },
+  {
     title: 'Footer',
     page: 'footer',
     section: '',
@@ -236,6 +351,7 @@ const GROUPS = [
       simpleField(DEFAULT_FOOTER, 'copyright', 'Copyright line'),
       simpleField(DEFAULT_FOOTER, 'disclaimer', 'Disclaimer', 'textarea'),
       simpleField(DEFAULT_FOOTER, 'creditName', 'Name credit'),
+      simpleField(DEFAULT_FOOTER, 'socialLinks', 'Social links', 'textarea', 'One per line: Name | URL'),
     ],
   },
 ];

@@ -14,7 +14,7 @@ import {
 import { renderAuthors, isLeadAuthor } from '@/components/publications/AuthorsText';
 import ScholarCitationsChart from '@/components/publications/ScholarCitationsChart';
 import { fetchScholarMetrics, SCHOLAR_FALLBACK } from '@/lib/scholar-client';
-import { DEFAULT_HERO, DEFAULT_ABOUT, DEFAULT_CONTACT } from '@/lib/site-content-defaults';
+import { DEFAULT_HERO, DEFAULT_ABOUT, DEFAULT_CONTACT, DEFAULT_PUBLICATIONS_PAGE } from '@/lib/site-content-defaults';
 import abelPortrait from '@/assets/Abel_Osagie.jpeg';
 import AcademicProfileLinks from '@/components/shared/AcademicProfileLinks';
 import { Search, Download, ChevronDown, ChevronUp, BookOpen, Filter, Copy, RotateCcw, Mail, ExternalLink, Quote } from 'lucide-react';
@@ -52,6 +52,7 @@ export default function Publications() {
   const { data: aboutContent } = useSiteContent('about', '');
   const { data: aboutService } = useSiteContent('about', 'service');
   const { data: contactContent } = useSiteContent('contact');
+  const { data: headerContent } = useSiteContent('publications', 'header');
 
   const siteName = heroContent.siteName || DEFAULT_HERO.siteName;
   const institution = contactContent.institution || heroContent.institution || DEFAULT_HERO.institution;
@@ -157,9 +158,9 @@ export default function Publications() {
         <header className="relative overflow-hidden rounded-2xl border border-border bg-card px-6 py-10 sm:px-10 sm:py-14 text-center">
           <div className="absolute inset-0 opacity-25" style={{ backgroundImage: 'radial-gradient(ellipse 70% 60% at 50% 20%, hsl(var(--gold) / 0.25), transparent 70%)' }} />
           <div className="relative">
-            <h1 className="text-display-lg font-bold mb-3">Publications</h1>
+            <h1 className="text-display-lg font-bold mb-3">{headerContent.heading || DEFAULT_PUBLICATIONS_PAGE.heading}</h1>
             <p className="text-sm sm:text-base text-muted-foreground max-w-2xl mx-auto">
-              {pubs.length} papers, {yearRange}. Filter by research area or year, or search for a title, journal or co-author.
+              {headerContent.subtitle || `${pubs.length} papers, ${yearRange}. Filter by research area or year, or search for a title, journal or co-author.`}
             </p>
             <div className="mt-4 h-1 w-20 bg-gold rounded-full mx-auto" />
           </div>

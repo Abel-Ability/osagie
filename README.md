@@ -21,8 +21,8 @@ src/
   styles/         # CSS files
   context/        # React contexts
   hooks/          # Custom hooks
-admin-auth/
-  Code.gs         # Apps Script backend (deploy as Web App)
+admin-auth/       # local only, not in Git
+  Code.gs         # Apps Script backend (deploy as Web App by hand)
 public/
   _headers        # Security/CSP headers
 ```
@@ -110,6 +110,43 @@ npm run build       # Must succeed
 - Preserve existing project conventions.
 - Edit existing files before creating new ones.
 
+## Git login and pushing to `main`
+
+- Remote: `https://github.com/Abel-Ability/osagie`. Branch: `main`.
+- This repo uses Git Credential Manager (OAuth). The first push opens a browser window. Sign in as **Abel-Ability**.
+- If the browser is signed in as `cbs-workspace`, the push fails with 403. Sign out, sign in as Abel-Ability, then push again.
+- Check the author name on your commits:
+  ```bash
+  git config user.name    # Ability
+  git config user.email   # abel.osagie@uniabuja.edu.ng
+  ```
+- Normal push:
+  ```bash
+  git status              # must be clean
+  git push origin main
+  ```
+- Push rejected as not fast-forward: run `git pull --rebase origin main`, fix conflicts, run the three checks, push again. Do not force-push.
+- After a history rewrite, the push needs `git push --force-with-lease origin main`. Never use plain `--force`.
+- On another computer that still has the old history, clone the repo again. Do not pull.
+
+## History rewrite (files kept out of Git)
+
+`admin-auth/`, `Archive/` and `.devcontainer/` are not in the repo, and not in any old commit. They were removed with `git-filter-repo` on 2026-12-27. The `cpd-est_web/` app files came back later; `cpd_est.py` and `requirements.txt` stay local.
+
+- `.gitignore` blocks these paths. Do not commit them again.
+- Back up before any rewrite:
+  ```bash
+  git bundle create .freebuff/pre-rewrite.bundle --all
+  ```
+- `git filter-repo` deletes the `origin` remote. Add it back, then push:
+  ```bash
+  git remote add origin https://github.com/Abel-Ability/osagie
+  git fetch origin
+  git push --force-with-lease origin main
+  git branch --set-upstream-to=origin/main main
+  ```
+- A rewrite changes every commit hash. Tell the owner before you start.
+
 ## Deployment
 
 Pushing to `main` triggers two deployments automatically:
@@ -130,6 +167,10 @@ No manual Wrangler deploy is needed.
 - `Personal website features.txt`, `Prompt-GAS ServiceTrainingForm.txt` — reference notes
 - `.env` — contains `VITE_ADMIN_API_URL` secret
 - `dist/`, `node_modules/`, `.wrangler/` — build artifacts
+- `admin-auth/` — `Code.gs` deploy code, deployed by hand in Apps Script
+- `cpd-est_web/cpd_est.py` and `cpd-est_web/requirements.txt` — local files only. The other `cpd-est_web` app files are committed.
+- `Archive/`, `.devcontainer/` — removed from the repo
+- `.freebuff/` — local backup bundle
 
 ## Admin & CMS
 

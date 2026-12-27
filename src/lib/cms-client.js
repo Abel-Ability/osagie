@@ -183,11 +183,22 @@ export function normalizeTutorialVideo(item) {
   };
 }
 
+function toDriveImageUrl(url) {
+  const value = String(url || '').trim();
+  const idMatch = value.match(/drive\.google\.com\/(?:thumbnail|uc)\b[^#]*$/i) ? value.match(/[?&]id=([^&#]+)/i) : null;
+  if (!idMatch) return value;
+  const id = decodeURIComponent(idMatch[1]);
+  const sizeMatch = value.match(/[?&]sz=([^&#]+)/i);
+  const size = sizeMatch ? sizeMatch[1] : 'w800';
+  const width = /^w\d+$/i.test(size) ? size : 'w800';
+  return 'https://lh3.googleusercontent.com/d/' + id + '=' + width;
+}
+
 export function normalizeGalleryImage(item) {
   return {
     id: item.Id || String(item.Title || '').replace(/\s+/g, '-').toLowerCase(),
     title: item.Title || item.title || '',
-    src: item.URL || item.url || item.src || '',
+    src: toDriveImageUrl(item.URL || item.url || item.src || ''),
     category: item.Category || item.category || 'Other',
     subcategory: item.Notes || item.notes || item.subcategory || '',
     featured: isFeatured(item),

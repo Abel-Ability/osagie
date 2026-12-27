@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { galleryImages } from '@/lib/publications-data';
-import { fetchCmsGallery, useSiteContent } from '@/lib/cms-client';
+import { fetchCmsGallery, useSiteContent, normalizeGalleryImage } from '@/lib/cms-client';
 import { DEFAULT_GALLERY_PAGE } from '@/lib/site-content-defaults';
 import { X, ChevronLeft, ChevronRight, Maximize2, ImageOff } from 'lucide-react';
 import SectionHeading from '@/components/shared/SectionHeading';
@@ -56,7 +56,7 @@ function GalleryCard({ img, onClick }) {
 export default function Gallery() {
   const [activeCategory, setActiveCategory] = useState("All");
   const [lightboxIdx, setLightboxIdx] = useState(null);
-  const [images, setImages] = useState(galleryImages);
+  const [images, setImages] = useState(galleryImages.map(normalizeGalleryImage));
   const [loaded, setLoaded] = useState(false);
   const { data: content } = useSiteContent('gallery');
 

@@ -98,29 +98,59 @@ function AppToolCard({ tool, index }) {
   );
 }
 
-function VideoCard({ video, index }) {
+const DRIVE_ID = /(?:\/file\/d\/|[?&]id=)([-\w]{10,})/;
+
+function getDriveFileId(url = '') {
+  const match = String(url).match(DRIVE_ID);
+  return match ? match[1] : '';
+}
+
+function toDrivePreviewUrl(url = '') {
+  const id = getDriveFileId(url);
+  return id ? `https://drive.google.com/file/d/${id}/preview` : url;
+}
+
+function VideoCard({ video, index, isPlaying, onToggle }) {
   const { ref, isVisible } = useScrollReveal(0.1, index * 100);
+  const canPlay = Boolean(video.url);
 
   return (
     <article
       ref={ref}
       className={`card-clean p-5 flex flex-col items-center gap-2 rounded-xl hover-lift transition-all duration-500 ${
-        isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
-      }`}
-      onClick={() => (video.url ? (window.location.href = video.url) : null)}
+        isPlaying ? 'sm:col-span-2' : ''
+      } ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
     >
-      <div className="relative w-full aspect-video rounded-lg bg-muted overflow-hidden group">
-        <Play className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 text-foreground group-hover:w-14 group-hover:h-14 transition-all" />
-        {video.url && (
-          <a
-            href={video.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="absolute inset-0 z-10 opacity-0"
-            aria-label={`Open ${video.title}`}
+      {isPlaying && canPlay ? (
+        <div className="relative w-full max-w-4xl aspect-video rounded-lg overflow-hidden bg-black">
+          <iframe
+            src={toDrivePreviewUrl(video.url)}
+            title={video.title}
+            className="absolute inset-0 w-full h-full border-0"
+            allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+            allowFullScreen
           />
-        )}
-      </div>
+          <button
+            type="button"
+            onClick={() => onToggle(null)}
+            aria-label={`Close ${video.title}`}
+            title="Close video"
+            className="absolute top-1 right-1 z-10 p-1.5 rounded-full bg-black/70 text-white hover:bg-black/90 transition-colors"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => (canPlay ? onToggle(video.id || video.title) : null)}
+          disabled={!canPlay}
+          className="relative w-full aspect-video rounded-lg bg-muted overflow-hidden group disabled:cursor-not-allowed"
+          aria-label={canPlay ? `Play ${video.title}` : `${video.title} has no video link`}
+        >
+          <Play className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 text-foreground group-hover:w-14 group-hover:h-14 transition-all" />
+        </button>
+      )}
       <h3 className="text-sm sm:text-base font-semibold text-center line-clamp-2">{video.title}</h3>
     </article>
   );
@@ -131,6 +161,7 @@ export default function StudentTools() {
   const tools = useCmsItems('Software_Tools', normalizeSoftwareTool, defaultSoftwareTools);
   const [courses, setCourses] = useState(defaultCourseCodes.map(normalizeCourseCode));
   const [videos, setVideos] = useState(defaultTutorialVideos.map(normalizeTutorialVideo));
+  const [playingVideoId, setPlayingVideoId] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -185,10 +216,19 @@ export default function StudentTools() {
               <Video className="w-5 h-5 text-gold" />
               <h2 className="font-heading text-xl sm:text-2xl font-bold">Tutorial Videos</h2>
             </div>
-            <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-              {videos.map((video, index) => (
-                <VideoCard key={video.id || video.title} video={video} index={index} />
-              ))}
+            <div className="grid sm:grid-cols-2 gap-5">
+              {videos.map((video, index) => {
+                const videoId = video.id || video.title;
+                return (
+                  <VideoCard
+                    key={videoId}
+                    video={video}
+                    index={index}
+                    isPlaying={playingVideoId === videoId}
+                    onToggle={setPlayingVideoId}
+                  />
+                );
+              })}
             </div>
           </section>
         )}

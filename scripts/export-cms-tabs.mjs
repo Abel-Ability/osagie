@@ -26,7 +26,8 @@ const { ADMIN_APPS } = await import(
 
 const HEADERS = {
   Announcements: ['Id', 'Date', 'Title', 'Content', 'Category', 'Notes', 'Active'],
-  Software_Tools: ['Id', 'Title', 'Content', 'Image', 'Notes', 'URL', 'Featured', 'Active'],
+  Course_Participation: ['Id', 'Title', 'Content', 'Image', 'Notes', 'URL', 'Featured', 'Active'],
+  Software: ['Id', 'Title', 'Content', 'Image', 'Notes', 'URL', 'Featured', 'Active'],
   Courses: ['Id', 'Code', 'Title', 'URL', 'Active'],
   Tutorial_Videos: ['Id', 'Title', 'URL', 'Active'],
   Publications: ['Id', 'Year', 'Authors', 'Title', 'Journal', 'Category', 'Abstract', 'URL', 'DOI', 'Featured', 'Active'],
@@ -45,7 +46,7 @@ const HEADERS = {
 
 const rows = {
   Announcements: [],
-  Software_Tools: softwareTools.map((tool, i) => ({
+  Course_Participation: softwareTools.map((tool, i) => ({
     Id: i + 1,
     Title: tool.name,
     Content: tool.description,
@@ -55,6 +56,7 @@ const rows = {
     Featured: 'no',
     Active: 'yes',
   })),
+  Software: [],
   Courses: courseCodes.map((course, i) => ({
     Id: i + 1,
     Code: course.code,

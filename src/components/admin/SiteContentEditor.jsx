@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Layout, RefreshCw, Save } from 'lucide-react';
+import { Layout, RefreshCw, Save, Upload } from 'lucide-react';
 import { cmsList, cmsAdd, cmsUpdate } from '@/lib/admin-auth';
+import { uploadFile } from '@/lib/file-upload';
+import { PAGE_SECTIONS, PAGE_SECTION_LABELS } from '@/lib/page-sections';
 import { clearCmsCache } from '@/lib/cms-client';
 import { useToast } from '@/components/ui/use-toast';
 import {
@@ -9,14 +11,12 @@ import {
   DEFAULT_HERO_BUTTONS,
   DEFAULT_ABOUT_LABELS,
   DEFAULT_HERO,
-  DEFAULT_STATS,
   DEFAULT_ABOUT,
   DEFAULT_SERVICES_TEXT,
   DEFAULT_HOME_TOOLS,
   DEFAULT_HOME_FEATURED_PUBLICATIONS,
   DEFAULT_HOME_FEATURED_GALLERY,
   DEFAULT_TRAINING_SECTION,
-  DEFAULT_PAYMENT_PAGE,
   DEFAULT_CONTACT,
   DEFAULT_FOOTER,
   DEFAULT_SERVICES_OVERVIEW,
@@ -25,6 +25,9 @@ import {
   DEFAULT_GALLERY_PAGE,
   DEFAULT_PUBLICATIONS_PAGE,
   DEFAULT_TERMS,
+  DEFAULT_STATS_TEXT,
+  DEFAULT_SERVICE_OPTIONS,
+  DEFAULT_FREE_QTI_TEXT,
 } from '@/lib/site-content-defaults';
 import {
   ABOUT_INTRO_PARAGRAPHS,
@@ -51,11 +54,6 @@ const heroField = (label, title, type = 'text', hint) => ({
 const aboutField = (label, title, type = 'text', hint) => ({
   label, title, type, hint,
   default: DEFAULT_ABOUT[label],
-});
-
-const statField = (label, title) => ({
-  label, title, type: 'stat',
-  default: DEFAULT_STATS[label],
 });
 
 const simpleField = (defaults, label, title, type = 'text', hint) => ({
@@ -153,10 +151,7 @@ const GROUPS = [
     page: 'home',
     section: 'stats',
     fields: [
-      statField('teachingYears', 'Teaching years'),
-      statField('publicationsCount', 'Publications'),
-      statField('softwareToolsCount', 'Software tools'),
-      statField('countriesServed', 'Countries served'),
+      simpleField({ items: DEFAULT_STATS_TEXT }, 'items', 'Stat cards', 'list', 'One card per line: Value | Suffix | Label. Add a line to add a card, remove a line to delete it.'),
     ],
   },
   {
@@ -167,7 +162,7 @@ const GROUPS = [
       simpleField(DEFAULT_HOME_TOOLS, 'heading', 'Section heading'),
       simpleField(DEFAULT_HOME_TOOLS, 'subtitle', 'Section description', 'textarea'),
     ],
-    note: 'The tool cards shown here come from the Software_Tools tab.',
+    note: 'The tool cards shown here come from the Course_Participation tab.',
   },
   {
     title: 'Home — Featured Publications',
@@ -235,12 +230,20 @@ const GROUPS = [
     note: 'Training programme entries are managed in the Training tab.',
   },
   {
-    title: 'Payment Page',
-    page: 'payment',
-    section: '',
+    title: 'Contact Page — Service List',
+    page: 'contact',
+    section: 'services',
     fields: [
-      simpleField(DEFAULT_PAYMENT_PAGE, 'heading', 'Page heading'),
-      simpleField(DEFAULT_PAYMENT_PAGE, 'subtitle', 'Page subtitle', 'textarea'),
+      simpleField(DEFAULT_SERVICE_OPTIONS, 'services', 'Service list', 'list', 'One service per line. The Contact form uses this list.'),
+    ],
+    note: 'Add or remove a line to add or remove a choice in the Contact form dropdown.',
+  },
+  {
+    title: 'Services — Free Tool Points',
+    page: 'services',
+    section: 'free-qti',
+    fields: [
+      simpleField(DEFAULT_FREE_QTI_TEXT, 'points', 'Free tool — bullet points', 'list', 'One point per line.'),
     ],
   },
   {
@@ -373,7 +376,7 @@ const GROUPS = [
       simpleField(DEFAULT_SOFTWARE_PAGE, 'heading', 'Page heading'),
       simpleField(DEFAULT_SOFTWARE_PAGE, 'subtitle', 'Page subtitle', 'textarea'),
     ],
-    note: 'The software tools and embedded apps shown on this page are managed in the Software_Tools tab.',
+    note: 'The app cards shown on this page come from the Software tab.',
   },
   {
     title: 'Student Tools Page',
@@ -383,7 +386,7 @@ const GROUPS = [
       simpleField(DEFAULT_STUDENT_TOOLS, 'heading', 'Page heading'),
       simpleField(DEFAULT_STUDENT_TOOLS, 'subtitle', 'Page subtitle', 'textarea'),
     ],
-    note: 'Content comes from the Software_Tools, Courses and Tutorial_Videos tabs.',
+    note: 'Content comes from the Course_Participation, Courses and Tutorial_Videos tabs.',
   },
   {
     title: 'Gallery Page',
@@ -442,24 +445,34 @@ function rowKey(row) {
   return `${row.Page || ''}${FIELD_SEP}${row.Section || ''}${FIELD_SEP}${row.Label || ''}`;
 }
 
-function parseStat(raw, fallback) {
-  if (!raw) return fallback ? { ...fallback } : { value: '', suffix: '', label: '' };
-  const parts = String(raw).split(FIELD_SEP);
-  return { value: parts[0] ?? '', suffix: parts[1] ?? '', label: parts[2] ?? '' };
-}
-
 function parseValue(def, raw, exists) {
-  if (def.type === 'stat') {
-    return exists ? parseStat(raw, null) : { ...def.default };
-  }
   return exists ? String(raw ?? '') : def.default;
 }
 
 function serializeValue(def, value) {
-  if (def.type === 'stat') {
-    return `${value.value ?? ''}${FIELD_SEP}${value.suffix ?? ''}${FIELD_SEP}${value.label ?? ''}`;
-  }
   return String(value ?? '');
+}
+
+function sectionKey(page, id) {
+  return `${page}${FIELD_SEP}${id}`;
+}
+
+function buildSectionValues(rows) {
+  const values = {};
+  const rowMap = new Map();
+  (rows || []).forEach(row => {
+    if (String(row.Page || '').toLowerCase() !== 'sections') return;
+    rowMap.set(`${String(row.Section || '').toLowerCase()}|${String(row.Label || '').toLowerCase()}`, row);
+  });
+  Object.entries(PAGE_SECTIONS).forEach(([page, list]) => {
+    list.forEach((section, index) => {
+      const row = rowMap.get(`${page}|${section.id}`);
+      const hidden = row ? /^(no|false|0|hidden)$/i.test(String(row.Value || '').trim()) : false;
+      const order = row && Number(row.Order) > 0 ? Number(row.Order) : index + 1;
+      values[sectionKey(page, section.id)] = { visible: !hidden, order };
+    });
+  });
+  return values;
 }
 
 function buildValues(rows) {
@@ -499,8 +512,10 @@ export default function SiteContentEditor({ token }) {
   const { toast } = useToast();
   const [rows, setRows] = useState([]);
   const [values, setValues] = useState(() => buildValues([]));
+  const [sectionValues, setSectionValues] = useState(() => buildSectionValues([]));
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingKey, setUploadingKey] = useState('');
   const [status, setStatus] = useState(null);
 
   const load = useCallback(async () => {
@@ -512,6 +527,7 @@ export default function SiteContentEditor({ token }) {
         const items = data.items || [];
         setRows(items);
         setValues(buildValues(items));
+        setSectionValues(buildSectionValues(items));
       } else {
         setStatus({ type: 'error', message: data?.message || 'Could not load site content.' });
       }
@@ -527,6 +543,25 @@ export default function SiteContentEditor({ token }) {
 
   const setValue = (key, next) => setValues(prev => ({ ...prev, [key]: next }));
 
+  const setSectionValue = (key, patch) =>
+    setSectionValues(prev => ({ ...prev, [key]: { ...prev[key], ...patch } }));
+
+  const handlePhotoPick = async (event, key) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setUploadingKey(key);
+    try {
+      const url = await uploadFile(file);
+      setValue(key, url);
+      setStatus({ type: 'success', message: 'Photo uploaded. Press Save Changes to keep it.' });
+    } catch (err) {
+      setStatus({ type: 'error', message: err.message || 'Photo upload failed.' });
+    } finally {
+      setUploadingKey('');
+    }
+  };
+
   const handleSave = async event => {
     event.preventDefault();
     setStatus(null);
@@ -541,7 +576,7 @@ export default function SiteContentEditor({ token }) {
         const existing = rowMap.get(k);
         if (existing) {
           if (serialized !== String(existing.Value ?? '')) {
-            ops.push({ type: 'update', id: existing.Id, value: serialized });
+            ops.push({ type: 'update', id: existing.Id, updates: { Value: serialized } });
           }
         } else if (serialized !== serializeValue(def, field.default)) {
           ops.push({
@@ -552,6 +587,29 @@ export default function SiteContentEditor({ token }) {
             value: serialized,
             order: index + 1,
           });
+        }
+      });
+    });
+
+    const sectionRowMap = new Map(
+      rows
+        .filter(row => String(row.Page || '').toLowerCase() === 'sections')
+        .map(row => [`${String(row.Section || '').toLowerCase()}|${String(row.Label || '').toLowerCase()}`, row])
+    );
+    Object.entries(PAGE_SECTIONS).forEach(([page, list]) => {
+      list.forEach((section, index) => {
+        const value = sectionValues[sectionKey(page, section.id)];
+        if (!value) return;
+        const visibleText = value.visible ? 'yes' : 'no';
+        const order = Number(value.order) > 0 ? Number(value.order) : index + 1;
+        const existing = sectionRowMap.get(`${page}|${section.id}`);
+        if (existing) {
+          const updates = {};
+          if (String(existing.Value ?? '') !== visibleText) updates.Value = visibleText;
+          if (Number(existing.Order) !== order) updates.Order = order;
+          if (Object.keys(updates).length > 0) ops.push({ type: 'update', id: existing.Id, updates });
+        } else if (!value.visible || order !== index + 1) {
+          ops.push({ type: 'add', page: 'sections', section: page, label: section.id, value: visibleText, order });
         }
       });
     });
@@ -567,7 +625,7 @@ export default function SiteContentEditor({ token }) {
       for (const op of ops) {
         const res =
           op.type === 'update'
-            ? await cmsUpdate(token, 'Site_Content', op.id, { Value: op.value })
+            ? await cmsUpdate(token, 'Site_Content', op.id, op.updates)
             : await cmsAdd(token, 'Site_Content', {
                 Page: op.page,
                 Section: op.section,
@@ -634,43 +692,18 @@ export default function SiteContentEditor({ token }) {
               className={inputClass}
             />
           </div>
+          <label className="inline-flex items-center gap-2 px-3 py-2 rounded-md border border-input text-sm cursor-pointer hover:bg-muted transition-colors">
+            <Upload className="w-4 h-4 text-gold" />
+            {uploadingKey === k ? 'Uploading…' : 'Upload photo'}
+            <input
+              type="file"
+              accept="image/*"
+              className="hidden"
+              disabled={uploadingKey === k}
+              onChange={e => handlePhotoPick(e, k)}
+            />
+          </label>
           {field.hint && <p className="text-xs text-muted-foreground">{field.hint}</p>}
-        </div>
-      );
-    }
-
-    if (field.type === 'stat') {
-      const stat = value || { value: '', suffix: '', label: '' };
-      const updateStat = patch => setValue(k, { ...stat, ...patch });
-      return (
-        <div key={k} className="space-y-1.5">
-          <span className="block text-sm font-medium">{field.title}</span>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <input
-              type="text"
-              aria-label={`${field.title} value`}
-              placeholder="Value (e.g. 20)"
-              value={stat.value}
-              onChange={e => updateStat({ value: e.target.value })}
-              className={inputClass}
-            />
-            <input
-              type="text"
-              aria-label={`${field.title} suffix`}
-              placeholder="Suffix (e.g. +)"
-              value={stat.suffix}
-              onChange={e => updateStat({ suffix: e.target.value })}
-              className={inputClass}
-            />
-            <input
-              type="text"
-              aria-label={`${field.title} label`}
-              placeholder="Label (e.g. Years Teaching)"
-              value={stat.label}
-              onChange={e => updateStat({ label: e.target.value })}
-              className={inputClass}
-            />
-          </div>
         </div>
       );
     }
@@ -698,7 +731,7 @@ export default function SiteContentEditor({ token }) {
             <Layout className="w-5 h-5 text-gold" /> Site Content
           </h2>
           <p className="text-sm text-muted-foreground">
-            Edit the name, job title, photo, menu labels and the text shown on the Home, About, Services, Contact and Footer areas. Empty fields show the page default.
+            Edit the name, job title, photo, menu labels, form lists and the text shown on every page. You can also show, hide and reorder the page sections. Empty fields show the page default.
           </p>
         </div>
         <button
@@ -717,6 +750,46 @@ export default function SiteContentEditor({ token }) {
         <p className="p-6 text-sm text-muted-foreground bg-card border border-border rounded-xl">Loading site content…</p>
       ) : (
         <form onSubmit={handleSave} className="space-y-6">
+          <div className="bg-card border border-border rounded-xl p-6 space-y-5">
+            <div>
+              <h3 className="font-heading text-lg font-semibold">Page Sections — show, hide and reorder</h3>
+              <p className="text-xs text-muted-foreground mt-1">
+                Clear a tick to hide a section on the live page. A lower number shows first. The section content stays in its own tab or group.
+              </p>
+            </div>
+            {Object.entries(PAGE_SECTIONS).map(([page, list]) => (
+              <div key={page} className="space-y-2">
+                <h4 className="text-sm font-semibold">{PAGE_SECTION_LABELS[page] || page}</h4>
+                <div className="space-y-1.5">
+                  {list.map((section, index) => {
+                    const key = sectionKey(page, section.id);
+                    const state = sectionValues[key] || { visible: true, order: index + 1 };
+                    return (
+                      <div key={key} className="flex items-center gap-3 rounded-md border border-border px-3 py-2">
+                        <input
+                          id={key}
+                          type="checkbox"
+                          checked={state.visible}
+                          onChange={e => setSectionValue(key, { visible: e.target.checked })}
+                          className="h-4 w-4 accent-current"
+                        />
+                        <label htmlFor={key} className="flex-1 text-sm">{section.label}</label>
+                        <input
+                          type="number"
+                          min="1"
+                          aria-label={`${section.label} order`}
+                          value={state.order}
+                          onChange={e => setSectionValue(key, { order: e.target.value })}
+                          className={`${inputClass} w-20`}
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+
           {GROUPS.map(group => (
             <div key={group.title} className="bg-card border border-border rounded-xl p-6 space-y-5">
               <h3 className="font-heading text-lg font-semibold">{group.title}</h3>

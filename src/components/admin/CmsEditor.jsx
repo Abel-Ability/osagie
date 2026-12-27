@@ -10,7 +10,8 @@ import { useToast } from '@/components/ui/use-toast';
 
 const TAB_LABELS = {
   Announcements: 'Announcements',
-  Software_Tools: 'Software Tools',
+  Course_Participation: 'Course/Training Participation',
+  Software: 'Software — App Cards',
   Courses: 'Courses',
   Tutorial_Videos: 'Tutorial Videos',
   Publications: 'Publications',
@@ -25,7 +26,8 @@ const TAB_LABELS = {
 
 const TAB_ICONS = {
   Announcements: Plus,
-  Software_Tools: Plus,
+  Course_Participation: Plus,
+  Software: Plus,
   Courses: Plus,
   Tutorial_Videos: Plus,
   Publications: Plus,
@@ -54,7 +56,16 @@ const FIELD_CONFIG = {
     { key: 'Notes', label: 'Notes', placeholder: 'Notes (optional)', type: 'text' },
     { key: 'Active', label: 'Active / Visible', type: 'checkbox' },
   ],
-  Software_Tools: [
+  Course_Participation: [
+    { key: 'Title', label: 'Title / Name', placeholder: 'Title / Name', type: 'text', required: true },
+    { key: 'Content', label: 'Content', placeholder: 'Content / Description', type: 'text', multiline: true },
+    { key: 'Image', label: 'Image / Video URL', placeholder: 'Image URL / Video URL (optional)', type: 'text' },
+    { key: 'Notes', label: 'Features', placeholder: 'Features (semicolon separated)', type: 'text' },
+    { key: 'URL', label: 'URL', placeholder: 'Tool URL (optional)', type: 'text' },
+    { key: 'Featured', label: 'Show on Home page', type: 'checkbox' },
+    { key: 'Active', label: 'Active / Visible', type: 'checkbox' },
+  ],
+  Software: [
     { key: 'Title', label: 'Title / Name', placeholder: 'Title / Name', type: 'text', required: true },
     { key: 'Content', label: 'Content', placeholder: 'Content / Description', type: 'text', multiline: true },
     { key: 'Image', label: 'Image / Video URL', placeholder: 'Image URL / Video URL (optional)', type: 'text' },

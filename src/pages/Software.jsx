@@ -2,8 +2,52 @@
 import { ExternalLink, FlaskConical, Play, X, Loader2 } from 'lucide-react';
 import SectionHeading from '@/components/shared/SectionHeading';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
-import { useSiteContent } from '@/lib/cms-client';
+import { useSiteContent, useCmsItems, normalizeSoftwareTool } from '@/lib/cms-client';
 import { DEFAULT_SOFTWARE_PAGE } from '@/lib/site-content-defaults';
+import Sections, { Section } from '@/components/layout/Sections';
+
+const NO_CMS_TOOLS = [];
+
+// A Streamlit app URL can be shown inside the card.
+function embedUrlFor(tool) {
+  if (tool.videoUrl) return tool.videoUrl;
+  if (tool.url && tool.url.includes('streamlit.app')) {
+    return tool.url.includes('?') ? `${tool.url}&embed=true` : `${tool.url}?embed=true`;
+  }
+  return '';
+}
+
+// Cards come from the Software tab, in sheet order. A sheet row with the same
+// name or URL as one of the code cards below keeps that card's extras, such as
+// its tagline and embed height. The code list is the fallback for when the tab
+// cannot be read or is empty.
+const slug = (text) => String(text || '').trim().toLowerCase().replace(/\s+/g, '-');
+const urlKey = (url) => String(url || '').trim().toLowerCase().replace(/\/+$/, '');
+
+function withExtras(row, codeTools) {
+  const base = codeTools.find(
+    (tool) => slug(tool.name) === slug(row.name) || (tool.url && urlKey(tool.url) === urlKey(row.url)),
+  );
+  const embedUrl = embedUrlFor(row) || (base ? base.embedUrl : '');
+  return {
+    id: (base && base.id) || row.id,
+    name: row.name || (base ? base.name : ''),
+    tagline: base ? base.tagline : '',
+    description: row.description || (base ? base.description : ''),
+    features: row.features.length > 0 ? row.features : (base ? base.features : []),
+    url: row.url || (base ? base.url : ''),
+    embedUrl,
+    wide: Boolean(embedUrl) || Boolean(base && base.wide),
+    note: base ? base.note : '',
+    embedScale: base ? base.embedScale : undefined,
+    embedHeight: base ? base.embedHeight : undefined,
+    embedMinHeight: base ? base.embedMinHeight : undefined,
+    autoOpen: base ? base.autoOpen : false,
+    hideMeta: true,
+    hideIcon: true,
+    hideActions: false,
+  };
+}
 
 const softwareTools = [
   {
@@ -201,19 +245,27 @@ function SoftwareCard({ tool, index }) {
 
 export default function Software() {
   const { data: content } = useSiteContent('software');
+  const cmsTools = useCmsItems('Software', normalizeSoftwareTool, NO_CMS_TOOLS);
+  const tools = cmsTools.length > 0 ? cmsTools.map((row) => withExtras(row, softwareTools)) : softwareTools;
   return (
     <div className="py-12 sm:py-20 px-4 section-py">
       <div className="max-w-7xl mx-auto section-px">
-        <SectionHeading
-          title={content.heading || DEFAULT_SOFTWARE_PAGE.heading}
-          subtitle={content.subtitle || DEFAULT_SOFTWARE_PAGE.subtitle}
-        />
+        <Sections page="software">
+          <Section id="header">
+            <SectionHeading
+              title={content.heading || DEFAULT_SOFTWARE_PAGE.heading}
+              subtitle={content.subtitle || DEFAULT_SOFTWARE_PAGE.subtitle}
+            />
+          </Section>
 
-        <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
-          {softwareTools.map((tool, index) => (
-            <SoftwareCard key={tool.id} tool={tool} index={index} />
-          ))}
-        </div>
+          <Section id="tools">
+            <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
+              {tools.map((tool, index) => (
+                <SoftwareCard key={tool.id} tool={tool} index={index} />
+              ))}
+            </div>
+          </Section>
+        </Sections>
       </div>
     </div>
   );

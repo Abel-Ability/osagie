@@ -17,6 +17,7 @@ import {
   tutorialVideos as defaultTutorialVideos,
 } from '@/lib/publications-data';
 import { DEFAULT_STUDENT_TOOLS } from '@/lib/site-content-defaults';
+import Sections, { Section } from '@/components/layout/Sections';
 
 const EMBED_HEIGHT = 'clamp(420px, 72vh, 820px)';
 
@@ -110,55 +111,92 @@ function toDrivePreviewUrl(url = '') {
   return id ? `https://drive.google.com/file/d/${id}/preview` : url;
 }
 
+function toDrivePosterUrl(url = '') {
+  const id = getDriveFileId(url);
+  return id ? `https://drive.google.com/thumbnail?id=${id}&sz=w800` : '';
+}
+
 function VideoCard({ video, index, isPlaying, onToggle }) {
   const { ref, isVisible } = useScrollReveal(0.1, index * 100);
+  const cardRef = React.useRef(null);
   const canPlay = Boolean(video.url);
+  const poster = toDrivePosterUrl(video.url);
+  // The link is the same in the local list and the sheet, so the open card
+  // stays open when the sheet rows arrive.
+  const videoKey = video.url || video.id || video.title;
+
+  // Open in place, then bring the card to the top so the page does not jump.
+  const open = () => {
+    onToggle(isPlaying ? null : videoKey);
+    requestAnimationFrame(() => {
+      cardRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    });
+  };
 
   return (
     <article
-      ref={ref}
-      className={`card-clean p-5 flex flex-col items-center gap-2 rounded-xl hover-lift transition-all duration-500 ${
-        isPlaying ? 'sm:col-span-2' : ''
-      } ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
+      ref={(node) => {
+        ref.current = node;
+        cardRef.current = node;
+      }}
+      className={`card-clean flex flex-col items-center gap-2 rounded-xl transition-all duration-500 scroll-mt-20 ${isPlaying ? 'p-2 sm:p-5 sm:col-span-2' : 'p-3 sm:p-5 sm:hover-lift'} ${
+        isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}
     >
       {isPlaying && canPlay ? (
-        <div className="relative w-full max-w-4xl aspect-video rounded-lg overflow-hidden bg-black">
-          <iframe
-            src={toDrivePreviewUrl(video.url)}
-            title={video.title}
-            className="absolute inset-0 w-full h-full border-0"
-            allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
-            allowFullScreen
-          />
+        <>
+          <h3 className="sm:hidden text-sm font-semibold text-center line-clamp-2 px-1">{video.title}</h3>
+          <div className="relative w-full aspect-video rounded-lg overflow-hidden bg-black">
+            <iframe
+              src={toDrivePreviewUrl(video.url)}
+              title={video.title}
+              className="absolute inset-0 w-full h-full border-0"
+              allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+              allowFullScreen
+            />
+            <button
+              type="button"
+              onClick={() => onToggle(null)}
+              aria-label={`Close ${video.title}`}
+              title="Close video"
+              className="absolute top-1 right-1 z-10 p-2.5 sm:p-1.5 rounded-full bg-black/70 text-white hover:bg-black/90 transition-colors"
+            >
+              <X className="w-6 h-6 sm:w-4 sm:h-4" />
+            </button>
+          </div>
+          <h3 className="hidden sm:block text-sm sm:text-base font-semibold text-center line-clamp-2">{video.title}</h3>
+        </>
+      ) : (
+        <>
           <button
             type="button"
-            onClick={() => onToggle(null)}
-            aria-label={`Close ${video.title}`}
-            title="Close video"
-            className="absolute top-1 right-1 z-10 p-1.5 rounded-full bg-black/70 text-white hover:bg-black/90 transition-colors"
+            onClick={() => (canPlay ? open() : null)}
+            disabled={!canPlay}
+            className="relative w-full aspect-video rounded-lg bg-muted overflow-hidden group disabled:cursor-not-allowed"
+            aria-label={canPlay ? `Play ${video.title}` : `${video.title} has no video link`}
           >
-            <X className="w-4 h-4" />
+            {poster && (
+              <img
+                src={poster}
+                alt=""
+                aria-hidden="true"
+                loading="lazy"
+                className="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity"
+              />
+            )}
+            <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center w-14 h-14 sm:w-12 sm:h-12 rounded-full bg-black/55 text-white backdrop-blur-sm group-hover:bg-black/70 transition-colors">
+              <Play className="w-7 h-7 sm:w-6 sm:h-6 translate-x-0.5" fill="currentColor" />
+            </span>
           </button>
-        </div>
-      ) : (
-        <button
-          type="button"
-          onClick={() => (canPlay ? onToggle(video.id || video.title) : null)}
-          disabled={!canPlay}
-          className="relative w-full aspect-video rounded-lg bg-muted overflow-hidden group disabled:cursor-not-allowed"
-          aria-label={canPlay ? `Play ${video.title}` : `${video.title} has no video link`}
-        >
-          <Play className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 text-foreground group-hover:w-14 group-hover:h-14 transition-all" />
-        </button>
+          <h3 className="text-sm sm:text-base font-semibold text-center line-clamp-2">{video.title}</h3>
+        </>
       )}
-      <h3 className="text-sm sm:text-base font-semibold text-center line-clamp-2">{video.title}</h3>
     </article>
   );
 }
 
 export default function StudentTools() {
   const { data: content } = useSiteContent('student-tools');
-  const tools = useCmsItems('Software_Tools', normalizeSoftwareTool, defaultSoftwareTools);
+  const tools = useCmsItems('Course_Participation', normalizeSoftwareTool, defaultSoftwareTools);
   const [courses, setCourses] = useState(defaultCourseCodes.map(normalizeCourseCode));
   const [videos, setVideos] = useState(defaultTutorialVideos.map(normalizeTutorialVideo));
   const [playingVideoId, setPlayingVideoId] = useState(null);
@@ -179,12 +217,16 @@ export default function StudentTools() {
   return (
     <div className="py-12 sm:py-20 px-4 section-py">
       <div className="max-w-7xl mx-auto section-px">
+        <Sections page="student-tools">
+        <Section id="header">
         <SectionHeading
           title={content.heading || DEFAULT_STUDENT_TOOLS.heading}
           subtitle={content.subtitle || DEFAULT_STUDENT_TOOLS.subtitle}
         />
+        </Section>
 
         {/* Course/Training Participation (software tools) */}
+        <Section id="tools">
         <section className="mb-14">
           <div className="flex items-center gap-3 mb-6">
             <Wrench className="w-5 h-5 text-gold" />
@@ -197,7 +239,10 @@ export default function StudentTools() {
           </div>
         </section>
 
+        </Section>
+
         {/* Courses */}
+        <Section id="courses">
         <section className="mb-14">
           <div className="flex items-center gap-3 mb-6">
             <BookOpen className="w-5 h-5 text-gold" />
@@ -209,16 +254,19 @@ export default function StudentTools() {
           </div>
         </section>
 
+        </Section>
+
         {/* Tutorial Videos */}
+        <Section id="videos">
         {videos.length > 0 && (
           <section>
             <div className="flex items-center gap-3 mb-6">
               <Video className="w-5 h-5 text-gold" />
               <h2 className="font-heading text-xl sm:text-2xl font-bold">Tutorial Videos</h2>
             </div>
-            <div className="grid sm:grid-cols-2 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
               {videos.map((video, index) => {
-                const videoId = video.id || video.title;
+                const videoId = video.url || video.id || video.title;
                 return (
                   <VideoCard
                     key={videoId}
@@ -232,6 +280,8 @@ export default function StudentTools() {
             </div>
           </section>
         )}
+        </Section>
+        </Sections>
       </div>
     </div>
   );

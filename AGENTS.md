@@ -29,7 +29,9 @@ Run `lint -> typecheck -> build`. All must pass. If build fails with `spawn EFTY
 - `src/lib/cms-client.js` — public CMS fetch with localStorage caching (10 min TTL), 3s slow-fetch timeout, fallback to `src/lib/publications-data.js`.
 - `src/context/AdminAuthContext.jsx` — `isAuthenticated` requires `session?.token`. `verifyAdmin` returns `{ success: false, message }` on failure; check `session?.token`, not `!session`.
 - `admin-auth/Code.gs` — Apps Script backend (Sheet `1JGIBmQpX9rauJZipAf81g2AkwxhWP2wpQBzkUtwLQck`, `admin` tab). Deploy as Web App (Execute as: Me, Anyone). Run `setupFirstAdmin()` once to migrate legacy credentials; then restrict Sheet sharing to owner. Run `createAllTabs()` once to make every tab with its header row.
-- CMS tabs: `Announcements`, `Software_Tools`, `Tutorial_Videos`, `Publications`, `Gallery`, `Training`, `Admin_Apps`. `Active` = `yes`/`no`; `no` is filtered out on public pages.
+- CMS tabs: `Announcements`, `Course_Participation` (student tools), `Software` (the three app cards), `Courses`, `Tutorial_Videos`, `Publications`, `Gallery`, `Training`, `Admin_Apps`. `Active` = `yes`/`no`; `no` is filtered out on public pages.
+- Page sections (show/hide/order) are `Site_Content` rows with `Page=sections`, `Section=<page key>`, `Label=<section id>`, `Value=yes|no`, `Order=<number>`. Defaults and ids live in `src/lib/page-sections.js`; pages wrap blocks in `<Sections page="…"><Section id="…">` from `src/components/layout/Sections.jsx`.
+- Profile photo upload uses `src/lib/file-upload.js` (imgbb). No Apps Script change is needed for it.
 - Admin tabs are admin-only; coordinators see only `Admin_Apps`.
 - Google Scholar metrics edited in `/admin` → Site Content (`Site_Content` tab, `Page=publications`, `Section=scholar`, labels `citations`, `hIndex`, `byYear` as `Year:Count` pairs). Falls back to `SCHOLAR_FALLBACK` in `src/lib/scholar-client.js`.
 

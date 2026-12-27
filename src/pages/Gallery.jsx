@@ -2,12 +2,14 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { galleryImages } from '@/lib/publications-data';
 import { fetchCmsGallery, useSiteContent } from '@/lib/cms-client';
 import { DEFAULT_GALLERY_PAGE } from '@/lib/site-content-defaults';
-import { X, ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
+import { X, ChevronLeft, ChevronRight, Maximize2, ImageOff } from 'lucide-react';
 import SectionHeading from '@/components/shared/SectionHeading';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
+import Sections, { Section } from '@/components/layout/Sections';
 
 function GalleryCard({ img, onClick }) {
   const { ref, isVisible } = useScrollReveal(0.1);
+  const [failed, setFailed] = useState(false);
   return (
     <div
       ref={ref}
@@ -17,13 +19,20 @@ function GalleryCard({ img, onClick }) {
       }`}
     >
       
-      <div className="relative">
-        <img
-          src={img.src}
-          alt={img.title}
-          className="block w-full h-auto transition-transform duration-500 group-hover:scale-110"
-          loading="lazy"
-          draggable="false" />
+      <div className="relative min-h-[120px] bg-muted">
+        {failed ? (
+          <div className="flex items-center justify-center min-h-[120px] py-10 text-muted-foreground">
+            <ImageOff className="w-6 h-6" />
+          </div>
+        ) : (
+          <img
+            src={img.src}
+            alt={img.title}
+            onError={() => setFailed(true)}
+            className="block w-full h-auto transition-transform duration-500 sm:group-hover:scale-110"
+            loading="lazy"
+            draggable="false" />
+        )}
         {/* Watermark overlay */}
         <div className="absolute inset-0 pointer-events-none opacity-20 flex items-center justify-center">
           <div className="text-white text-xs font-bold transform rotate-45 whitespace-nowrap select-none">
@@ -31,8 +40,9 @@ function GalleryCard({ img, onClick }) {
           </div>
         </div>
       </div>
-      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4">
-        <p className="text-white font-semibold text-sm">{img.title}</p>
+      {/* Phones have no hover, so the title strip stays visible there. */}
+      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent sm:inset-0 sm:from-black/80 sm:via-black/20 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-2.5 sm:p-4">
+        <p className="text-white font-semibold text-xs sm:text-sm line-clamp-2">{img.title}</p>
         <div className="flex gap-2 mt-1">
           <span className="text-xs px-2 py-0.5 rounded-full bg-gold/80 text-navy">{img.category}</span>
           <span className="text-xs px-2 py-0.5 rounded-full bg-white/20 text-white">{img.subcategory}</span>
@@ -99,8 +109,12 @@ export default function Gallery() {
   return (
     <div className="py-12 sm:py-20 px-4 section-py">
       <div className="max-w-7xl mx-auto section-px">
+        <Sections page="gallery">
+        <Section id="header">
         <SectionHeading title={content.heading || DEFAULT_GALLERY_PAGE.heading} subtitle={content.subtitle || DEFAULT_GALLERY_PAGE.subtitle} />
+        </Section>
 
+        <Section id="intro">
         <div className="bg-card border border-border rounded-xl p-4 sm:p-6 mb-8">
           <p className="text-sm text-muted-foreground mb-4">Welcome to my GIS and Cartography Gallery — a curated collection of maps produced using ArcGIS, QGIS, Generic Mapping Tools (GMT), and other spatial analysis platforms. These maps represent research outputs, teaching resources, and professional GIS consultancy work spanning multiple countries and disciplines.
 
@@ -121,7 +135,9 @@ export default function Gallery() {
             )}
           </div>
         </div>
+        </Section>
 
+        <Section id="grid">
         <div className="columns-2 sm:columns-3 lg:columns-4 gap-3 sm:gap-4">
           {filtered.map((img, idx) =>
           <GalleryCard key={img.id} img={img} onClick={() => openLightbox(idx)} />
@@ -131,6 +147,8 @@ export default function Gallery() {
         {filtered.length === 0 &&
         <p className="text-center text-muted-foreground py-16">No images found for this category.</p>
         }
+        </Section>
+        </Sections>
       </div>
 
       {/* Lightbox */}

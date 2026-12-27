@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Mail, Phone, Globe, Send, CheckCircle, CreditCard, Upload } from 'lucide-react';
+import { Mail, Phone, Globe, Send, CheckCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -10,25 +10,17 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import AcademicProfileLinks from '@/components/shared/AcademicProfileLinks';
 import { submitFormSpark } from '@/lib/formspark';
 import { trainingProgrammes as localTrainingProgrammes } from '@/lib/publications-data';
-import { useSiteContent, useCmsItems, normalizeTrainingProgramme } from '@/lib/cms-client';
-import { DEFAULT_CONTACT } from '@/lib/site-content-defaults';
-import { uploadFile, isConfigured } from '@/lib/file-upload';
+import { useSiteContent, useCmsItems, useTextMap, normalizeTrainingProgramme } from '@/lib/cms-client';
+import { DEFAULT_CONTACT, DEFAULT_SERVICE_OPTIONS } from '@/lib/site-content-defaults';
+import Sections, { Section } from '@/components/layout/Sections';
 
 const CONTACT_FORM_ID = 'r8P1mA59S';
-const PAYMENT_FORM_ID = 'JR6d7xQE8';
 
-
-const serviceOptions = [
-  "GIS & Mapping", "Geophysical Surveys", "Data Analytics", "Consultancy",
-  "Training & Capacity Building", "Conference Management", "Project Management",
-  "Web Design", "Software Development", "Other"
-];
-const currencyOptions = ["NGN (Naira)", "USDT", "BTC", "ETH", "DOGE"];
+const splitLines = (raw) => String(raw || '').split('\n').map((line) => line.trim()).filter(Boolean);
 
 export default function Contact() {
   const location = useLocation();
   const formRef = useRef(null);
-  const confirmRef = useRef(null);
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
@@ -38,17 +30,10 @@ export default function Contact() {
   const [wantTraining, setWantTraining] = useState(false);
   const [expectedDate, setExpectedDate] = useState('');
   const [expectedStartDate, setExpectedStartDate] = useState('');
-  const [serviceCurrency, setServiceCurrency] = useState('');
-  const [serviceAmount, setServiceAmount] = useState('');
-  const [trainingCurrency, setTrainingCurrency] = useState('');
-  const [trainingAmount, setTrainingAmount] = useState('');
-  const [confirmSubmitted, setConfirmSubmitted] = useState(false);
-  const [pSending, setPSending] = useState(false);
-  const [pError, setPError] = useState('');
-  const [pSelectedCurrency, setPSelectedCurrency] = useState('');
-  const [pPaymentFile, setPPaymentFile] = useState(null);
-  const [pUploading, setPUploading] = useState(false);
 
+  const { values: serviceList } = useTextMap('contact', 'services', DEFAULT_SERVICE_OPTIONS);
+  const serviceLines = splitLines(serviceList.services);
+  const serviceOptions = serviceLines.length ? serviceLines : splitLines(DEFAULT_SERVICE_OPTIONS.services);
   const trainingProgrammes = useCmsItems('Training', normalizeTrainingProgramme, localTrainingProgrammes);
   const { data: content } = useSiteContent('contact');
   const heading = content.heading || DEFAULT_CONTACT.heading;
@@ -81,10 +66,6 @@ export default function Contact() {
         training: entries.training || '',
         expected_date: entries.expected_date || '',
         expected_start_date: entries.expected_start_date || '',
-        service_currency: entries.service_currency || '',
-        service_amount: entries.service_amount || '',
-        training_currency: entries.training_currency || '',
-        training_amount: entries.training_amount || '',
         message: entries.message || '',
       });
       setSubmitted(true);
@@ -95,54 +76,12 @@ export default function Contact() {
     }
   };
 
-  const handleConfirmSubmit = async (e) => {
-    e.preventDefault();
-    setPError('');
-
-    let evidenceUrl = '';
-
-    if (pPaymentFile) {
-      if (!isConfigured()) {
-        setPError('File upload is not configured. Please configure IMGBB_API_KEY in src/lib/file-upload.js or remove the file.');
-        return;
-      }
-      setPUploading(true);
-      try {
-        evidenceUrl = await uploadFile(pPaymentFile);
-      } catch (err) {
-        setPError('Failed to upload payment evidence: ' + (err.message || 'unknown error'));
-        setPUploading(false);
-        return;
-      }
-      setPUploading(false);
-    }
-
-    setPSending(true);
-    try {
-      const entries = Object.fromEntries(new FormData(confirmRef.current));
-      await submitFormSpark(PAYMENT_FORM_ID, {
-        name: entries.name || '',
-        email: entries.email || '',
-        service: entries.service || '',
-        amount: entries.amount || '',
-        currency: entries.currency || '',
-        reference: entries.reference || '',
-        payment_date: entries.payment_date || '',
-        message: entries.message || '',
-        payment_evidence_url: evidenceUrl,
-      });
-      setConfirmSubmitted(true);
-    } catch {
-      setPError('Failed to send confirmation. Please try again or email me directly.');
-    } finally {
-      setPSending(false);
-    }
-  };
-
   return (
     <div className="py-12 sm:py-20 px-4 section-py">
       <div className="max-w-6xl mx-auto section-px">
         <div className="grid lg:grid-cols-5 gap-8">
+          <Sections page="contact">
+          <Section id="form">
           <div
             className="lg:col-span-3 bg-card border border-border rounded-2xl p-6 sm:p-8"
           >
@@ -160,7 +99,7 @@ export default function Contact() {
                 <p className="text-center text-muted-foreground max-w-sm">
                   {successMessage}
                 </p>
-                <Button onClick={() => { setSubmitted(false); formRef.current?.reset(); setSelectedService(''); setSelectedTraining(''); setWantService(false); setWantTraining(false); setExpectedDate(''); setExpectedStartDate(''); setServiceCurrency(''); setServiceAmount(''); setTrainingCurrency(''); setTrainingAmount(''); }} variant="outline" className="mt-4">
+                <Button onClick={() => { setSubmitted(false); formRef.current?.reset(); setSelectedService(''); setSelectedTraining(''); setWantService(false); setWantTraining(false); setExpectedDate(''); setExpectedStartDate(''); }} variant="outline" className="mt-4">
                   Send Another Message
                 </Button>
               </div>
@@ -198,19 +137,6 @@ export default function Contact() {
                         <Label htmlFor="expected-date">Expected Date</Label>
                         <Input id="expected-date" name="expected_date" type="date" value={expectedDate} onChange={e => setExpectedDate(e.target.value)} />
                       </div>
-                      <div className="space-y-2">
-                        <Label>Amount Offering</Label>
-                        <div className="flex flex-col gap-2 sm:flex-row">
-                          <input type="hidden" name="service_currency" value={serviceCurrency} />
-                          <Select value={serviceCurrency} onValueChange={setServiceCurrency}>
-                            <SelectTrigger className="w-full sm:w-44 sm:shrink-0"><SelectValue placeholder="Currency" /></SelectTrigger>
-                            <SelectContent>
-                              {currencyOptions.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-                            </SelectContent>
-                          </Select>
-                          <Input name="service_amount" type="text" placeholder="Amount" value={serviceAmount} onChange={e => setServiceAmount(e.target.value)} className="flex-1" />
-                        </div>
-                      </div>
                     </div>
                   )}
                 </div>
@@ -232,19 +158,6 @@ export default function Contact() {
                         <Label htmlFor="expected-start-date">Expected Start Date</Label>
                         <Input id="expected-start-date" name="expected_start_date" type="date" value={expectedStartDate} onChange={e => setExpectedStartDate(e.target.value)} />
                       </div>
-                      <div className="space-y-2">
-                        <Label>Amount Offering</Label>
-                        <div className="flex flex-col gap-2 sm:flex-row">
-                          <input type="hidden" name="training_currency" value={trainingCurrency} />
-                          <Select value={trainingCurrency} onValueChange={setTrainingCurrency}>
-                            <SelectTrigger className="w-full sm:w-44 sm:shrink-0"><SelectValue placeholder="Currency" /></SelectTrigger>
-                            <SelectContent>
-                              {currencyOptions.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-                            </SelectContent>
-                          </Select>
-                          <Input name="training_amount" type="text" placeholder="Amount" value={trainingAmount} onChange={e => setTrainingAmount(e.target.value)} className="flex-1" />
-                        </div>
-                      </div>
                     </div>
                   )}
                 </div>
@@ -261,6 +174,8 @@ export default function Contact() {
 
           </div>
 
+          </Section>
+          <Section id="details">
           <div className="lg:col-span-2 space-y-6">
             <div className="bg-card border border-border rounded-2xl p-6">
               <h3 className="font-heading text-lg font-semibold mb-5">Contact Information</h3>
@@ -301,111 +216,10 @@ export default function Contact() {
             </div>
 
           </div>
+          </Section>
+          </Sections>
         </div>
 
-        {/* Payment Confirmation */}
-        <div className="bg-card border border-border rounded-2xl p-6 sm:p-8 mt-8">
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-lg bg-gold/10 flex items-center justify-center">
-              <CreditCard className="w-5 h-5 text-gold" />
-            </div>
-            <h3 className="font-heading text-xl font-semibold">Payment Confirmation</h3>
-          </div>
-
-          {confirmSubmitted ? (
-            <div className="flex flex-col items-center py-10 gap-4">
-              <CheckCircle className="w-16 h-16 text-green-500" />
-              <p className="text-center text-muted-foreground max-w-md">
-                Thank you. Your payment confirmation has been received and will be verified within 24 hours. You will receive a confirmation email shortly.
-              </p>
-              <Button onClick={() => { setConfirmSubmitted(false); confirmRef.current?.reset(); setPError(''); setPSelectedCurrency(''); setPPaymentFile(null); }} variant="outline" className="mt-4">
-                Submit Another
-              </Button>
-            </div>
-          ) : (
-            <form ref={confirmRef} onSubmit={handleConfirmSubmit} className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <Label>Full Name *</Label>
-                  <Input name="name" required placeholder="Your full name" />
-                </div>
-                <div>
-                  <Label>Email Address *</Label>
-                  <Input name="email" type="email" required placeholder="you@example.com" />
-                </div>
-              </div>
-              <div>
-                <Label>Service/Training Paid For *</Label>
-                <Select value={selectedService} onValueChange={setSelectedService} required>
-                  <SelectTrigger><SelectValue placeholder="Select service" /></SelectTrigger>
-                  <SelectContent>
-                    {serviceOptions.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
-                  </SelectContent>
-                </Select>
-                <input type="hidden" name="service" value={selectedService} />
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <Label>Amount Paid *</Label>
-                  <Input name="amount" required placeholder="e.g. 50000" />
-                </div>
-                <div>
-                  <Label>Currency *</Label>
-                  <Select value={pSelectedCurrency} onValueChange={setPSelectedCurrency} required>
-                    <SelectTrigger><SelectValue placeholder="Select currency" /></SelectTrigger>
-                    <SelectContent>
-                      {currencyOptions.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                  <input type="hidden" name="currency" value={pSelectedCurrency} />
-                </div>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <Label>Transaction Reference / Hash *</Label>
-                  <Input name="reference" required placeholder="Reference or hash" />
-                </div>
-                <div>
-                  <Label>Date of Payment *</Label>
-                  <Input name="payment_date" type="date" required />
-                </div>
-              </div>
-              <div>
-                <Label>Additional Notes / Message</Label>
-                <Textarea name="message" placeholder="Any additional information..." rows={3} />
-              </div>
-              <div>
-                <Label>Upload Payment Evidence</Label>
-                <div className="flex flex-wrap items-center gap-3">
-                  <label className="inline-flex items-center gap-2 px-4 py-2.5 border border-border rounded-lg cursor-pointer hover:bg-muted transition-colors text-sm font-medium max-w-full">
-                    <Upload className="w-4 h-4 text-gold shrink-0" />
-                    <span className="truncate">{pPaymentFile ? pPaymentFile.name : 'Choose file'}</span>
-                    <input
-                      type="file"
-                      accept="image/*,.pdf"
-                      className="hidden"
-                      onChange={(e) => setPPaymentFile(e.target.files[0] || null)}
-                    />
-                  </label>
-                  {pPaymentFile && (
-                    <button
-                      type="button"
-                      onClick={() => setPPaymentFile(null)}
-                      className="text-xs text-muted-foreground hover:text-red-500 transition-colors"
-                    >
-                      Remove
-                    </button>
-                  )}
-                </div>
-                <p className="text-xs text-muted-foreground mt-1.5">Accepted: images or PDF (max 10 MB). File will be uploaded to secure storage.</p>
-              </div>
-              {pError && <p className="text-sm text-red-500">{pError}</p>}
-              <Button type="submit" disabled={pSending || pUploading} className="w-full bg-gold text-white dark:text-navy hover:bg-gold/90 font-semibold">
-                {pUploading ? "Uploading evidence..." : pSending ? "Submitting..." : "Submit Confirmation"}
-              </Button>
-            </form>
-          )}
-        </div>
       </div>
     </div>
   );

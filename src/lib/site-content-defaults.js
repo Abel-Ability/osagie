@@ -84,6 +84,47 @@ export const DEFAULT_STATS = {
   countriesServed: { value: '8', suffix: '+', label: 'Countries Served' },
 };
 
+// Home stats bar cards. The admin edits the list in Site Content.
+export const DEFAULT_STAT_ITEMS = [
+  { value: '20', suffix: '+', label: 'Years Teaching' },
+  { value: '40', suffix: '+', label: 'Publications' },
+  { value: '30', suffix: '+', label: 'Software Tools' },
+  { value: '8', suffix: '+', label: 'Countries Served' },
+];
+
+export const DEFAULT_STATS_TEXT = DEFAULT_STAT_ITEMS
+  .map(item => `${item.value} | ${item.suffix} | ${item.label}`)
+  .join('\n');
+
+// Service choices for the Contact form. One item per line in the sheet.
+export const DEFAULT_SERVICE_OPTIONS = {
+  services: [
+    'GIS & Mapping',
+    'Geophysical Surveys',
+    'Data Analytics',
+    'Consultancy',
+    'Training & Capacity Building',
+    'Conference Management',
+    'Project Management',
+    'Web Design',
+    'Software Development',
+    'GIS Fundamentals Training',
+    'Remote Sensing Training',
+    'Python for Geoscientists Training',
+    'Other',
+  ].join('\n'),
+};
+
+export const DEFAULT_FREE_QTI_POINTS = [
+  'Supports multiple question types',
+  'LMS-compatible export',
+  'Batch processing',
+  'Automatic formatting',
+  'Error validation',
+];
+
+export const DEFAULT_FREE_QTI_TEXT = { points: DEFAULT_FREE_QTI_POINTS.join('\n') };
+
 export const DEFAULT_ABOUT = {
   biographyParagraph1:
     'Born in Benin City, Nigeria, where I spent childhood and teenage life. I also lived briefly in other parts of Nigeria. I benefited from a supporting family and from an environment of diverse culture and ideologies which provided opportunities for personal growth. My aim is to develop this approach to life and share it with others by my own positive example. I hope to inspire a creative and positive way of dealing with the various challenges that are part of our lives. The motto which sums up my approach to life is: <em>"A good life is one inspired by love and guided by knowledge"</em>.',
@@ -190,11 +231,6 @@ export const DEFAULT_HOME_FEATURED_GALLERY = {
 export const DEFAULT_TRAINING_SECTION = {
   heading: 'Training Programmes',
   subtitle: 'Professional development and capacity building opportunities',
-};
-
-export const DEFAULT_PAYMENT_PAGE = {
-  heading: 'Payment Options',
-  subtitle: 'Convenient payment methods for services and training programmes',
 };
 
 export const DEFAULT_SOFTWARE_PAGE = {

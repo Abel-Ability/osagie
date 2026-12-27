@@ -8,7 +8,7 @@ import { useCmsItems, normalizeSoftwareTool, useSiteContent } from '@/lib/cms-cl
 import { DEFAULT_HOME_TOOLS } from '@/lib/site-content-defaults';
 
 export default function FeaturedSoftware() {
-  const tools = useCmsItems('Software_Tools', normalizeSoftwareTool, softwareTools);
+  const tools = useCmsItems('Course_Participation', normalizeSoftwareTool, softwareTools);
   // Featured rows win; otherwise the first three tools.
   const chosen = tools.filter(tool => tool.featured);
   const featured = (chosen.length ? chosen : tools).slice(0, 3);

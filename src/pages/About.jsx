@@ -8,6 +8,7 @@ import AcademicProfileLinks from '@/components/shared/AcademicProfileLinks';
 import {
   useSiteContent,
   useTextMap,
+  useSectionSettings,
   useCmsItems,
   normalizeQualification,
   normalizeAssociation,
@@ -68,12 +69,13 @@ function getField(data, label) {
   return (data || {})[label] || '';
 }
 
-function Block({ id, index, title, lead, children, col }) {
+function Block({ id, index, title, lead, children, col, visible = true, order = 0 }) {
+  if (!visible) return null;
   return (
     <motion.section
       className="ae-card ae-block"
       id={id}
-      style={col ? { gridColumn: col } : undefined}
+      style={{ ...(col ? { gridColumn: col } : {}), order }}
       variants={fadeUp}
       initial="hidden"
       animate="visible"
@@ -119,6 +121,8 @@ export default function About() {
   const bioRef = useRef(null);
   const pcRef = useRef(null);
   const [typingIndex, setTypingIndex] = useState(0);
+  const { isVisible, sections: aboutSections } = useSectionSettings('about');
+  const sectionOrder = sectionId => aboutSections.find(section => section.id === sectionId)?.order ?? 0;
   const { values: identity } = useTextMap('site', 'identity', DEFAULT_IDENTITY);
   const { values: labels } = useTextMap('about', 'labels', DEFAULT_ABOUT_LABELS);
   const photoUrl = identity.photoUrl || portrait;
@@ -269,6 +273,7 @@ export default function About() {
     <div className="ae-page">
       <div className="ae-body">
         <div className="ae-layout">
+          {isVisible('profile') && (
           <aside className="ae-side">
             <span ref={pcMarkRef} className="ae-pc-mark" />
             <div ref={pcRef} className={`ae-pc ${stuck ? 'stuck' : ''}`}>
@@ -300,6 +305,8 @@ export default function About() {
               </div>
             </div>
           </aside>
+          )}
+          {isVisible('biography') && (
           <main className="ae-main">
         <motion.section ref={bioRef} className="ae-card ae-intro" id="biography" variants={fadeUp} initial="hidden" animate="visible" whileInView="visible" viewport={{ once: true }}>
           <div className="ae-text">
@@ -322,10 +329,11 @@ export default function About() {
           </div>
         </motion.section>
           </main>
+          )}
         </div>
 
         <div className="ae-sections">
-        <Block id="education" index="02" col={1} title={labels.educationTitle} lead={labels.educationLead}>
+        <Block id="education" index="02" col={1} visible={isVisible('education')} order={sectionOrder('education')} title={labels.educationTitle} lead={labels.educationLead}>
           <ul className="ae-list compact ae-tl">
             {qualifications.map((q, i) => (
               <li key={`q-${i}`}>
@@ -348,7 +356,7 @@ export default function About() {
           </ul>
         </Block>
 
-        <Block id="career" index="03" col={2} title={labels.careerTitle} lead={labels.careerLead}>
+        <Block id="career" index="03" col={2} visible={isVisible('career')} order={sectionOrder('career')} title={labels.careerTitle} lead={labels.careerLead}>
           <p className="ae-subhead">{labels.academicRank}</p>
           <ul className="ae-list compact ae-tl">
             {workingExperience.map(item => (
@@ -375,14 +383,14 @@ export default function About() {
           </ul>
         </Block>
 
-        <Block id="supervision" index="04" col={1} title={labels.supervisionTitle} lead={labels.supervisionLead}>
+        <Block id="supervision" index="04" col={1} visible={isVisible('supervision')} order={sectionOrder('supervision')} title={labels.supervisionTitle} lead={labels.supervisionLead}>
           <p className="ae-subhead">{labels.postgraduateSupervision}</p>
           <ThesisGroups groups={postgraduateSupervision} />
           <p className="ae-subhead">{labels.internalExamination}</p>
           <ThesisGroups groups={internalExamination} />
         </Block>
 
-        <Block id="teaching" index="05" col={2} title={labels.teachingTitle} lead={labels.teachingLead}>
+        <Block id="teaching" index="05" col={2} visible={isVisible('teaching')} order={sectionOrder('teaching')} title={labels.teachingTitle} lead={labels.teachingLead}>
           <p className="ae-subhead">{labels.undergraduateCourses}</p>
                     {Array.from({ length: Math.ceil(undergraduateCourses.length / 7) || 1 }, (_, r) => (
             <ol key={r} className="ae-qual ae-qual-nodate ae-qual-c7">
@@ -439,7 +447,7 @@ export default function About() {
           )}
         </Block>
 
-        <Block id="service" index="06" col={1} title={labels.serviceTitle} lead={labels.serviceLead}>
+        <Block id="service" index="06" col={1} visible={isVisible('service')} order={sectionOrder('service')} title={labels.serviceTitle} lead={labels.serviceLead}>
           <p className="ae-subhead">{labels.conferences}</p>
           <ul className="ae-list compact ae-tl">
             {conferences.map((c, i) => (

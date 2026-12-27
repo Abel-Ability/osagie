@@ -819,7 +819,8 @@ export default function Admin() {
     .sort((a, b) => a.name.localeCompare(b.name));
   const cmsTabs = [
     { id: 'announcements', label: 'Announcements', icon: Mail, tab: 'Announcements' },
-    { id: 'software-tools', label: 'Software Tools', icon: Monitor, tab: 'Software_Tools' },
+    { id: 'software', label: 'Software Cards', icon: Monitor, tab: 'Software' },
+    { id: 'course-participation', label: 'Course Participation', icon: Monitor, tab: 'Course_Participation' },
     { id: 'courses', label: 'Courses', icon: GraduationCap, tab: 'Courses' },
     { id: 'tutorial-videos', label: 'Tutorial Videos', icon: Play, tab: 'Tutorial_Videos' },
     { id: 'publications', label: 'Publications', icon: BookOpen, tab: 'Publications' },

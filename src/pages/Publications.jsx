@@ -22,6 +22,7 @@ import { useToast } from '@/components/ui/use-toast';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
+import Sections, { Section } from '@/components/layout/Sections';
 
 const AREA_COLORS = {
   'Seismology': '#1f4e63',
@@ -163,6 +164,8 @@ export default function Publications() {
   return (
     <div className="py-12 sm:py-20 px-4 section-py">
       <div className="max-w-6xl mx-auto section-px space-y-8">
+        <Sections page="publications">
+        <Section id="header">
         <header className="relative overflow-hidden rounded-2xl border border-border bg-card px-6 py-10 sm:px-10 sm:py-14 text-center">
           <div className="absolute inset-0 opacity-25" style={{ backgroundImage: 'radial-gradient(ellipse 70% 60% at 50% 20%, hsl(var(--gold) / 0.25), transparent 70%)' }} />
           <div className="relative">
@@ -173,7 +176,9 @@ export default function Publications() {
             <div className="mt-4 h-1 w-20 bg-gold rounded-full mx-auto" />
           </div>
         </header>
+        </Section>
 
+        <Section id="profile">
         <section className="bg-card border border-border rounded-2xl p-5 sm:p-7 flex flex-col sm:flex-row items-center sm:items-start gap-5">
           <img
             src={photoUrl}
@@ -204,7 +209,9 @@ export default function Publications() {
             </div>
           </div>
         </section>
+        </Section>
 
+        <Section id="body">
         <div className="flex flex-col lg:flex-row gap-6 items-start">
           <aside aria-label="Research area statistics" className="w-full lg:w-64 shrink-0 lg:sticky lg:top-20 space-y-4">
             <ScholarCitationsChart byYear={scholar.byYear} />
@@ -401,6 +408,8 @@ export default function Publications() {
             )}
           </div>
         </div>
+        </Section>
+        </Sections>
       </div>
     </div>
   );

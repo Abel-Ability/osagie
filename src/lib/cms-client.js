@@ -8,6 +8,7 @@ import {
   trainingProgrammes as localTrainingProgrammes,
 } from '@/lib/publications-data';
 import { useState, useEffect } from 'react';
+import { PAGE_SECTIONS } from '@/lib/page-sections';
 
 const CACHE_PREFIX = 'osagie_cms_';
 const CACHE_TTL_MS = 10 * 60 * 1000;
@@ -23,7 +24,8 @@ const SLOW_FETCH_MS = 15000;
 
 const TAB_LOCAL_FALLBACKS = {
   Announcements: [],
-  Software_Tools: localSoftwareTools,
+  Course_Participation: localSoftwareTools,
+  Software: [],
   Courses: localCourseCodes,
   Tutorial_Videos: localTutorialVideos,
   Publications: localPublications,
@@ -132,18 +134,24 @@ export function isFeatured(item) {
   return text === 'yes' || text === 'true' || text === '1';
 }
 
+// Semicolon or pipe separates items. Commas stay inside an item, so
+// "Magnetic data upload (.xyz, .csv, .grd)" is one bullet.
 function splitList(raw) {
-  return raw ? String(raw).split(/[;,|]/).map(s => s.trim()).filter(Boolean) : [];
+  return raw ? String(raw).split(/[;|]/).map(s => s.trim()).filter(Boolean) : [];
 }
 
+// The normalizers read the sheet column names first and the names used by the
+// local fallback lists second, so a fallback row keeps its title and text.
 export function normalizeSoftwareTool(item) {
+  const name = item.Title || item.title || item.name || '';
+  const notes = item.Notes !== undefined ? item.Notes : item.notes;
   return {
-    id: item.Id || String(item.Title || '').replace(/\s+/g, '-').toLowerCase(),
-    name: item.Title || item.title || '',
+    id: item.Id || item.id || String(name).replace(/\s+/g, '-').toLowerCase(),
+    name,
     url: item.URL || item.url || '',
-    description: item.Content || item.content || '',
-    features: splitList(item.Notes),
-    videoUrl: item.Image || item.image || '',
+    description: item.Content || item.content || item.description || '',
+    features: notes ? splitList(notes) : (Array.isArray(item.features) ? item.features : []),
+    videoUrl: item.Image || item.image || item.videoUrl || '',
     featured: isFeatured(item),
     active: isActive(item),
   };
@@ -179,9 +187,9 @@ export function normalizeGalleryImage(item) {
   return {
     id: item.Id || String(item.Title || '').replace(/\s+/g, '-').toLowerCase(),
     title: item.Title || item.title || '',
-    src: item.URL || item.url || '',
+    src: item.URL || item.url || item.src || '',
     category: item.Category || item.category || 'Other',
-    subcategory: item.Notes || item.notes || '',
+    subcategory: item.Notes || item.notes || item.subcategory || '',
     featured: isFeatured(item),
     active: isActive(item),
   };
@@ -191,8 +199,8 @@ export function normalizeTrainingProgramme(item) {
   return {
     id: item.Id || String(item.Title || '').replace(/\s+/g, '-').toLowerCase(),
     title: item.Title || item.title || '',
-    description: item.Content || item.content || '',
-    duration: item.Notes || item.notes || '2–3 weeks',
+    description: item.Content || item.content || item.description || '',
+    duration: item.Notes || item.notes || item.duration || '2–3 weeks',
     active: isActive(item),
   };
 }
@@ -216,7 +224,7 @@ export function normalizePublication(item) {
 }
 
 export function fetchCmsSoftwareTools() {
-  return fetchCmsTab('Software_Tools').then(items =>
+  return fetchCmsTab('Software').then(items =>
     items.filter(isActive).map(normalizeSoftwareTool)
   );
 }
@@ -233,7 +241,7 @@ export function normalizeCourseCode(item) {
     id: item.Id || item.id || String(code).replace(/\s+/g, '-').toLowerCase(),
     level: item.Level || item.level || courseLevelFromCode(code),
     code,
-    title: item.Title || item.title || '',
+    title: item.Title || item.title || item.name || '',
     url: item.URL || item.url || '',
     active: isActive(item),
   };
@@ -328,6 +336,53 @@ export function useTextMap(page, section, defaults) {
   return { values, loaded };
 }
 
+/**
+ * Page section settings: show/hide and order.
+ * Rows live in Site_Content with Page = "sections" and Section = <page key>.
+ * An empty or missing row keeps the default: visible, in code order.
+ */
+export function useSectionSettings(page) {
+  const [rows, setRows] = useState([]);
+
+  useEffect(() => {
+    let active = true;
+    fetchCmsTab('Site_Content').then(items => {
+      if (!active) return;
+      setRows(
+        items
+          .filter(isActive)
+          .map(normalizeSiteContent)
+          .filter(row => row.page.toLowerCase() === 'sections' && row.section.toLowerCase() === page)
+      );
+    });
+    return () => { active = false; };
+  }, [page]);
+
+  const defaults = PAGE_SECTIONS[page] || [];
+  const byId = new Map(rows.map(row => [row.label.toLowerCase(), row]));
+
+  const sections = defaults.map((section, index) => {
+    const row = byId.get(section.id);
+    const hidden = row ? /^(no|false|0|hidden)$/i.test(String(row.value).trim()) : false;
+    const order = row && row.order > 0 ? row.order : index + 1;
+    return { ...section, visible: !hidden, order };
+  });
+
+  const sorted = [...sections].sort((a, b) => a.order - b.order);
+
+  const isVisible = id => {
+    const found = sections.find(section => section.id === id);
+    return found ? found.visible : true;
+  };
+
+  const position = id => {
+    const i = sorted.findIndex(section => section.id === id);
+    return i === -1 ? Number.MAX_SAFE_INTEGER : i;
+  };
+
+  return { sections: sorted, isVisible, position };
+}
+
 export function normalizeQualification(item) {
   return {
     id: item.Id || String(item.Degree || '').replace(/\s+/g, '-').toLowerCase(),
@@ -359,10 +414,12 @@ export function normalizeAssociation(item) {
 export function normalizeServiceCard(item) {
   return {
     id: item.Id || String(item.Title || '').replace(/\s+/g, '-').toLowerCase(),
-    title: item.Title || item.title || '',
-    description: item.Content || item.content || '',
+    title: item.Title || item.title || item.name || '',
+    description: item.Content || item.content || item.description || '',
     icon: item.Icon || item.icon || 'Globe',
-    subservices: item.Notes ? String(item.Notes).split(';').map(s => s.trim()).filter(Boolean) : [],
+    subservices: item.Notes
+      ? String(item.Notes).split(';').map(s => s.trim()).filter(Boolean)
+      : (Array.isArray(item.subservices) ? item.subservices : []),
     active: isActive(item),
   };
 }

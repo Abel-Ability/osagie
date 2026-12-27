@@ -7,6 +7,7 @@ import { DEFAULT_SERVICES_TEXT, DEFAULT_TRAINING_SECTION } from '@/lib/site-cont
 import { Map, Activity, BarChart3, Briefcase, GraduationCap, Users, FolderKanban, Globe, ChevronDown, ChevronUp, Send, ArrowRight, X, Loader2, Sparkles, Clock } from 'lucide-react';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
 import { useServiceRequest } from '@/context/ServiceRequestContext';
+import Sections, { Section } from '@/components/layout/Sections';
 
 const GAS_URL_QTI = "https://script.google.com/macros/s/AKfycbwkos6iraGXj2xJ2wNH9YVcvhMpEtVO9h9L4wBLpg89qBuw0yXzlkGVdoN2QAriJVCk/exec?embed=true";
 
@@ -132,13 +133,15 @@ function ServiceRow({ item, index }) {
           </>
         )}
 
-        <button
-          type="button"
-          onClick={item.onAction}
-          className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-gold hover:underline"
-        >
-          {item.actionLabel} <ArrowRight className="w-4 h-4" />
-        </button>
+        <div className="mt-5">
+          <button
+            type="button"
+            onClick={item.onAction}
+            className="inline-flex items-center gap-2 text-sm font-semibold text-gold hover:underline"
+          >
+            {item.actionLabel} <ArrowRight className="w-4 h-4" />
+          </button>
+        </div>
       </div>
 
       <div className={reverse ? 'md:order-1' : ''}>
@@ -198,6 +201,10 @@ export default function Services() {  const [qtiModalOpen, setQtiModalOpen] = us
   const subtitle = content.servicesSubtitle || DEFAULT_SERVICES_TEXT.servicesSubtitle;
   const qtiTitle = content.qtiTitle || DEFAULT_SERVICES_TEXT.qtiTitle;
   const qtiDescription = content.qtiDescription || DEFAULT_SERVICES_TEXT.qtiDescription;
+  const { data: freeContent } = useSiteContent('services', 'free-qti');
+  const freePoints = freeContent.points
+    ? String(freeContent.points).split('\n').map(line => line.trim()).filter(Boolean)
+    : FREE_QTI_POINTS;
   const ctaHeading = content.ctaHeading || DEFAULT_SERVICES_TEXT.ctaHeading;
   const ctaSubtitle = content.ctaSubtitle || DEFAULT_SERVICES_TEXT.ctaSubtitle;
 
@@ -246,7 +253,7 @@ export default function Services() {  const [qtiModalOpen, setQtiModalOpen] = us
       label: 'Free tool — for teachers, trainers and exam setters',
       title: qtiTitle,
       description: qtiDescription,
-      points: FREE_QTI_POINTS,
+      points: freePoints,
       image: 'free-qti.jpg',
       icon: 'Globe',
       actionLabel: 'Open the free tool',
@@ -272,20 +279,26 @@ export default function Services() {  const [qtiModalOpen, setQtiModalOpen] = us
   return (
     <div className="py-12 sm:py-20 px-4 section-py">
       <div className="max-w-6xl mx-auto section-px">
+        <Sections page="services">
+        <Section id="header">
         <header className="max-w-3xl mb-12 sm:mb-16">
           <p className="text-xs font-semibold tracking-[0.2em] uppercase text-gold mb-3">What I do</p>
           <h1 className="text-display-md font-bold mb-3">{heading}</h1>
           <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">{subtitle}</p>
           <div className="mt-5 h-1 w-20 bg-gold rounded-full" />
         </header>
+        </Section>
 
+        <Section id="cards">
         <div>
           {items.map((item, i) => (
             <ServiceRow key={item.key} item={item} index={i} />
           ))}
         </div>
+        </Section>
 
         {/* Training Programmes */}
+        <Section id="training">
         <section className="mt-16 sm:mt-20">
           <SectionHeading title={trainingContent.heading || DEFAULT_TRAINING_SECTION.heading} subtitle={trainingContent.subtitle || DEFAULT_TRAINING_SECTION.subtitle} />
           <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -302,8 +315,10 @@ export default function Services() {  const [qtiModalOpen, setQtiModalOpen] = us
             </button>
           </div>
         </section>
+        </Section>
 
         {/* Closing call to action */}
+        <Section id="cta">
         <section className="mt-12 sm:mt-16 rounded-2xl bg-navy text-white p-8 sm:p-12 relative overflow-hidden">
           <div className="absolute -top-16 -right-16 w-56 h-56 rounded-full bg-gold/15 blur-3xl" aria-hidden="true" />
           <div className="relative max-w-2xl">
@@ -325,6 +340,8 @@ export default function Services() {  const [qtiModalOpen, setQtiModalOpen] = us
             </div>
           </div>
         </section>
+        </Section>
+        </Sections>
       </div>
 
       {/* QTI Modal */}

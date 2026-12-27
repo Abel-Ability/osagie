@@ -1,9 +1,11 @@
 import React from 'react';
 import { useAnimatedCounter } from '@/hooks/useAnimatedCounter';
 import { GraduationCap, BookOpen, Code2, Globe } from 'lucide-react';
-import { useSiteContent } from '@/lib/cms-client';
-import { DEFAULT_STATS } from '@/lib/site-content-defaults';
+import { useTextMap } from '@/lib/cms-client';
+import { DEFAULT_STATS_TEXT } from '@/lib/site-content-defaults';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
+
+const ICONS = [GraduationCap, BookOpen, Code2, Globe];
 
 function StatItem({ icon: Icon, value, suffix, label }) {
   const { count, ref } = useAnimatedCounter(value);
@@ -21,33 +23,36 @@ function StatItem({ icon: Icon, value, suffix, label }) {
   );
 }
 
-export default function StatsBar() {
-  const { data: statsContent } = useSiteContent('home', 'stats');
-
-  const getStat = label => {
-    const fallback = DEFAULT_STATS[label];
-    const item = statsContent[label];
-    const parts = item ? String(item).split('|') : [];
+/** One card per line: Value | Suffix | Label */
+function parseStats(raw) {
+  const lines = String(raw || '').split('\n').map(line => line.trim()).filter(Boolean);
+  return lines.map(line => {
+    const [value, suffix, ...rest] = line.split('|').map(part => part.trim());
     return {
-      value: parseInt(parts[0], 10) || parseInt(fallback.value, 10),
-      suffix: parts[1] || fallback.suffix,
-      label: parts[2] || fallback.label,
+      value: parseInt(value, 10) || 0,
+      suffix: suffix || '',
+      label: rest.join(' ').trim(),
     };
-  };
+  });
+}
 
-  const teaching = getStat('teachingYears');
-  const publications = getStat('publicationsCount');
-  const software = getStat('softwareToolsCount');
-  const countries = getStat('countriesServed');
+export default function StatsBar() {
+  const { values } = useTextMap('home', 'stats', { items: DEFAULT_STATS_TEXT });
+  const stats = parseStats(values.items || DEFAULT_STATS_TEXT);
 
   return (
     <section className="bg-card border-y border-border section-py">
       <div className="max-w-5xl mx-auto section-px">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-border">
-          <StatItem icon={GraduationCap} value={teaching.value} suffix={teaching.suffix} label={teaching.label} />
-          <StatItem icon={BookOpen} value={publications.value} suffix={publications.suffix} label={publications.label} />
-          <StatItem icon={Code2} value={software.value} suffix={software.suffix} label={software.label} />
-          <StatItem icon={Globe} value={countries.value} suffix={countries.suffix} label={countries.label} />
+        <div className={`grid grid-cols-2 ${stats.length >= 4 ? 'md:grid-cols-4' : 'md:grid-cols-3'} gap-px bg-border`}>
+          {stats.map((stat, index) => (
+            <StatItem
+              key={`${stat.label}-${index}`}
+              icon={ICONS[index % ICONS.length]}
+              value={stat.value}
+              suffix={stat.suffix}
+              label={stat.label}
+            />
+          ))}
         </div>
       </div>
     </section>

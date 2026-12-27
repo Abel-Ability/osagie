@@ -135,7 +135,7 @@ No manual Wrangler deploy is needed.
 
 The admin panel is at `/admin`. It requires:
 - `VITE_ADMIN_API_URL` set in `.env` (local) or GitHub Actions secrets (production)
-- Apps Script backend deployed as a Web App (see `admin-auth/Code.gs`)
+- Apps Script backend deployed as a Web App (local file `admin-auth/Code.gs`, not in Git)
 
 CMS tabs (Announcements, Course_Participation, Software, Courses, Tutorial_Videos, Publications, Gallery, Training, Admin_Apps) are edited via the admin panel. Public pages fetch live data with localStorage caching (10 min TTL) and fall back to local data if unavailable.
 

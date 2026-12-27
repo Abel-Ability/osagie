@@ -131,7 +131,7 @@ npm run build       # Must succeed
 
 ## History rewrite (files kept out of Git)
 
-`admin-auth/`, `Archive/` and `.devcontainer/` are not in the repo, and not in any old commit. They were removed with `git-filter-repo` on 2026-12-27. The `cpd-est_web/` app files came back later; `cpd_est.py` and `requirements.txt` stay local.
+`admin-auth/`, `Archive/` and `.devcontainer/` are not in the repo, and not in any old commit. They were removed with `git-filter-repo` on 2026-12-27. The `cpd-est_web/` app files came back later; `cpd_est.py` stays local.
 
 - `.gitignore` blocks these paths. Do not commit them again.
 - Back up before any rewrite:
@@ -156,6 +156,8 @@ Pushing to `main` triggers two deployments automatically:
 
 No manual Wrangler deploy is needed.
 
+The `cpd-est_web/` Streamlit app deploys on Streamlit Cloud from `cpd-est_web/cpd_est_web.py`. Streamlit Cloud installs the packages in `cpd-est_web/requirements.txt`. Keep that file in Git, or the app stops with `ModuleNotFoundError`. Reboot the app in Streamlit Cloud after a fix.
+
 ### Notes
 
 - GitHub Pages can occasionally fail transiently with "No artifacts named github-pages were found". Re-run the failed job or push an empty commit to recover.
@@ -168,7 +170,7 @@ No manual Wrangler deploy is needed.
 - `.env` — contains `VITE_ADMIN_API_URL` secret
 - `dist/`, `node_modules/`, `.wrangler/` — build artifacts
 - `admin-auth/` — `Code.gs` deploy code, deployed by hand in Apps Script
-- `cpd-est_web/cpd_est.py` and `cpd-est_web/requirements.txt` — local files only. The other `cpd-est_web` app files are committed.
+- `cpd-est_web/cpd_est.py` — local file only. The other `cpd-est_web` app files and `requirements.txt` are committed.
 - `Archive/`, `.devcontainer/` — removed from the repo
 - `.freebuff/` — local backup bundle
 

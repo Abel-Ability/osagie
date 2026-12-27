@@ -37,6 +37,8 @@ Run `lint -> typecheck -> build`. All must pass. If build fails with `spawn EFTY
 
 ## Deployment
 
+`cpd-est_web/` is a Streamlit app. Streamlit Cloud runs `cpd-est_web/cpd_est_web.py` and installs the packages in `cpd-est_web/requirements.txt` (streamlit, numpy, scipy, matplotlib, pyshp). Keep that file in Git. If it is missing, the app stops with `ModuleNotFoundError` (for example `scipy`). After a fix, reboot the app in Streamlit Cloud.
+
 Push to `main` triggers GitHub Pages (`.github/workflows/deploy-github-pages.yml`, uses pnpm, `VITE_BASE_PATH=/osagie/`) and Cloudflare Workers (`abel.osagie.workers.dev`, serves `./dist`, SPA fallback). No manual Wrangler deploy. GitHub Pages can transiently fail with "No artifacts named github-pages were found"; re-run the job or push an empty commit.
 
 ## Local review before commit / push
@@ -65,7 +67,7 @@ Push to `main` triggers GitHub Pages (`.github/workflows/deploy-github-pages.yml
 
 ## History rewrite (local files removed)
 
-On 2026-12-27 `git-filter-repo` removed `admin-auth/`, `cpd-est_web/`, `Archive/` and `.devcontainer/` from all commits. The files stay on disk only. The two `cpd-est_web` app files were then committed again; `cpd_est.py` and `requirements.txt` stay local.
+On 2026-12-27 `git-filter-repo` removed `admin-auth/`, `cpd-est_web/`, `Archive/` and `.devcontainer/` from all commits. The files stay on disk only. The two `cpd-est_web` app files were then committed again; `cpd_est.py` stays local.
 
 - Never commit those paths again. `.gitignore` blocks them.
 - Back up first: `git bundle create .freebuff/pre-rewrite.bundle --all` (`.freebuff/` is ignored, so the backup stays local).
@@ -81,4 +83,4 @@ On 2026-12-27 `git-filter-repo` removed `admin-auth/`, `cpd-est_web/`, `Archive/
 
 - `.env` (secrets), `cms_*.csv` (local sheet imports), `Personal website features.txt`, `Prompt-GAS ServiceTrainingForm.txt`, `dist/`, `node_modules/`, `.wrangler/`.
 - `admin-auth/` (`Code.gs` deploy code), `Archive/`, `.devcontainer/`, `.freebuff/` (local backup bundle).
-- `cpd-est_web/cpd_est.py` and `cpd-est_web/requirements.txt`. The rest of `cpd-est_web/` (`cpd_est_demo_web.py`, `cpd_est_web.py`) is committed as normal.
+- `cpd-est_web/cpd_est.py`. The rest of `cpd-est_web/` (`cpd_est_demo_web.py`, `cpd_est_web.py`, `requirements.txt`) is committed as normal.

@@ -19,8 +19,9 @@ const softwareTools = [
     embedScale: 0.8,
     embedHeight: '568px',
     embedMinHeight: '480px',
-    status: 'How it works',
     autoOpen: true,
+    hideMeta: true,
+    hideIcon: true,
     hideActions: false,
   },
   {
@@ -41,8 +42,9 @@ const softwareTools = [
     note: '',
     embedHeight: 'clamp(420px, 72vh, 860px)',
     embedMinHeight: '420px',
-    status: 'In development',
     autoOpen: true,
+    hideMeta: true,
+    hideIcon: true,
   },
   {
     id: 'qti-converter',

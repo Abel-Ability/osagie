@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ExternalLink, Play, Wrench, BookOpen, Video } from 'lucide-react';
+import { ExternalLink, Play, Wrench, BookOpen, Video, X, Loader2 } from 'lucide-react';
 import SectionHeading from '@/components/shared/SectionHeading';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
 import {
@@ -17,6 +17,114 @@ import {
   tutorialVideos as defaultTutorialVideos,
 } from '@/lib/publications-data';
 import { DEFAULT_STUDENT_TOOLS } from '@/lib/site-content-defaults';
+
+const EMBED_HEIGHT = 'clamp(420px, 72vh, 820px)';
+
+function AppToolCard({ tool, index }) {
+  const { ref, isVisible } = useScrollReveal(0.1, index * 100);
+  const [showEmbed, setShowEmbed] = useState(false);
+  const [embedLoading, setEmbedLoading] = useState(true);
+  const embedUrl = tool.url || tool.videoUrl;
+
+  return (
+    <article
+      ref={ref}
+      className={`bg-card border border-border rounded-xl p-6 sm:p-7 flex flex-col transition-all duration-700 hover:border-gold/40 hover:shadow-md ${
+        isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
+      }`}
+    >
+      <h2 className="text-display-sm font-bold mb-2">{tool.name}</h2>
+      {tool.description && (
+        <p className="text-sm sm:text-base text-foreground/90 mb-4">{tool.description}</p>
+      )}
+      {tool.features?.length > 0 && (
+        <ul className="mt-4 space-y-2 mb-6">
+          {tool.features.map((feature, i) => (
+            <li key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
+              <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-gold shrink-0" />
+              <span>{feature}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <div className="mt-auto pt-4 border-t border-border">
+        {embedUrl ? (
+          <div className="flex flex-wrap items-center gap-3 mb-4">
+            <button
+              type="button"
+              onClick={() => {
+                setShowEmbed((v) => !v);
+                setEmbedLoading(true);
+              }}
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-gold text-white dark:text-navy font-semibold rounded-md hover:bg-gold/90 transition-colors text-sm"
+            >
+              {showEmbed ? <X className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+              {showEmbed ? 'Close app' : 'Load app'}
+            </button>
+          </div>
+        ) : (
+          <span className="inline-flex items-center gap-2 px-4 py-2.5 border border-border text-muted-foreground rounded-md text-sm">
+            Embed link coming soon
+          </span>
+        )}
+
+        {showEmbed && embedUrl && (
+          <div className="mt-5 rounded-xl border border-border overflow-hidden bg-background">
+            <div
+              className="relative w-full overflow-hidden"
+              style={{ height: EMBED_HEIGHT, minHeight: '450px' }}
+            >
+              {embedLoading && (
+                <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-card/95 text-muted-foreground text-sm pointer-events-none">
+                  <Loader2 className="w-6 h-6 text-gold animate-spin" />
+                  <span>Loading tool...</span>
+                </div>
+              )}
+              <iframe
+                src={embedUrl}
+                title={tool.name}
+                className="border-0 absolute top-0 left-0 origin-top-left"
+                style={{ width: '100%', height: '100%' }}
+                loading="lazy"
+                onLoad={() => setEmbedLoading(false)}
+                onError={() => setEmbedLoading(false)}
+              />
+            </div>
+          </div>
+        )}
+      </div>
+    </article>
+  );
+}
+
+function VideoCard({ video, index }) {
+  const { ref, isVisible } = useScrollReveal(0.1, index * 100);
+
+  return (
+    <article
+      ref={ref}
+      className={`card-clean p-5 flex flex-col items-center gap-2 rounded-xl hover-lift transition-all duration-500 ${
+        isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+      }`}
+      onClick={() => (video.url ? (window.location.href = video.url) : null)}
+    >
+      <div className="relative w-full aspect-video rounded-lg bg-muted overflow-hidden group">
+        <Play className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 text-foreground group-hover:w-14 group-hover:h-14 transition-all" />
+        {video.url && (
+          <a
+            href={video.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="absolute inset-0 z-10 opacity-0"
+            aria-label={`Open ${video.title}`}
+          />
+        )}
+      </div>
+      <h3 className="text-sm sm:text-base font-semibold text-center line-clamp-2">{video.title}</h3>
+    </article>
+  );
+}
 
 export default function StudentTools() {
   const { data: content } = useSiteContent('student-tools');
@@ -45,18 +153,20 @@ export default function StudentTools() {
           subtitle={content.subtitle || DEFAULT_STUDENT_TOOLS.subtitle}
         />
 
+        {/* Course/Training Participation (software tools) */}
         <section className="mb-14">
           <div className="flex items-center gap-3 mb-6">
             <Wrench className="w-5 h-5 text-gold" />
             <h2 className="font-heading text-xl sm:text-2xl font-bold">Course/Training Participation</h2>
           </div>
-          <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-5">
+          <div className="grid gap-6">
             {tools.map((tool, index) => (
-              <ToolCard key={tool.id || tool.name} tool={tool} index={index} />
+              <AppToolCard key={tool.id || tool.name} tool={tool} index={index} />
             ))}
           </div>
         </section>
 
+        {/* Courses */}
         <section className="mb-14">
           <div className="flex items-center gap-3 mb-6">
             <BookOpen className="w-5 h-5 text-gold" />
@@ -68,29 +178,16 @@ export default function StudentTools() {
           </div>
         </section>
 
+        {/* Tutorial Videos */}
         {videos.length > 0 && (
           <section>
             <div className="flex items-center gap-3 mb-6">
               <Video className="w-5 h-5 text-gold" />
               <h2 className="font-heading text-xl sm:text-2xl font-bold">Tutorial Videos</h2>
             </div>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {videos.map(video => (
-                <a
-                  key={video.id || video.title}
-                  href={video.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="card-clean p-5 flex items-start gap-3 hover-lift group"
-                >
-                  <span className="w-10 h-10 rounded-lg bg-gold/10 flex items-center justify-center shrink-0">
-                    <Play className="w-4 h-4 text-gold" />
-                  </span>
-                  <span className="flex-1 min-w-0">
-                    <span className="font-medium text-sm group-hover:text-gold transition-colors block">{video.title}</span>
-                  </span>
-                  {video.url && <ExternalLink className="w-4 h-4 text-muted-foreground shrink-0" />}
-                </a>
+            <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+              {videos.map((video, index) => (
+                <VideoCard key={video.id || video.title} video={video} index={index} />
               ))}
             </div>
           </section>
@@ -120,42 +217,6 @@ function CourseGroup({ title, courses }) {
           </li>
         ))}
       </ul>
-    </div>
-  );
-}
-
-function ToolCard({ tool, index }) {
-  const { ref, isVisible } = useScrollReveal(0.1, index * 80);
-  return (
-    <div
-      ref={ref}
-      className={`card-clean p-6 flex flex-col hover-lift ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'} transition-all duration-700`}
-    >
-      <h3 className="text-display-sm font-semibold mb-2">{tool.name}</h3>
-      {tool.description && <p className="text-sm text-muted-foreground mb-4">{tool.description}</p>}
-      {tool.features?.length > 0 && (
-        <ul className="space-y-1.5 mb-5">
-          {tool.features.map((f, i) => (
-            <li key={i} className="flex items-start gap-2 text-xs text-muted-foreground">
-              <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-gold shrink-0" />
-              <span>{f}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-      <div className="mt-auto pt-4 border-t border-border flex flex-wrap items-center gap-3">
-        {tool.videoUrl && (
-          <a href={tool.videoUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-medium text-gold hover:underline">
-            <Play className="w-4 h-4" /> Video / Demo
-          </a>
-        )}
-        {tool.url && (
-          <a href={tool.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm font-medium text-gold hover:underline">
-            Open tool <ExternalLink className="w-4 h-4" />
-          </a>
-        )}
-        {!tool.url && !tool.videoUrl && <span className="text-xs text-muted-foreground">Link coming soon</span>}
-      </div>
     </div>
   );
 }

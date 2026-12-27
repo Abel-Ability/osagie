@@ -81,6 +81,6 @@ On 2026-12-27 `git-filter-repo` removed `admin-auth/`, `cpd-est_web/`, `Archive/
 
 ## Do NOT commit
 
-- `.env` (secrets), `cms_*.csv` (local sheet imports), `Personal website features.txt`, `Prompt-GAS ServiceTrainingForm.txt`, `dist/`, `node_modules/`, `.wrangler/`.
+- `.env` (secrets), `cms_*.csv` (local sheet imports), `Personal website features.txt`, `Prompt-GAS ServiceTrainingForm.txt`, `node_modules/`, `.wrangler/`.
 - `admin-auth/` (`Code.gs` deploy code), `Archive/`, `.devcontainer/`, `.freebuff/` (local backup bundle).
 - `cpd-est_web/cpd_est.py`. The rest of `cpd-est_web/` (`cpd_est_demo_web.py`, `cpd_est_web.py`, `requirements.txt`) is committed as normal.

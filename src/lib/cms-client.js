@@ -196,11 +196,11 @@ function toDriveImageUrl(url) {
 
 export function normalizeGalleryImage(item) {
   return {
-    id: item.Id || String(item.Title || '').replace(/\s+/g, '-').toLowerCase(),
+    id: item.Id || item.id || String(item.Title || item.title || '').replace(/\s+/g, '-').toLowerCase(),
     title: item.Title || item.title || '',
     src: toDriveImageUrl(item.URL || item.url || item.src || ''),
-    category: item.Category || item.category || 'Other',
-    subcategory: item.Notes || item.notes || item.subcategory || '',
+    category: String(item.Category || item.category || 'Other').trim() || 'Other',
+    subcategory: String(item.Notes || item.notes || item.subcategory || '').trim(),
     featured: isFeatured(item),
     active: isActive(item),
   };

@@ -4,19 +4,25 @@ import { fetchCmsGallery, useSiteContent, normalizeGalleryImage } from '@/lib/cm
 import { DEFAULT_GALLERY_PAGE } from '@/lib/site-content-defaults';
 import { X, ChevronLeft, ChevronRight, Maximize2, ImageOff } from 'lucide-react';
 import SectionHeading from '@/components/shared/SectionHeading';
-import { useScrollReveal } from '@/hooks/useScrollReveal';
 import Sections, { Section } from '@/components/layout/Sections';
 
+const normalizeText = (value) => String(value || '').trim().replace(/\s+/g, ' ').toLowerCase();
+
+function distinctLabels(items, key) {
+  const byKey = new Map();
+  items.forEach(item => {
+    const label = String(item[key] || '').trim().replace(/\s+/g, ' ');
+    if (label && !byKey.has(label.toLowerCase())) byKey.set(label.toLowerCase(), label);
+  });
+  return ['All', ...byKey.values()];
+}
+
 function GalleryCard({ img, onClick }) {
-  const { ref, isVisible } = useScrollReveal(0.1);
   const [failed, setFailed] = useState(false);
   return (
     <div
-      ref={ref}
       onClick={onClick}
-      className={`group relative rounded-xl overflow-hidden cursor-pointer card-clean transition-all duration-500 break-inside-avoid mb-3 sm:mb-4 ${
-        isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-      }`}
+      className="group relative rounded-xl overflow-hidden cursor-pointer card-clean transition-all duration-500 break-inside-avoid mb-3 sm:mb-4"
     >
       
       <div className="relative min-h-[120px] bg-muted">
@@ -55,6 +61,8 @@ function GalleryCard({ img, onClick }) {
 
 export default function Gallery() {
   const [activeCategory, setActiveCategory] = useState("All");
+  const [activeSubcategory, setActiveSubcategory] = useState("All");
+  const [query, setQuery] = useState("");
   const [lightboxIdx, setLightboxIdx] = useState(null);
   const [images, setImages] = useState(galleryImages.map(normalizeGalleryImage));
   const [loaded, setLoaded] = useState(false);
@@ -69,25 +77,34 @@ export default function Gallery() {
     return () => { active = false; };
   }, []);
 
-  // Filter buttons follow the Category and Subcategory values used in the Gallery tab.
-  const categories = useMemo(() => {
-    const seen = new Set();
-    images.forEach(img => {
-      if (img.category) seen.add(img.category);
-      if (img.subcategory) seen.add(img.subcategory);
-    });
-    return ["All", ...seen];
-  }, [images]);
+  const categories = useMemo(() => distinctLabels(images, 'category'), [images]);
+  const subcategories = useMemo(() => distinctLabels(images, 'subcategory'), [images]);
+
+  useEffect(() => {
+    if (activeCategory !== "All" &&
+        !categories.some(cat => normalizeText(cat) === normalizeText(activeCategory))) {
+      setActiveCategory("All");
+    }
+  }, [categories, activeCategory]);
+
+  useEffect(() => {
+    if (activeSubcategory !== "All" &&
+        !subcategories.some(sub => normalizeText(sub) === normalizeText(activeSubcategory))) {
+      setActiveSubcategory("All");
+    }
+  }, [subcategories, activeSubcategory]);
 
   const filtered = useMemo(() => {
-    if (activeCategory === "All") return images;
-    return images.filter((img) =>
-    img.category === activeCategory ||
-    img.subcategory === activeCategory ||
-    img.category.includes(activeCategory) ||
-    img.subcategory.includes(activeCategory)
-    );
-  }, [activeCategory]);
+    const cat = activeCategory === "All" ? '' : normalizeText(activeCategory);
+    const sub = activeSubcategory === "All" ? '' : normalizeText(activeSubcategory);
+    const q = normalizeText(query);
+    return images.filter(img => {
+      if (cat && normalizeText(img.category) !== cat) return false;
+      if (sub && normalizeText(img.subcategory) !== sub) return false;
+      if (q && ![img.title, img.category, img.subcategory].some(v => normalizeText(v).includes(q))) return false;
+      return true;
+    });
+  }, [activeCategory, activeSubcategory, query, images]);
 
   const openLightbox = (idx) => setLightboxIdx(idx);
   const closeLightbox = () => setLightboxIdx(null);
@@ -120,20 +137,45 @@ export default function Gallery() {
           <p className="text-sm text-muted-foreground mb-4">Welcome to my GIS and Cartography Gallery — a curated collection of maps produced using ArcGIS, QGIS, Generic Mapping Tools (GMT), and other spatial analysis platforms. These maps represent research outputs, teaching resources, and professional GIS consultancy work spanning multiple countries and disciplines.
 
           </p>
-<div className="flex flex-wrap gap-2 overflow-x-auto pb-2 -mx-2 px-2 scrollbar-hide">
-            {categories.map((cat) =>
-            <button
-              key={cat}
-              onClick={() => setActiveCategory(cat)}
-              className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all whitespace-nowrap shrink-0 ${
-              activeCategory === cat ?
-              'bg-gold text-navy' :
-              'bg-muted text-muted-foreground hover:text-foreground hover:bg-muted/80'}`
-              }>
-               
-                {cat}
-              </button>
-            )}
+<div className="flex flex-col gap-3">
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search by title, category, or subcategory..."
+              aria-label="Search gallery"
+              className="h-10 rounded-md border border-input bg-background px-3 text-sm"
+            />
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mr-1">Category</span>
+              {categories.map((cat) =>
+                <button
+                  key={cat}
+                  onClick={() => setActiveCategory(cat)}
+                  className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all whitespace-nowrap ${
+                    activeCategory === cat ?
+                    'bg-gold text-navy' :
+                    'bg-muted text-muted-foreground hover:text-foreground hover:bg-muted/80'}`
+                  }>
+                  {cat}
+                </button>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mr-1">Subcategory</span>
+              {subcategories.map((sub) =>
+                <button
+                  key={sub}
+                  onClick={() => setActiveSubcategory(sub)}
+                  className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all whitespace-nowrap ${
+                    activeSubcategory === sub ?
+                    'bg-gold text-navy' :
+                    'bg-muted text-muted-foreground hover:text-foreground hover:bg-muted/80'}`
+                  }>
+                  {sub}
+                </button>
+              )}
+            </div>
           </div>
         </div>
         </Section>

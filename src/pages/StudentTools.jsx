@@ -313,19 +313,24 @@ function CourseGroup({ title, courses }) {
     <div className="bg-card border border-border rounded-xl p-5 sm:p-6">
       <h3 className="font-heading text-lg font-semibold text-gold mb-4">{title}</h3>
       <ul className="space-y-3">
-        {courses.map(course => (
-          <li key={course.id || course.code} className="flex items-start gap-3 text-sm">
-            <span className="font-mono text-xs font-semibold text-gold bg-gold/10 rounded px-2 py-1 shrink-0">{course.code}</span>
-            <span className="text-foreground/90 flex-1">
-              {course.url ? (
-                <a href={course.url} target="_blank" rel="noopener noreferrer" className="hover:text-gold hover:underline inline-flex items-center gap-1">
-                  {course.title} <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-              ) : course.title}
-            </span>
-            {!course.active && <span className="text-xs text-muted-foreground">(inactive)</span>}
-          </li>
-        ))}
+        {courses.map(course => {
+          const inactive = !course.active;
+          return (
+            <li key={course.id || course.code} className={`flex items-start gap-3 text-sm ${inactive ? 'opacity-50' : ''}`}>
+              <span className={`font-mono text-xs font-semibold rounded px-2 py-1 shrink-0 ${
+                inactive ? 'bg-muted text-muted-foreground' : 'text-gold bg-gold/10'
+              }`}>{course.code}</span>
+              <span className={`flex-1 ${inactive ? 'text-muted-foreground' : 'text-foreground/90'}`}>
+                {!inactive && course.url ? (
+                  <a href={course.url} target="_blank" rel="noopener noreferrer" className="hover:text-gold hover:underline inline-flex items-center gap-1">
+                    {course.title} <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                ) : course.title}
+              </span>
+              {inactive && <span className="text-xs text-muted-foreground">(inactive)</span>}
+            </li>
+          );
+        })}
       </ul>
     </div>
   );

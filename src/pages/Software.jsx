@@ -74,12 +74,7 @@ const softwareTools = [
     tagline: 'Curie-point depth estimation from magnetic data.',
     description:
       'A web front end for Curie-point depth analysis. Upload magnetic grid data, define an analysis area, and run WFT/CWT workflows with downloadable results.',
-    features: [
-      'Magnetic data upload (.xyz, .csv, .dat, .txt, .grd)',
-      'Lon/lat range or shapefile analysis extent',
-      'WFT and CWT workflows with Auto-�',
-      'ZIP download of CSV and map outputs',
-    ],
+    features: [],
     url: 'https://osagie-3t88jkkpasrnafmaqf6hr9.streamlit.app/',
     embedUrl: 'https://osagie-3t88jkkpasrnafmaqf6hr9.streamlit.app/?embed=true',
     wide: true,

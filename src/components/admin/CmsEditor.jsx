@@ -78,6 +78,7 @@ const FIELD_CONFIG = {
     { key: 'Code', label: 'Code', placeholder: 'e.g. PHY101', type: 'text', required: true },
     { key: 'Title', label: 'Title', placeholder: 'Course title', type: 'text', required: true },
     { key: 'URL', label: 'URL', placeholder: 'Course URL (optional)', type: 'text' },
+    { key: 'Level', label: 'Level', placeholder: 'e.g. Professional (blank = infer from code)', type: 'text' },
     { key: 'Active', label: 'Active (yes = clickable card)', type: 'checkbox' },
   ],
   Tutorial_Videos: [

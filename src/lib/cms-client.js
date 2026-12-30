@@ -241,7 +241,9 @@ export function fetchCmsSoftwareTools() {
 }
 
 export function courseLevelFromCode(code) {
-  const match = String(code || '').match(/(\d+)/);
+  const text = String(code || '').trim().toUpperCase();
+  if (/^PRF/.test(text)) return 'Professional';
+  const match = text.match(/(\d+)/);
   const number = match ? parseInt(match[1], 10) : 0;
   return number >= 800 ? 'Postgraduate' : 'Undergraduate';
 }

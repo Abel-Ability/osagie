@@ -9,6 +9,7 @@ import {
   normalizeTutorialVideo,
   fetchCmsCourseCodes,
   fetchCmsTutorialVideos,
+  courseLevelFromCode,
   useSiteContent,
 } from '@/lib/cms-client';
 import {
@@ -211,8 +212,21 @@ export default function StudentTools() {
     return () => { active = false; };
   }, []);
 
-  const undergraduate = courses.filter(c => c.level === 'Undergraduate');
-  const postgraduate = courses.filter(c => c.level === 'Postgraduate');
+  const levelOrder = ['Undergraduate', 'Postgraduate', 'Professional'];
+  const groupedCourses = courses.reduce((acc, course) => {
+    const level = course.level || courseLevelFromCode(course.code);
+    if (!acc[level]) acc[level] = [];
+    acc[level].push(course);
+    return acc;
+  }, {});
+  const levels = Object.keys(groupedCourses).sort((a, b) => {
+    const ai = levelOrder.indexOf(a);
+    const bi = levelOrder.indexOf(b);
+    if (ai >= 0 && bi >= 0) return ai - bi;
+    if (ai >= 0) return -1;
+    if (bi >= 0) return 1;
+    return 0;
+  });
 
   return (
     <div className="py-12 sm:py-20 px-4 section-py">
@@ -249,8 +263,14 @@ export default function StudentTools() {
             <h2 className="font-heading text-xl sm:text-2xl font-bold">Courses</h2>
           </div>
           <div className="grid md:grid-cols-2 gap-6">
-            <CourseGroup title="Undergraduate" courses={undergraduate} />
-            <CourseGroup title="Postgraduate" courses={postgraduate} />
+            {levels.map(level => (
+              <CourseGroup key={level} title={level} courses={groupedCourses[level]} />
+            ))}
+            {levels.length % 2 === 1 && (
+              <div className="bg-card/50 border border-dashed border-border rounded-xl p-5 sm:p-6 flex items-center justify-center min-h-[160px]">
+                <p className="text-sm text-muted-foreground text-center">More course categories coming soon</p>
+              </div>
+            )}
           </div>
         </section>
 

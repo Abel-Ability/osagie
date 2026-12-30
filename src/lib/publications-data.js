@@ -445,6 +445,7 @@ export const galleryImages = [
 export const galleryCategories = ["All", "Africa", "Nigeria", "Malaysia", "Libya", "FCT/Abuja", "Global", "Seismology", "Geology", "Drainage", "Other"];
 
 export const courseCodes = [
+  { id: 13, level: "Professional", code: "PRF103", title: "Generic Mapping Tools (GMT) for Geoscience", url: "" },
   { id: 1, level: "Undergraduate", code: "PHY101", title: "Mechanics and Properties of Matter", url: "https://canvaslite.instructure.com/courses/18797" },
   { id: 2, level: "Undergraduate", code: "PHY102", title: "Introductory Heat and Thermodynamics", url: "" },
   { id: 3, level: "Undergraduate", code: "PHY103", title: "Vibration Waves, Sound and Optics", url: "https://canvaslite.instructure.com/courses/18859" },

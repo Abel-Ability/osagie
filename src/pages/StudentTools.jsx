@@ -35,7 +35,12 @@ function AppToolCard({ tool, index }) {
         isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
       }`}
     >
-      <h2 className="text-display-sm font-bold mb-2">{tool.name}</h2>
+      <h2 className="text-display-sm font-bold mb-2 flex items-center gap-2">
+        <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-gold text-navy text-xs font-bold">
+          {index + 1}
+        </span>
+        {tool.name}
+      </h2>
       {tool.description && (
         <p className="text-sm sm:text-base text-foreground/90 mb-4">{tool.description}</p>
       )}

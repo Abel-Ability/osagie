@@ -462,14 +462,14 @@ export const courseCodes = [
 
 export const softwareTools = [
   {
-    name: "Course Participation (UG)",
+    name: "Course Participation (Undergraduate)",
     url: "https://script.google.com/macros/s/AKfycbxrPdXaFH0nGy_tlaT3cNvfCGSSuninq6Gs1-nJpzwvDd-Xz3ov291gsDwIW4IPGev3/exec",
     description: "Tracks and manages undergraduate student participation across course sessions and activities.",
     features: ["Real-time attendance tracking", "Automated participation scoring", "Session management", "Student analytics dashboard"],
     videoUrl: ""
   },
   {
-    name: "Course Participation (PG)",
+    name: "Course Participation (Postgraduate)",
     url: "https://script.google.com/macros/s/AKfycbxaWqAIh9bYDDpH6FrqjAcf_mRfsDLBglA2SRRV0beYqtmdW4aE_XtzIQsFOHefPz4Z/exec",
     description: "Tracks and manages postgraduate student participation with enhanced metrics for graduate-level courses.",
     features: ["Research participation tracking", "Seminar attendance", "Presentation scheduling", "Progress analytics"]

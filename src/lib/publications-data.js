@@ -470,7 +470,7 @@ export const softwareTools = [
   },
   {
     name: "Course Participation (PG)",
-    url: "https://script.google.com/macros/s/AKfycbwqdPCES14oSLRDd-XqleLpQ8r-NQQr2JksOYOzuQo0V1mFUcVMxLIeE0C5D0Y6kuCW/exec",
+    url: "https://script.google.com/macros/s/AKfycbxaWqAIh9bYDDpH6FrqjAcf_mRfsDLBglA2SRRV0beYqtmdW4aE_XtzIQsFOHefPz4Z/exec",
     description: "Tracks and manages postgraduate student participation with enhanced metrics for graduate-level courses.",
     features: ["Research participation tracking", "Seminar attendance", "Presentation scheduling", "Progress analytics"]
   },

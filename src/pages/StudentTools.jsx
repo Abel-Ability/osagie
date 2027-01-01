@@ -62,7 +62,7 @@ function AppToolCard({ tool, index }) {
               className="inline-flex items-center gap-2 px-4 py-2.5 bg-gold text-white dark:text-navy font-semibold rounded-md hover:bg-gold/90 transition-colors text-sm"
             >
               {showEmbed ? <X className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-              {showEmbed ? 'Close app' : 'Load app'}
+              {showEmbed ? 'Close form' : 'Load form'}
             </button>
           </div>
         ) : (

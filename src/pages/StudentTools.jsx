@@ -39,7 +39,7 @@ function AppToolCard({ tool, index }) {
         <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-gold text-navy text-lg font-bold">
           {index + 1}
         </span>
-        {tool.name}
+        {tool.name.replace(/\(Undergraduate\)/g, '(UG)').replace(/\(Postgraduate\)/g, '(PG)')}
       </h2>
       {tool.description && (
         <p className="text-sm sm:text-base text-foreground/90 mb-4">{tool.description}</p>
@@ -224,6 +224,9 @@ export default function StudentTools() {
     acc[level].push(course);
     return acc;
   }, {});
+  Object.keys(groupedCourses).forEach(level => {
+    groupedCourses[level].sort((a, b) => String(a.code || '').localeCompare(String(b.code || '')));
+  });
   const levels = Object.keys(groupedCourses).sort((a, b) => {
     const ai = levelOrder.indexOf(a);
     const bi = levelOrder.indexOf(b);

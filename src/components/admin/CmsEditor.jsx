@@ -427,7 +427,12 @@ export default function CmsEditor({ tab, token }) {
               <tbody>
                 {items
                   .slice()
-                  .sort((a, b) => (parseInt(b.Id, 10) || 0) - (parseInt(a.Id, 10) || 0))
+                  .sort((a, b) => {
+                    if (tab === 'Courses') {
+                      return String(a.Code || a.code || '').localeCompare(String(b.Code || b.code || ''));
+                    }
+                    return (parseInt(b.Id, 10) || 0) - (parseInt(a.Id, 10) || 0);
+                  })
                   .map(item => (
                     <tr key={item.Id} className="border-b border-border/60 last:border-0">
                       {FIELD_CONFIG[tab].map(f => {

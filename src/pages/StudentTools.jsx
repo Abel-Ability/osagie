@@ -36,7 +36,7 @@ function AppToolCard({ tool, index }) {
       }`}
     >
       <h2 className="text-display-sm font-bold mb-2 flex items-center gap-2">
-        <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-gold text-navy text-xs font-bold">
+        <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-gold text-navy text-lg font-bold">
           {index + 1}
         </span>
         {tool.name}
